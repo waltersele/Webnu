@@ -81,12 +81,15 @@ class PlanLocaleLimitTest extends TestCase
             'company_id' => $company->id,
             'name'       => 'Entrantes',
             'order'      => 1,
+            'enabled'    => true,
         ]);
         \App\Product::create([
             'section_id'   => $section->id,
             'name'         => 'Ensalada',
             'description'  => 'Fresca',
             'price_unit'   => 8.5,
+            'individual_sale' => true,
+            'enabled'      => true,
             'order'        => 1,
         ]);
 
