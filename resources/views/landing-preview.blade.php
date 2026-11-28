@@ -54,7 +54,7 @@
     $settingsUrl = $settingsUrl ?? route('admin.settings');
     $logoutUrl = $logoutUrl ?? route('logout');
     $contactPublicEmail = $contactPublicEmail ?? 'hello@webnu.es';
-    $demoUrl = url('/carta/demo?lang=en');
+    $demoUrl = url('/carta/demo' . (app()->getLocale() === 'en' ? '?lang=en' : ''));
     $demoShowcases = $demoShowcases ?? [];
     $landingTemplatePicker = $landingTemplatePicker ?? array_slice($landingCustomizePresets ?? [], 0, 3);
     $tvpikSlides = $tvpikSlides ?? [];
@@ -512,7 +512,7 @@
                     <span class="landing-reels-browser__dot"></span>
                     <span class="landing-reels-browser__dot"></span>
                     <span class="landing-reels-browser__dot"></span>
-                    <span class="landing-reels-browser__url">menuwebnu.es/demo/gourmet-experience</span>
+                    <span class="landing-reels-browser__url">webnu.es/carta/gourmet-experience</span>
                 </div>
                 <div class="landing-reels-browser__body">
                     <video class="landing-reels-video" autoplay muted loop playsinline preload="metadata" poster="{{ asset('img/productos/brasa-solomillo.jpg') }}">
@@ -664,7 +664,7 @@
                             @endforeach
                         </div>
                         <div class="proc-illus__miniphone">
-                            <span class="proc-illus__miniphone-url">menuwebnu.es/res</span>
+                            <span class="proc-illus__miniphone-url">webnu.es/carta/res</span>
                             <div class="proc-illus__miniphone-thumb"></div>
                         </div>
                     </div>
