@@ -556,7 +556,7 @@ return [
     ],
 
     'footer' => [
-        'tagline' => 'Technical hospitality for modern dining. Carta digital, IA y QR para restaurantes que buscan control operativo.',
+        'tagline' => 'Hostelería técnica para el restaurante moderno. Carta digital, IA y QR para quienes buscan control operativo.',
         'product' => 'Producto',
         'account' => 'Cuenta',
         'home' => 'Inicio',

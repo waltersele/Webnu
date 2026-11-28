@@ -361,6 +361,15 @@ class Company extends Model
         return route('public.company', array_merge(['companySlug' => $this->slug], $extra));
     }
 
+    /**
+     * URL pública para el QR impreso: igual que publicUrl() con UTM para distinguir
+     * las visitas que llegan escaneando el QR.
+     */
+    public function publicQrUrl(array $extra = []): string
+    {
+        return $this->publicUrl(array_merge(['utm_source' => 'webnu', 'utm_medium' => 'qr'], $extra));
+    }
+
     /** Path relativo para mostrar (ej: "carta/casa-maria/menu-de-verano"). */
     public function publicPath(): string
     {

@@ -104,7 +104,7 @@
                 Acepto la <a href="{{ route('legal.privacy') }}" class="text-primary hover:underline" target="_blank" rel="noopener">política de privacidad</a>
             </label>
 
-            <button type="submit" class="w-full py-4 bg-primary text-on-primary text-label-md rounded-lg hover:opacity-90 font-semibold">
+            <button type="submit" data-wn-analytics-cta="auth_register_submit" class="w-full py-4 bg-primary text-on-primary text-label-md rounded-lg hover:opacity-90 font-semibold">
                 Crear mi carta gratis
             </button>
         </form>
