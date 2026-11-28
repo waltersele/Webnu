@@ -17,7 +17,7 @@ El core exige `stripe/stripe-php ^20 || ^22`; Cashier 15.8 exige `^16.2`. Compos
 - Webhook propio (`POST billing/webhook` en el módulo billing), idempotente con `saas_stripe_events`, dunning, cupones y promos, facturación (`saas_invoices`).
 
 ## 4. Bloqueos a resolver ANTES de migrar
-1. **Una sola suscripción abierta por cuenta.** `open_billable_key` (único) se construye como `tipo#id` del billable y solo existe si el estado está abierto. Webnu puede tener a la vez plan + TVPik como suscripciones distintas. Hay que medir cuántos usuarios tienen más de una abierta (consulta de solo lectura, §6). Si existen, hay que decidir: fusionarlas en una con varias líneas, o que TVPik pase a otro billable.
+1. **Una sola suscripción abierta por cuenta.** `open_billable_key` (único) se construye como `tipo#id` del billable y solo existe si el estado está abierto. **Resuelto por ahora:** Walter confirma (28/11/2026) que ningún usuario tiene hoy plan y TVPik a la vez (dato aportado por Walter; no verificado por Claude contra la BD). Salvaguardas: el comando de migración **aborta o marca como conflicto** a cualquier usuario con más de una suscripción abierta, y la consulta de la fase 0 se repite justo antes del corte. Queda abierto cómo se permitirá en el futuro contratar ambas cosas (depende del bloqueo 2).
 2. **`quantity` fija a 1 en el checkout del core** (`CheckoutService`). El TVPik de Webnu se cobra por pantallas con precio dinámico por tramos (`createTvpikScreensPrice`, `tvpik_extra_screens`). El core no lo cubre hoy. Opciones: pedir una tarea al core (en su repo, con brief), o mantener TVPik como plan con precios por tramos en `saas_plan_prices`.
 3. **Nombres legacy** (`planqrmensual`, `planqranual`) y alias de plan (`plus→pro`, `unlimited→plus` en `plans.php`): hay que definir la tabla de equivalencias a `plan_key`.
 4. **Datos manuales y de prueba:** `users.manual_plan_key`/`manual_plan_until`, `trial_ends_at`, `trial_plan_key`. El core tiene su propia lógica de prueba con anti-abuso (`saas_trial_identities`): hay que decidir cómo se traen las pruebas en curso sin dar días de más.
@@ -57,7 +57,7 @@ Las suscripciones **no cambian en Stripe**: mismos ids, mismos precios. La migra
 - Cada cambio en el core se pide en el repo `colorboilerplate` (brief + PR); no se edita el core desde Webnu.
 
 ## 8. Decisiones pendientes de Walter
-1. Resultado de las consultas de la fase 0.
-2. Qué hacer con TVPik (bloqueos 1 y 2).
+1. Resultado de la consulta 2 de la fase 0 (recuento por nombre y estado) y repetir la consulta 1 justo antes del corte.
+2. Qué hacer con TVPik (bloqueo 2; el bloqueo 1 queda cubierto mientras nadie combine plan y TVPik).
 3. Cómo tratar las pruebas en curso (bloqueo 4).
 4. Fecha de la ventana de corte del webhook.
