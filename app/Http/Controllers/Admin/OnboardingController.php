@@ -260,6 +260,9 @@ class OnboardingController extends Controller
         $user->onboarding_step = max((int) $user->onboarding_step, $step);
         $user->save();
 
+        app(\App\Services\Platform\PlatformAnalyticsRecorder::class)
+            ->increment(\App\Services\Platform\PlatformAnalyticsRecorder::METRIC_ONBOARDING_STEP, (string) $step);
+
         $nextStep = min(self::MAX_STEP, $step + 1);
 
         return redirect()->route('admin.onboarding', ['step' => $nextStep]);

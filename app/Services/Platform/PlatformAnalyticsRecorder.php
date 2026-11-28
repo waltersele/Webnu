@@ -14,6 +14,7 @@ class PlatformAnalyticsRecorder
     public const METRIC_LANDING_CTA = 'landing_cta';
     public const METRIC_SIGNUP = 'signup';
     public const METRIC_MENU_VIEW = 'menu_view';
+    public const METRIC_ONBOARDING_STEP = 'onboarding_step';
 
     public function tablesReady(): bool
     {

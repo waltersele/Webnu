@@ -23,6 +23,7 @@
 
     <script src="{{ asset('materio/vendor/js/helpers.js') }}"></script>
     <script src="{{ asset('materio/js/config.js') }}"></script>
+    <script src="{{ asset('js/webnu-analytics.js') }}?v={{ is_file(public_path('js/webnu-analytics.js')) ? filemtime(public_path('js/webnu-analytics.js')) : time() }}" defer></script>
     @stack('styles')
 </head>
 <body>
