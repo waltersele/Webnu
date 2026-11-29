@@ -84,3 +84,16 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 5. El avatar del panel usa `ui-avatars.com` (servicio externo).
 6. ~~El producto no podía quitar acciones del listado de usuarios~~: resuelto con `hiddenActions()`/`hiddenColumns()`/`hiddenFilters()` de la extensión.
 7. ~~El producto no podía ampliar «Usuarios» del núcleo~~: resuelto con las extensiones de producto (`ResourceExtension`, colorboilerplate #206). Webnu ya no tiene sección «Clientes» aparte.
+
+## Conectar Claude a Webnu (MCP)
+Con `mcp` y `keys` activos, el servidor MCP está en `https://<dominio>/api/v1/mcp` con estas herramientas de Webnu (solo lectura, sin datos personales en las de plataforma):
+- `webnu_growth_summary` (superadmin): clientes, prueba, pago, impagos, MRR, embudo, origen de altas, vistas de carta.
+- `webnu_accounts_segment` (superadmin): cuentas por segmento (prueba, prueba que acaba, pago, free, impago, suspendida, onboarding incompleto, sin carta publicada), sin email ni nombre.
+- `webnu_menus_list`: las cartas de la propia cuenta.
+
+Crear la clave: con el núcleo 0.21 en «Panel → Claves de API» (superadmin con 2FA). Mientras tanto, en el servidor:
+```bash
+php artisan tinker --execute='$u=App\User::where("email","TU_EMAIL")->first(); echo app(Colorful\Saas\Modules\Keys\ApiKeyCatalog::class)->create($u,"Claude",["mcp:read"],0)->secret();'
+```
+El secreto sale una vez: guárdalo en el conector MCP de Claude (cabecera `X-Api-Key`).
+

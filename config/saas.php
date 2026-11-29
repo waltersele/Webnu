@@ -94,7 +94,7 @@ return [
         'invoicing' => false,
         'entitlements' => false,
         'flags' => false,
-        'keys' => false,
+        'keys' => true,
         'webhooks' => false,
         'security' => false,
         'backups' => false,
@@ -106,7 +106,7 @@ return [
         'analytics' => env('SAAS_MODULE_ANALYTICS', true),
         'seo' => false,
         'blog' => false,
-        'mcp' => false,
+        'mcp' => true,
         'oauth' => false,
         'ai_usage' => false,
         'health' => true,
@@ -330,11 +330,15 @@ return [
     ],
 
     'mcp' => [
-        'name' => env('SAAS_MCP_NAME', 'colorful-saas'),
+        'name' => env('SAAS_MCP_NAME', 'webnu'),
         'max_rows' => 50,
         // Herramientas del producto (clases Contracts\McpTool), servidas junto a las
         // del núcleo. Deben filtrar por McpPrincipal (cuentas del usuario).
-        'tools' => [],
+        'tools' => [
+            \App\Mcp\GrowthSummaryTool::class,
+            \App\Mcp\AccountsSegmentTool::class,
+            \App\Mcp\MyMenusTool::class,
+        ],
     ],
 
     /*

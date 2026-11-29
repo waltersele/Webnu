@@ -50,7 +50,7 @@ class OnboardingController extends Controller
             : (string) $company->slug;
 
         $publicUrl = $company->publicUrl();
-        $qrImageUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=12&data=' . urlencode($publicUrl);
+        $qrImageUrl = \App\Support\QrSvg::dataUri($publicUrl);
         $planPresentation = $plans->planPresentation($user);
 
         $stepAnimationMap = [
