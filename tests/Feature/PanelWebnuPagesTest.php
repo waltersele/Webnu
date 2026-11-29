@@ -83,14 +83,52 @@ class PanelWebnuPagesTest extends TestCase
         Livewire::test(Settings::class)
             ->set('data.contact_leads_email', 'leads@webnu.es')
             ->set('data.contact_suggestions_email', 'sug@webnu.es')
-            ->set('data.contact_public_email', 'hola@webnu.es')
+            ->set('data.contact_public_email', 'hello@webnu.es')
             ->set('data.stripe_secret', '')
             ->call('save')
             ->assertHasNoErrors();
 
         $this->assertSame('leads@webnu.es', PlatformSetting::getValue('contact_leads_email'));
-        $this->assertSame('hola@webnu.es', PlatformSetting::getValue('contact_public_email'));
+        $this->assertSame('hello@webnu.es', PlatformSetting::getValue('contact_public_email'));
         $this->assertSame('sk_test_guardado', PlatformSetting::stripeSecret(), 'Un secreto vacío no debe borrarse');
+    }
+
+    public function test_configuracion_de_resend_desde_el_panel(): void
+    {
+        $this->assertSame('Webnu <hello@webnu.es>', config('saas.marketing.resend.from'), 'Remitente por defecto: hello@');
+
+        Livewire::test(Settings::class)
+            ->assertSee('Marketing (Resend)')
+            ->set('data.resend_api_key', 're_test_123456')
+            ->set('data.resend_webhook_secret', 'whsec_test_123456')
+            ->set('data.marketing_sending_enabled', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('re_test_123456', PlatformSetting::resendApiKey());
+        $this->assertNotSame('re_test_123456', PlatformSetting::query()->find('resend_api_key')->value, 'La clave se guarda cifrada');
+        $this->assertSame('re_test_123456', config('saas.marketing.resend.key'));
+        $this->assertSame('whsec_test_123456', config('saas.marketing.resend.webhook_secret'));
+        $this->assertSame('resend', config('saas.marketing.transport'));
+
+        // Guardar con los secretos vacíos no los borra; apagar el envío vuelve a solo registrar.
+        config(['saas.marketing.transport' => 'log']);
+        Livewire::test(Settings::class)
+            ->set('data.resend_api_key', '')
+            ->set('data.marketing_sending_enabled', false)
+            ->call('save')
+            ->assertHasNoErrors();
+        $this->assertSame('re_test_123456', PlatformSetting::resendApiKey());
+        $this->assertSame('log', config('saas.marketing.transport'));
+    }
+
+    public function test_configuracion_de_resend_rechaza_claves_que_no_son_de_resend(): void
+    {
+        Livewire::test(Settings::class)
+            ->set('data.resend_api_key', 'sk_live_no')
+            ->set('data.marketing_from', 'no es un remitente')
+            ->call('save')
+            ->assertHasErrors();
     }
 
     public function test_configuracion_valida_emails(): void

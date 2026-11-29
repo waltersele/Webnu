@@ -46,6 +46,23 @@ class PlatformIntegrationsConfigurator
         if ($connectorSecret) {
             config(['blog.connector.secret' => $connectorSecret]);
         }
+
+        // Marketing del núcleo (Resend): se configura en /panel → Configuración → Marketing.
+        $resendKey = PlatformSetting::resendApiKey();
+        if ($resendKey) {
+            config(['saas.marketing.resend.key' => $resendKey]);
+        }
+
+        $resendWebhook = PlatformSetting::resendWebhookSecret();
+        if ($resendWebhook) {
+            config(['saas.marketing.resend.webhook_secret' => $resendWebhook]);
+        }
+
+        config(['saas.marketing.resend.from' => PlatformSetting::marketingFrom()]);
+
+        if (PlatformSetting::marketingSendingEnabled() && $resendKey) {
+            config(['saas.marketing.transport' => 'resend']);
+        }
     }
 
     protected function tableReady(): bool

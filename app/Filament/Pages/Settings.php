@@ -152,6 +152,20 @@ class Settings extends Page
                         ->helperText(self::secretHint($i['content_connector_configured'] ?? false, $i['content_connector_hint'] ?? null)),
                     Checkbox::make('clear_content_connector_secret')->label('Borrar el secreto del connector'),
                 ]),
+                Tab::make('Marketing (Resend)')->columns(2)->schema([
+                    Toggle::make('marketing_sending_enabled')->label('Enviar correos de marketing por Resend')
+                        ->helperText('Apagado: las secuencias y campañas solo se registran, no sale ningún correo. Solo se escribe a quien ha aceptado recibir comunicaciones.')
+                        ->columnSpanFull(),
+                    TextInput::make('marketing_from')->label('Remitente')->placeholder(\App\PlatformSetting::MARKETING_FROM_DEFAULT)
+                        ->helperText('Dominio verificado en Resend.'),
+                    TextInput::make('resend_api_key')->label('Resend · API key (re_…)')->password()->revealable(false)
+                        ->helperText(self::secretHint($i['resend_api_key_configured'] ?? false, $i['resend_api_key_hint'] ?? null)),
+                    Checkbox::make('clear_resend_api_key')->label('Borrar la API key de Resend'),
+                    TextInput::make('resend_webhook_secret')->label('Resend · secreto del webhook (whsec_…)')->password()->revealable(false)
+                        ->helperText(self::secretHint($i['resend_webhook_secret_configured'] ?? false, $i['resend_webhook_secret_hint'] ?? null)
+                            . ' · URL del webhook en Resend: ' . ($i['resend_webhook_url'] ?? '—')),
+                    Checkbox::make('clear_resend_webhook_secret')->label('Borrar el secreto del webhook'),
+                ]),
                 Tab::make('Medición y cookies')->columns(2)->schema([
                     Toggle::make('measurement_enabled')->label('Medición activa'),
                     Toggle::make('cookie_banner_enabled')->label('Banner de cookies'),

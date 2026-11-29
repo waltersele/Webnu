@@ -653,7 +653,7 @@ return [
         'resend' => [
             'key' => env('RESEND_API_KEY'),
             'webhook_secret' => env('RESEND_WEBHOOK_SECRET'),
-            'from' => env('SAAS_MARKETING_FROM'),
+            'from' => env('SAAS_MARKETING_FROM', 'Webnu <hello@webnu.es>'),
             'endpoint' => env('SAAS_MARKETING_RESEND_ENDPOINT', 'https://api.resend.com'),
             'tolerance_seconds' => 300,
         ],

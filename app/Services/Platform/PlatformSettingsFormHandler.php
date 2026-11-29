@@ -27,12 +27,14 @@ class PlatformSettingsFormHandler
         'stripe_key', 'stripe_secret', 'stripe_webhook_secret', 'google_client_id', 'google_client_secret',
         'google_redirect_uri', 'pre_alta_ingest_key', 'content_connector_secret', 'tvpik_api_url',
         'tvpik_web_url', 'tvpik_app_key', 'digital_signage_app_key',
+        'resend_api_key', 'resend_webhook_secret', 'marketing_from',
     ];
 
     public const INTEGRATION_FLAGS = [
         'clear_stripe_secret', 'clear_stripe_webhook_secret', 'clear_google_client_secret',
         'clear_pre_alta_ingest_key', 'clear_content_connector_secret', 'clear_tvpik_app_key',
         'clear_digital_signage_app_key', 'tvpik_stub_screens', 'digital_signage_only_enabled',
+        'clear_resend_api_key', 'clear_resend_webhook_secret', 'marketing_sending_enabled',
     ];
 
     public const MEASUREMENT_FLAGS = ['measurement_enabled', 'cookie_banner_enabled', 'load_google_before_consent'];
@@ -84,6 +86,12 @@ class PlatformSettingsFormHandler
             'tvpik_app_key' => 'nullable|string|max:500',
             'clear_tvpik_app_key' => 'nullable|boolean',
             'tvpik_stub_screens' => 'nullable|boolean',
+            'resend_api_key' => 'nullable|string|starts_with:re_|max:500',
+            'clear_resend_api_key' => 'nullable|boolean',
+            'resend_webhook_secret' => 'nullable|string|starts_with:whsec_|max:500',
+            'clear_resend_webhook_secret' => 'nullable|boolean',
+            'marketing_from' => ['nullable', 'string', 'max:255', 'regex:/^(?:[^<>]+<\s*[^<>@\s]+@[^<>@\s]+\s*>|[^<>@\s]+@[^<>@\s]+)$/'],
+            'marketing_sending_enabled' => 'nullable|boolean',
             'digital_signage_app_key' => 'nullable|string|max:500',
             'clear_digital_signage_app_key' => 'nullable|boolean',
             'digital_signage_only_enabled' => 'nullable|boolean',

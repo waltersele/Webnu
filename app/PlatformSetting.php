@@ -25,7 +25,12 @@ class PlatformSetting extends Model
         'content_connector_secret',
         'tvpik_app_key',
         'digital_signage_app_key',
+        'resend_api_key',
+        'resend_webhook_secret',
     ];
+
+    /** Remitente de marketing por defecto (hola@ no existe). */
+    public const MARKETING_FROM_DEFAULT = 'Webnu <hello@webnu.es>';
 
     public static function getValue(string $key, ?string $default = null): ?string
     {
@@ -495,5 +500,28 @@ class PlatformSetting extends Model
     public static function contentConnectorSecretHint(): ?string
     {
         return static::secretHint(static::contentConnectorSecret());
+    }
+
+    public static function resendApiKey(): ?string
+    {
+        return static::secretFromDbOrEnv('resend_api_key', 'RESEND_API_KEY');
+    }
+
+    public static function resendWebhookSecret(): ?string
+    {
+        return static::secretFromDbOrEnv('resend_webhook_secret', 'RESEND_WEBHOOK_SECRET');
+    }
+
+    public static function marketingFrom(): string
+    {
+        $value = static::getValue('marketing_from');
+
+        return $value !== null && trim($value) !== '' ? trim($value) : static::MARKETING_FROM_DEFAULT;
+    }
+
+    /** Envío real de marketing por Resend (si no, el núcleo solo lo registra en el log). */
+    public static function marketingSendingEnabled(): bool
+    {
+        return static::getValue('marketing_sending_enabled') === '1';
     }
 }

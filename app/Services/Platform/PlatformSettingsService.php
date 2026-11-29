@@ -174,6 +174,13 @@ class PlatformSettingsService
             'digital_signage_app_key_configured' => PlatformSetting::digitalSignageAppKey() !== null,
             'digital_signage_app_key_hint' => PlatformSetting::digitalSignageAppKeyHint(),
             'digital_signage_only_enabled' => PlatformSetting::digitalSignageOnlyEnabled(),
+            'marketing_sending_enabled' => PlatformSetting::marketingSendingEnabled(),
+            'marketing_from' => PlatformSetting::marketingFrom(),
+            'resend_api_key_configured' => PlatformSetting::resendApiKey() !== null,
+            'resend_api_key_hint' => PlatformSetting::secretHint(PlatformSetting::resendApiKey()),
+            'resend_webhook_secret_configured' => PlatformSetting::resendWebhookSecret() !== null,
+            'resend_webhook_secret_hint' => PlatformSetting::secretHint(PlatformSetting::resendWebhookSecret()),
+            'resend_webhook_url' => rtrim((string) config('app.url'), '/') . '/api/v1/marketing/resend/webhook',
         ];
     }
 
@@ -271,6 +278,32 @@ class PlatformSettingsService
         PlatformSetting::setValue(
             'digital_signage_only_enabled',
             ! empty($data['digital_signage_only_enabled']) ? '1' : '0'
+        );
+
+        if (! empty($data['resend_api_key'])) {
+            PlatformSetting::setValue('resend_api_key', trim((string) $data['resend_api_key']));
+        }
+
+        if ($data['clear_resend_api_key'] ?? false) {
+            PlatformSetting::where('key', 'resend_api_key')->delete();
+        }
+
+        if (! empty($data['resend_webhook_secret'])) {
+            PlatformSetting::setValue('resend_webhook_secret', trim((string) $data['resend_webhook_secret']));
+        }
+
+        if ($data['clear_resend_webhook_secret'] ?? false) {
+            PlatformSetting::where('key', 'resend_webhook_secret')->delete();
+        }
+
+        if (array_key_exists('marketing_from', $data)) {
+            $from = trim((string) $data['marketing_from']);
+            PlatformSetting::setValue('marketing_from', $from === '' ? null : $from);
+        }
+
+        PlatformSetting::setValue(
+            'marketing_sending_enabled',
+            ! empty($data['marketing_sending_enabled']) ? '1' : '0'
         );
     }
 
