@@ -34,8 +34,8 @@ class UserPlanService
 
         if ($user->hasActiveSubscription()) {
             $subscription = $user->primarySubscription();
-            if ($subscription && $subscription->name) {
-                $mapped = config('plans.subscription_map.' . $subscription->name);
+            if ($subscription && $subscription->planName()) {
+                $mapped = config('plans.subscription_map.' . $subscription->planName());
                 if ($mapped && $this->tierExists($this->resolveTierKey($mapped))) {
                     return $this->resolveTierKey($mapped);
                 }

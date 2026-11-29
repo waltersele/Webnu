@@ -44,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
         if (method_exists(Cashier::class, 'useSubscriptionModel')) {
             Cashier::useSubscriptionModel(\App\Subscription::class);
         }
+        if (method_exists(Cashier::class, 'useSubscriptionItemModel')) {
+            Cashier::useSubscriptionItemModel(\App\SubscriptionItem::class);
+        }
 
         $this->app->make(PlatformMailConfigurator::class)->apply();
         $this->app->make(PlatformStripeConfigurator::class)->apply();

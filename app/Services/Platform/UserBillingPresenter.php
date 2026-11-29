@@ -122,29 +122,32 @@ class UserBillingPresenter
     public function stripeSubscriptionLabel(User $user): ?string
     {
         $subscription = $user->primarySubscription();
-        if (! $subscription || ! $subscription->name) {
+        if (! $subscription || ! $subscription->planName()) {
             return null;
         }
 
         $map = config('billing.subscription_names', []);
         foreach ($map as $catalogKey => $name) {
-            if ($subscription->name === $name) {
+            if ($subscription->planName() === $name) {
                 return config('billing.display.' . $catalogKey)
                     ?? config('billing.price_catalog.' . $catalogKey . '.label')
-                    ?? $subscription->name;
+                    ?? $subscription->planName();
             }
         }
 
-        return $subscription->name;
+        return $subscription->planName();
     }
 
     public function cardSummary(User $user): string
     {
-        if (! $user->card_brand || ! $user->card_last_four) {
+        // Cashier 15/16 guardan pm_type/pm_last_four; las cuentas antiguas, card_brand/card_last_four.
+        $brand = $user->pm_type ?: $user->card_brand;
+        $last4 = $user->pm_last_four ?: $user->card_last_four;
+        if (! $brand || ! $last4) {
             return '—';
         }
 
-        return strtoupper($user->card_brand) . ' ···· ' . $user->card_last_four;
+        return strtoupper($brand) . ' ···· ' . $last4;
     }
 
     public function stripeCustomerUrl(User $user): ?string
@@ -256,7 +259,7 @@ class UserBillingPresenter
             'badge' => null,
             'price_label' => null,
             'items' => [],
-            'cta' => ['label' => 'Contratar', 'href' => route('welcome'), 'portal' => false],
+            'cta' => ['label' => 'Contratar', 'href' => route('admin.settings') . '#plan', 'portal' => false],
         ];
 
         return [
@@ -324,15 +327,19 @@ class UserBillingPresenter
             $badge = 'Carta + 1 pantalla';
         }
 
+        // Sin suscripción en curso: Stripe Checkout del plan (mensual o anual).
+        // Con suscripción: el cambio de plan se hace en el portal de Stripe.
         $cta = [
             'label' => $targetKey === 'plus' ? 'Contratar Plus' : 'Mejorar a Pro',
-            'href' => route('welcome'),
+            'href' => null,
             'portal' => false,
+            'checkout' => $targetKey . '_monthly',
+            'checkout_yearly' => $targetKey . '_yearly',
         ];
 
-        if ($user->stripe_id) {
-            $cta['href'] = route('admin.billing.portal');
-            $cta['portal'] = true;
+        $current = $user->primarySubscription();
+        if ($current && in_array($current->stripe_status, ['active', 'trialing', 'past_due'], true)) {
+            $cta = ['label' => 'Cambiar a ' . ucfirst($targetKey), 'href' => route('admin.billing.portal'), 'portal' => true];
         }
 
         if ($hasAccess) {
@@ -364,7 +371,7 @@ class UserBillingPresenter
 
         $map = config('billing.subscription_names', []);
         foreach ($map as $catalogKey => $name) {
-            if ($subscription->name === $name) {
+            if ($subscription->planName() === $name) {
                 $cents = config('billing.price_catalog.' . $catalogKey . '.amount_cents');
                 if ($cents) {
                     $monthly = ((int) $cents) / 100;
