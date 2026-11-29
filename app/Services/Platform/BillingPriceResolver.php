@@ -56,14 +56,14 @@ class BillingPriceResolver
     {
         $meta = config('billing.price_catalog.' . $catalogKey, []);
         if (! empty($meta['setting_key'])) {
-            PlatformSetting::where('key', $meta['setting_key'])->delete();
+            PlatformSetting::setValue($meta['setting_key'], null);
         }
     }
 
     public function clearProductId(string $productSettingKey): void
     {
         if ($productSettingKey) {
-            PlatformSetting::where('key', $productSettingKey)->delete();
+            PlatformSetting::setValue($productSettingKey, null);
         }
     }
 
@@ -86,12 +86,12 @@ class BillingPriceResolver
         $productKeys = [];
         foreach (config('billing.price_catalog', []) as $meta) {
             if (! empty($meta['setting_key'])) {
-                PlatformSetting::where('key', $meta['setting_key'])->delete();
+                PlatformSetting::setValue($meta['setting_key'], null);
             }
             $productKey = $meta['product_setting_key'] ?? null;
             if ($productKey && ! in_array($productKey, $productKeys, true)) {
                 $productKeys[] = $productKey;
-                PlatformSetting::where('key', $productKey)->delete();
+                PlatformSetting::setValue($productKey, null);
             }
         }
     }
