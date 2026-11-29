@@ -81,7 +81,7 @@ Checklist en el navegador (`docs/CORE-STAGING.md` y `docs/STAGING.md` §9):
 - [ ] Carta pública, PDF del QR, subida de imágenes, TVPik (stub), Stripe en modo test.
 - [ ] Superadmin: menú «Panel de administración» → `/panel` → configurar 2FA (guarda los códigos de recuperación).
 - [ ] `/panel/users`: columnas Plan/Facturación/Negocios; ficha con «Webnu · plan y facturación», pestaña Negocios, «Plan», «Entrar como el usuario», «Más acciones». No aparecen «Suspender» ni «Programar borrado» del núcleo.
-- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/ajustes` y `/panel/marca` cargan. En Ajustes están las claves de antes (copiadas desde la configuración anterior). Guardar con un secreto vacío no lo borra.
+- [ ] `/panel/analitica`, `/panel/plans` (y Cupones, Promociones), `/panel/comercial`, `/panel/blog`, `/panel/ajustes` y `/panel/marca` cargan. En Ajustes están las claves de antes (copiadas desde la configuración anterior). Guardar con un secreto vacío no lo borra.
 - [ ] `/admin/platform` redirige a `/panel`. Un usuario normal en `/panel` → 403.
 
 ## 6. Ensayo de vuelta atrás en staging
@@ -125,6 +125,16 @@ Activar los correos de marketing con Resend:
    - crear un webhook a `https://webnu.es/api/v1/marketing/resend/webhook` con los eventos de entrega, apertura, clic, rebote y queja.
 2. Antes de nada, revisa en `/panel` → Marketing las campañas y los textos. Puedes pausar las que no quieras.
 3. En `/panel/ajustes` → **Marketing**: pegar la API key y el secreto del webhook. El remitente por defecto es `Webnu <hello@webnu.es>`. **Con la clave guardada empieza el envío real**, y solo a quien lo ha aceptado. Si borras la clave, vuelve a solo registrar.
+
+## 7c. Cobro con el núcleo (Stripe) — una vez, en staging y luego en producción
+Planes, precios, cupones y promociones se gestionan en `/panel` → **Facturación** (Planes, Cupones, Promociones). Las claves de Stripe van en `/panel/ajustes` → **Facturación**.
+1. `/panel/ajustes` → Facturación: clave publicable (`pk_…`) y secreta (`sk_…`). En staging, las de **modo test**.
+2. En Stripe → Developers → Webhooks:
+   - Crea el endpoint `https://<dominio>/api/v1/billing/webhook` con los eventos `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid` e `invoice.payment_failed`.
+   - Copia su «Signing secret» (`whsec_…`) en Ajustes → Facturación.
+   - **Desactiva el endpoint antiguo `/stripe/webhook`**: Webnu ya no lo atiende.
+3. `/panel/plans`: revisa nombres, precios y límites de Free, Pro y Plus (vienen de la configuración anterior) y pulsa **«Sincronizar con Stripe»**. Ese botón llega con el núcleo 0.21. Hasta entonces, en el servidor: `php artisan saas:billing:sync`.
+4. Prueba en staging: como cliente, Ajustes → Plan → «Mejorar a Pro · mensual» → tarjeta `4242 4242 4242 4242` → al volver, el plan es Pro. «Gestionar suscripción» abre el portal de Stripe.
 
 ## 8. Pendientes que no son de código
 - Rotar la clave del Basic auth y de la BD de staging (se mostraron en un chat).

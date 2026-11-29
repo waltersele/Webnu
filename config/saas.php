@@ -90,7 +90,7 @@ return [
         'auth' => false,
         'audit' => true,
         'admin' => true,
-        'billing' => false,
+        'billing' => true,
         'invoicing' => false,
         'entitlements' => false,
         'flags' => false,

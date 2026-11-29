@@ -9,7 +9,7 @@ use Colorful\Saas\Modules\Addons\AddonManifest;
  *
  * Regla de todos los SaaS: claves y configuraciones se guardan en el almacén del
  * núcleo (saas_platform_settings, cifrado) y se editan desde su backend.
- * - Lo común usa las claves del núcleo: correo, contacto, Gemini, Google, analítica, Resend.
+ * - Lo común usa las claves del núcleo: correo, contacto, Gemini, Google, analítica, Resend, Stripe (billing).
  * - Lo propio de Webnu se declara aquí como complementos del producto.
  * - Lo que se edita en su propia pantalla (precios Stripe, comercial, marca) se guarda
  *   también en el núcleo, con el prefijo webnu.*, sin mostrarse en Ajustes.
@@ -65,7 +65,6 @@ final class WebnuSettingKeys
 
     /** Complementos del producto que aparecen en Ajustes: id => [nombre, descripción, claves]. */
     public const ADDONS = [
-        'webnu_stripe' => ['Stripe (cobros)', 'Claves de Stripe con las que Webnu cobra los planes Pro, Plus y TVPik.', ['stripe.publishable', 'stripe.secret', 'stripe.webhook_secret']],
         'tvpik' => ['TVPik', 'Conexión con TVPik para mostrar la carta en pantallas.', ['tvpik.api_url', 'tvpik.web_url', 'tvpik.app_key', 'tvpik.stub_screens']],
         'signage' => ['Cartelería digital', 'Clave de la app de cartelería que lee las cartas.', ['signage.app_key', 'signage.only_enabled']],
         'pre_alta' => ['Pre-alta comercial', 'Clave con la que el equipo comercial envía pre-altas de restaurantes.', ['pre_alta.ingest_key']],
@@ -114,9 +113,6 @@ final class WebnuSettingKeys
         ];
 
         return [
-            $d('stripe.publishable', false, 'STRIPE_KEY'),
-            $d('stripe.secret', true, 'STRIPE_SECRET'),
-            $d('stripe.webhook_secret', true, 'STRIPE_WEBHOOK_SECRET'),
             $d('tvpik.api_url', false, 'TVPIK_API_URL'),
             $d('tvpik.web_url', false, 'TVPIK_WEB_URL'),
             $d('tvpik.app_key', true, 'TVPIK_APP_KEY'),

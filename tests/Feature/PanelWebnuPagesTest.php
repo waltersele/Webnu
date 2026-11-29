@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\BlogCategory;
 use App\BlogPost;
 use App\Filament\Pages\Analytics;
-use App\Filament\Pages\Billing;
 use App\Filament\Pages\Sales;
 use App\Filament\Pages\Settings;
 use App\Filament\Resources\BlogCategoryResource\Pages\ManageBlogCategories;
@@ -41,7 +40,7 @@ class PanelWebnuPagesTest extends TestCase
     public function test_paginas_de_webnu_cargan(): void
     {
         Livewire::test(Analytics::class)->assertOk()->call('setDays', 7)->assertSet('days', 7);
-        Livewire::test(Billing::class)->assertOk()->assertSee('Catálogo');
+        Livewire::test(\Colorful\Saas\Filament\Resources\Plans\Pages\ListPlans::class)->assertOk()->call('loadTable')->assertSee('Pro')->assertSee('Plus');
         Livewire::test(Sales::class)->assertOk()->assertSee('Comerciales');
         Livewire::test(Settings::class)->assertOk()->assertSee('Logotipo');
         Livewire::test(ListBlogPosts::class)->assertOk();
@@ -71,7 +70,7 @@ class PanelWebnuPagesTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        foreach ([Analytics::class, Billing::class, Sales::class, Settings::class] as $page) {
+        foreach ([Analytics::class, Sales::class, Settings::class] as $page) {
             $this->assertFalse($page::canAccess(), $page);
         }
     }
@@ -197,7 +196,8 @@ class PanelWebnuPagesTest extends TestCase
         $this->get('/admin/platform/users')->assertRedirect('/panel/users');
         $this->get('/admin/platform/users/' . $this->admin->id)->assertRedirect('/panel/users/' . $this->admin->id . '/edit');
         $this->get('/admin/platform/comercial')->assertRedirect('/panel/comercial');
-        $this->get('/admin/platform/billing')->assertRedirect('/panel/precios-stripe');
+        $this->get('/admin/platform/billing')->assertRedirect('/panel/plans');
+        $this->get('/panel/precios-stripe')->assertRedirect('/panel/plans');
         $this->get('/admin/platform/blog')->assertRedirect('/panel/blog');
     }
 }

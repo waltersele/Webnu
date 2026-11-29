@@ -14,6 +14,7 @@ use Tests\TestCase;
 class PlanCheckoutTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Concerns\CreatesCoreSubscriptions;
 
     private function owner(array $attrs = []): User
     {
@@ -52,11 +53,8 @@ class PlanCheckoutTest extends TestCase
 
     public function test_quien_ya_paga_va_al_portal_y_no_a_un_segundo_cobro(): void
     {
-        $user = $this->owner(['stripe_id' => 'cus_x']);
-        $user->subscriptions()->create([
-            'stripe_id' => 'sub_x',
-            'stripe_status' => 'active', 'stripe_price' => 'price_x', 'quantity' => 1, 'type' => config('billing.subscription_names.pro_monthly'),
-        ]);
+        $user = $this->owner();
+        $this->coreSubscription($user, 'pro', 'active');
 
         $this->actingAs($user)
             ->post(route('admin.billing.checkout'), ['plan' => 'plus_monthly'])

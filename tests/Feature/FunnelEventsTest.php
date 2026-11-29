@@ -15,6 +15,7 @@ use Tests\TestCase;
 class FunnelEventsTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Concerns\CreatesCoreSubscriptions;
 
     /** @return list<string> */
     private function events(?User $user = null): array
@@ -54,31 +55,26 @@ class FunnelEventsTest extends TestCase
         $this->assertSame(1, DB::table('saas_track_events')->where('name', 'activated')->count());
     }
 
-    public function test_webhook_alta_emite_subscribed_y_baja_emite_canceled(): void
+    public function test_alta_y_baja_del_cobro_del_nucleo_emiten_subscribed_y_canceled(): void
     {
-        config(['cashier.webhook.secret' => null]);
-        $user = User::factory()->create(['stripe_id' => 'cus_funnel']);
-        $sub = [
-            'id' => 'sub_funnel', 'customer' => 'cus_funnel', 'status' => 'active', 'cancel_at_period_end' => false,
-            'metadata' => ['type' => 'planqr_pro_mensual', 'name' => 'planqr_pro_mensual'],
-            'trial_end' => null, 'quantity' => 1,
-            'items' => ['data' => [['id' => 'si_funnel', 'quantity' => 1, 'price' => ['id' => 'price_pro', 'product' => 'prod_pro']]]],
-        ];
+        $user = User::factory()->create();
+        $subscription = $this->coreSubscription($user, 'pro', 'active');
 
-        $this->postJson('/stripe/webhook', ['id' => 'evt_a', 'type' => 'customer.subscription.created', 'data' => ['object' => $sub]])->assertOk();
+        event(new \Colorful\Saas\Events\SubscriptionStarted($subscription));
         // Stripe reintenta webhooks: el repetido no duplica el evento.
-        $this->postJson('/stripe/webhook', ['id' => 'evt_a', 'type' => 'customer.subscription.created', 'data' => ['object' => $sub]])->assertOk();
-        $this->postJson('/stripe/webhook', ['id' => 'evt_b', 'type' => 'customer.subscription.deleted', 'data' => ['object' => array_merge($sub, ['status' => 'canceled'])]])->assertOk();
+        event(new \Colorful\Saas\Events\SubscriptionStarted($subscription));
+        $subscription->forceFill(['status' => 'canceled', 'canceled_at' => now()])->save();
+        event(new \Colorful\Saas\Events\SubscriptionCanceled($subscription));
 
         $this->assertSame(['subscribed', 'canceled'], $this->events($user));
         $props = json_decode(DB::table('saas_track_events')->where('name', 'subscribed')->value('properties'), true);
-        $this->assertSame('price_pro', $props['price']);
+        $this->assertSame('pro', $props['plan']);
     }
 
     public function test_checkout_sin_precio_no_emite_checkout_started(): void
     {
-        config(['services.stripe.secret' => null]);
         $user = User::factory()->create(['onboarding_completed_at' => now(), 'plan' => 'free']);
+        \Colorful\Saas\Modules\Billing\Models\PlanPrice::query()->update(['stripe_price_id' => null]);
 
         $this->actingAs($user)->post(route('admin.billing.checkout'), ['plan' => 'pro_monthly'])->assertRedirect();
 
