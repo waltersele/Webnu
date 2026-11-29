@@ -27,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
         //Cashier::ignoreMigrations();
         //Cashier::useCurrency('eur', '€');
 
+        // El cobro es del núcleo (webhook POST /api/v1/billing/webhook). Sin ruta de Cashier,
+        // Stripe no puede tener dos receptores procesando los mismos eventos.
+        \Laravel\Cashier\Cashier::ignoreRoutes();
+
         // Complementos propios de Webnu en Ajustes del núcleo (TVPik, cartelería, Stripe…).
         $this->app->afterResolving(\Colorful\Saas\Modules\Addons\AddonRegistry::class, function ($registry): void {
             foreach (\App\Saas\Settings\WebnuSettingKeys::manifests() as $manifest) {
@@ -35,9 +39,7 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
         });
-        $this->app->afterResolving(\Colorful\Saas\Modules\Addons\Testing\AddonConnectionTests::class, function ($tests): void {
-            $tests->register('webnu_stripe', new \App\Saas\Settings\WebnuStripeConnectionTester);
-        });
+
     }
 
     /**
@@ -64,6 +66,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(PlatformStripeConfigurator::class)->apply();
         $this->app->make(PlatformGoogleConfigurator::class)->apply();
         $this->app->make(PlatformIntegrationsConfigurator::class)->apply();
+
+        // Planes, precios y límites: catálogo del núcleo (/panel → Planes) sobre config/plans.php.
+        \App\Saas\Billing\WebnuPlanCatalog::apply();
 
         // Marketing: con la API key de Resend guardada en /panel/ajustes, el núcleo envía por Resend
         // (sin .env). Se lee del almacén del núcleo. SAAS_MARKETING_TRANSPORT manda si se fija.
