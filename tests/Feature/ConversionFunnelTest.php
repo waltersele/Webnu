@@ -128,8 +128,8 @@ class ConversionFunnelTest extends TestCase
     {
         config(['services.stripe.key' => '']);
 
-        $this->get('/welcome')
-            ->assertOk()
-            ->assertSee('if (!stripeKey', false);
+        // /welcome ya redirige a Ajustes → Plan (Stripe Checkout); el parcial antiguo sigue protegido.
+        $html = view('partials.subscription-stripe-scripts')->render();
+        $this->assertStringContainsString('if (!stripeKey', $html);
     }
 }
