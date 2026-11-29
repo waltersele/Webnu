@@ -25,7 +25,7 @@ class TwoFactorQrTest extends TestCase
         Livewire::test(TwoFactorSettings::class)
             ->call('startSetup')
             ->assertSeeHtml('data-testid="two-factor-qr"')
-            ->assertSeeHtml('data:image/svg+xml;base64,')
+            ->assertSeeHtml('<svg')
             ->assertDontSee('otpauth://');
     }
 }
