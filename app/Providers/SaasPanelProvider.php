@@ -49,6 +49,11 @@ class SaasPanelProvider extends PanelProvider
             ->path('panel')
             ->login()
             ->plugin(SaasPanelPlugin::make())
+            // Funciones propias de Webnu en el mismo panel (las comunes las registra el plugin del núcleo).
+            ->pages([\App\Filament\Pages\Dashboard::class])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
