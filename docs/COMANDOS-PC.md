@@ -81,7 +81,7 @@ Checklist en el navegador (`docs/CORE-STAGING.md` y `docs/STAGING.md` §9):
 - [ ] Carta pública, PDF del QR, subida de imágenes, TVPik (stub), Stripe en modo test.
 - [ ] Superadmin: menú «Panel de administración» → `/panel` → configurar 2FA (guarda los códigos de recuperación).
 - [ ] `/panel/users`: columnas Plan/Facturación/Negocios; ficha con «Webnu · plan y facturación», pestaña Negocios, «Plan», «Entrar como el usuario», «Más acciones». No aparecen «Suspender» ni «Programar borrado» del núcleo.
-- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/configuracion` cargan; guardar Configuración con un secreto vacío no lo borra.
+- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/ajustes` y `/panel/marca` cargan. En Ajustes están las claves de antes (copiadas desde la configuración anterior). Guardar con un secreto vacío no lo borra.
 - [ ] `/admin/platform` redirige a `/panel`. Un usuario normal en `/panel` → 403.
 
 ## 6. Ensayo de vuelta atrás en staging
@@ -115,20 +115,16 @@ ssh webnu.es "grep -c 'Models.User' ~/public_html/webnu.es/storage/logs/laravel.
 ```
 Revisa en el panel de Stripe → Developers → Webhooks si hay eventos fallidos de antes del PR #9.
 
-## 7b. Activar los correos de marketing con Resend (cuando quieras)
-Hasta este paso el módulo de marketing **no envía nada**: guarda los envíos en el log (`SAAS_MARKETING_TRANSPORT=log`). Además, solo escribe a quien lo ha aceptado expresamente (casilla del registro o Ajustes → Comunicaciones).
-1. En Resend: verificar el dominio `webnu.es` (registros DNS que indica Resend), crear una API key con permiso de envío y un webhook a `https://webnu.es/api/v1/marketing/resend/webhook` (eventos de entrega, apertura, clic, rebote y queja).
-2. En el servidor, editar `.env` (no pegues las claves en ningún chat):
-```bash
-SAAS_MARKETING_TRANSPORT=resend
-RESEND_API_KEY=re_...
-RESEND_WEBHOOK_SECRET=whsec_...
-SAAS_MARKETING_FROM="Webnu <hola@webnu.es>"
-```
-```powershell
-ssh webnu.es "cd ~/public_html/webnu.es && php artisan config:cache && php artisan saas:marketing:sequences"
-```
-3. Revisa en `/panel` → Marketing las campañas y los textos antes de activarlo. Se pueden editar o pausar desde ahí.
+## 7b. Claves y configuraciones: siempre en Ajustes del núcleo
+Todas las claves y configuraciones se editan en **`/panel/ajustes`** (con 2FA), nunca en `.env`: correo, contacto, Stripe, Gemini, Google, TVPik, cartelería, pre-alta, content connector, medición, marca y Resend. Los logos y el favicon se suben en `/panel/marca` y se guardan en las mismas claves de marca del núcleo.
+
+Activar los correos de marketing con Resend:
+1. En Resend:
+   - verificar el dominio `webnu.es`;
+   - crear una API key con permiso de envío;
+   - crear un webhook a `https://webnu.es/api/v1/marketing/resend/webhook` con los eventos de entrega, apertura, clic, rebote y queja.
+2. Antes de nada, revisa en `/panel` → Marketing las campañas y los textos. Puedes pausar las que no quieras.
+3. En `/panel/ajustes` → **Marketing**: pegar la API key y el secreto del webhook. El remitente por defecto es `Webnu <hello@webnu.es>`. **Con la clave guardada empieza el envío real**, y solo a quien lo ha aceptado. Si borras la clave, vuelve a solo registrar.
 
 ## 8. Pendientes que no son de código
 - Rotar la clave del Basic auth y de la BD de staging (se mostraron en un chat).

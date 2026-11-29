@@ -86,7 +86,7 @@ return [
     'table_prefix' => 'saas_',
 
     'modules' => [
-        'settings' => false,
+        'settings' => true,
         'auth' => false,
         'audit' => true,
         'admin' => true,
@@ -122,7 +122,13 @@ return [
     | (salvo admin, auth, audit, settings, health y security, que no se apagan).
     | Ejemplo: 'billing' => ['locked' => true], 'marketing' => ['default' => false].
     */
-    'addons' => [],
+    'addons' => [
+        // Complementos del núcleo que usa Webnu; sus claves se editan en /panel/ajustes.
+        'mail' => ['installed' => true],
+        'contact' => ['installed' => true],
+        'gemini' => ['installed' => true],
+        'google_oauth' => ['installed' => true],
+    ],
 
     /*
     | Claves de API. El secreto se muestra una vez y no se guarda.
@@ -903,5 +909,6 @@ return [
     | Claves de platform settings registradas por el producto o módulos.
     | Cada entrada: key, type (string|bool), is_secret, config_path, env_key, required.
     */
-    'settings_keys' => [],
+    // Claves propias de Webnu (TVPik, cartelería, pre-alta, Stripe…): App\Saas\Settings\WebnuSettingKeys.
+    'settings_keys' => App\Saas\Settings\WebnuSettingKeys::definitions(),
 ];

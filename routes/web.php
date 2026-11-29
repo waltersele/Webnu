@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 
+// La antigua «Configuración» de Webnu en el panel: ahora todo está en Ajustes del núcleo.
+Route::get('panel/configuracion', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/ajustes')->defaults('status', 301);
+
 Route::get('/', 'PagesController@index')->name('home');
 Route::get('/up', function () {
     return response('ok', 200, ['Content-Type' => 'text/plain']);
@@ -148,7 +151,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::group(['prefix' => 'platform', 'middleware' => ['super.admin']], function () {
         Route::get('/', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel')->defaults('status', 302)->name('admin.platform.dashboard');
         Route::get('analytics', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/analitica')->defaults('status', 302)->name('admin.platform.analytics');
-        Route::get('settings', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/configuracion')->defaults('status', 302)->name('admin.platform.settings');
+        Route::get('settings', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/ajustes')->defaults('status', 302)->name('admin.platform.settings');
         Route::put('settings', 'PlatformSettingsController@update')->name('admin.platform.settings.update');
         Route::match(['post', 'put'], 'settings/test-gemini', 'PlatformSettingsController@testGemini')->name('admin.platform.settings.test-gemini');
         Route::match(['post', 'put'], 'settings/test-mail', 'PlatformSettingsController@testMail')->name('admin.platform.settings.test-mail');

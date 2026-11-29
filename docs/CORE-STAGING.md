@@ -65,7 +65,7 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 - [ ] Superadmin: `/admin/platform` igual que antes; menú «Panel SaaS (2FA)» → configurar 2FA con la app de autenticación → guardar los códigos de recuperación → `/panel/users`, `/panel/admin-audit-logs`, `/panel/estado`.
 - [ ] En `/panel/users` **no** aparecen «Suspender» ni «Programar borrado».
 - [ ] `/panel/users`: columnas Plan/Facturación/Negocios; ficha de un usuario con «Webnu · plan y facturación», pestaña Negocios (publicar/despublicar), «Plan», «Entrar como el usuario» y «Más acciones».
-- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/configuracion` cargan; guardar Configuración no borra secretos que se dejan vacíos.
+- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/ajustes` y `/panel/marca` cargan. En Ajustes aparecen las claves que había (correo, Stripe, Gemini, Google, TVPik…). Guardar un secreto vacío no lo borra.
 - [ ] `/admin/platform` redirige a `/panel`.
 - [ ] Un cliente normal en `/panel` → 403.
 - [ ] Stripe en modo test: alta y portal de facturación (Cashier 16).
