@@ -14,6 +14,13 @@ Rama: `core/adopcion-base` (sobre `l13/paso-3-laravel-13`). Estado a 29/11/2026:
   - Permisos: Webnu ya tiene las tablas de spatie desde 2020; la migración del core se sustituye por una que **no las recrea ni las toca**.
 - Assets de Filament publicados en `public/{css,js,fonts}/filament` (van en el repo).
 
+## Panel único (`/panel`)
+Toda la administración está en el panel Filament del núcleo:
+- **Webnu:** Inicio (métricas), Clientes (plan, suscripción, negocios, suspender, comercial, entrar como el cliente, borrado con copia), Analítica, Precios Stripe, Comercial y Configuración.
+- **Blog:** Artículos y Categorías (modelo propio de Webnu; pasar al módulo `blog` del núcleo exige migrar artículos y va aparte).
+- **Núcleo:** Usuarios (notas internas, exportar CSV), Auditoría, Estado, Complementos y 2FA.
+- `/admin/platform/*` ya no tiene páginas: redirige a su equivalente en `/panel`. El área del restaurante (`/admin`: carta, secciones, QR, TVPik) no cambia.
+
 ## Requisitos en el servidor (Walter)
 1. **Extensiones PHP** que ahora exigen las dependencias: `intl`, `bcmath`, `sodium`, `zip` (además de las de siempre). Comprobar:
    ```bash
@@ -53,12 +60,15 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 - [ ] Login de cliente, registro (debe decir «30 días de Pro gratis»), onboarding de 6 pasos, crear sección y plato con precio «8,50» (debe verse **8,50 €** en el panel y en la carta), carta pública, PDF del QR.
 - [ ] Superadmin: `/admin/platform` igual que antes; menú «Panel SaaS (2FA)» → configurar 2FA con la app de autenticación → guardar los códigos de recuperación → `/panel/users`, `/panel/admin-audit-logs`, `/panel/estado`.
 - [ ] En `/panel/users` **no** aparecen «Suspender» ni «Programar borrado».
+- [ ] `/panel/clientes`: ficha de un cliente, cambiar su plan manual, publicar/despublicar un negocio, «Entrar como el cliente» y volver.
+- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/configuracion` cargan; guardar Configuración no borra secretos que se dejan vacíos.
+- [ ] `/admin/platform` redirige a `/panel`.
 - [ ] Un cliente normal en `/panel` → 403.
 - [ ] Stripe en modo test: alta y portal de facturación (Cashier 16).
 - [ ] Rollback: `./scripts/deploy.sh --rollback` vuelve al SHA anterior (código + vendor). Las tablas `saas_*` y columnas 2FA quedan en la BD; no molestan a la versión anterior.
 
 ## Verificado en local (SQLite)
-- 165 tests OK / 0 KO.
+- 182 tests OK / 0 KO.
 - Recorrido automático con navegador (escritorio y móvil) de todas las rutas GET como invitado y superadmin, más los flujos de registro, onboarding, sección y plato, carta pública, QR, 2FA y panel. Sin errores 500 ni errores JS propios tras las correcciones.
 - **No verificado:** MariaDB (solo staging lo valida), envío real de correo, Stripe real, TVPik real.
 
@@ -69,3 +79,4 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 4. Tras activar el 2FA, el panel vuelve a pedir el código al navegar.
 5. El avatar del panel usa `ui-avatars.com` (servicio externo).
 6. El producto no puede quitar acciones del listado de usuarios: Webnu las oculta con `Action::configureUsing`. Sería mejor una opción del plugin.
+7. El producto no puede añadir pestañas, relaciones ni acciones al recurso «Usuarios» del núcleo; por eso Webnu tiene «Clientes» aparte (con lo propio) y «Usuarios» del núcleo (lo común). Propuesta para el core: puntos de extensión del `UserResource`.
