@@ -63,6 +63,11 @@ class SettingsCoreStoreTest extends TestCase
         $this->assertSame(1, DB::table('saas_platform_settings')->where('key', 'contact.leads_email')->count());
     }
 
+    public function test_login_enlaza_al_registro(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('Crea tu carta gratis')->assertSee(route('register'), false);
+    }
+
     public function test_sin_copiar_aun_se_lee_la_tabla_antigua(): void
     {
         $this->legacy('gemini_api_key', 'AIzaAntigua1234', true);
