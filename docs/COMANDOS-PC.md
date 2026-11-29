@@ -1,0 +1,109 @@
+# Comandos para ejecutar en el PC (Walter)
+
+Todo en **PowerShell** (los comandos `ssh` con `$(...)` van entre comillas simples para que PowerShell no los interprete), desde `C:\webproject\Webnu\Webnu` salvo que se indique. Orden obligatorio: no saltes pasos. Nada toca producción hasta el paso 7.
+
+> Reglas (CLAUDE.md): nunca `migrate:fresh`, `db:wipe`, borrados ni seeders contra producción. Antes de cualquier cambio de esquema en producción, copia de la BD y de `public/img`. Comprueba que tu `.env` local tiene `DB_HOST=127.0.0.1` (o sqlite) antes de ejecutar nada en local.
+
+## 0. Requisitos una sola vez
+```powershell
+gh auth status            # si no: gh auth login
+php -v                    # PHP 8.3
+composer -V
+```
+Crea en GitHub un **token fine-grained de solo lectura** para `waltersele/colorboilerplate` (Settings → Developer settings → Fine-grained tokens → Repository access: solo colorboilerplate → Contents: Read-only). Lo usarás en los pasos 2 y 3. No lo pegues en chats.
+
+## 1. Publicar el núcleo v0.20.0 (merge + etiqueta)
+```powershell
+gh api -X PUT repos/waltersele/colorboilerplate/pulls/206/merge -f merge_method=squash
+$sha = gh api repos/waltersele/colorboilerplate/commits/main --jq .sha
+gh api repos/waltersele/colorboilerplate/git/refs -f ref=refs/tags/v0.20.0 -f sha=$sha
+gh api repos/waltersele/colorboilerplate/git/refs/tags/v0.20.0 --jq .object.sha   # comprobar
+```
+(Alternativa: en GitHub, «Squash and merge» en el PR #206 y crear la release `v0.20.0` sobre `main`.)
+
+## 2. Pasar Webnu al núcleo publicado (^0.20)
+Puedes decirle a Claude «hecho» tras el paso 1 y lo hace él. Si lo haces tú:
+```powershell
+cd C:\webproject\Webnu\Webnu
+Select-String -Path .env -Pattern '^DB_HOST'          # debe ser 127.0.0.1 o sqlite
+git fetch origin
+git checkout core/adopcion-base
+git pull
+composer config --global github-oauth.github.com <TOKEN_SOLO_LECTURA>
+composer require "colorful/saas-core:^0.20" -W --no-interaction
+php artisan test                                       # esperado: 181 OK / 0 KO
+git add composer.json composer.lock
+git commit -m "chore(core): colorful/saas-core ^0.20 (release publicada)"
+git push
+$SHA = git rev-parse HEAD; $SHA                        # apúntalo: es el SHA para staging
+```
+
+## 3. Preparar el servidor (una vez)
+```powershell
+ssh webnu.es "php -v; php -m | grep -iE '^(intl|bcmath|sodium|zip)$'"
+```
+Deben salir las cuatro extensiones. Si falta alguna: cPanel → Select PHP Version (8.3) → Extensions → activarla.
+```powershell
+ssh webnu.es "composer config --global github-oauth.github.com <TOKEN_SOLO_LECTURA>"
+ssh webnu.es "composer -V"
+```
+Si `composer` no existe en el servidor, usa el binario que usa `deploy.sh` (p. ej. `/opt/cpanel/composer/bin/composer`).
+
+## 4. Desplegar en staging
+```powershell
+$SHA = "<SHA del paso 2>"
+ssh webnu.es "git -C ~/webnu-staging fetch origin core/adopcion-base"
+ssh webnu.es "cd ~/public_html/staging.webnu.es && env | grep -E 'SITE_ROOT|REPO_|STATE_FILE|DEPLOY_REF|SKIP_'"   # no debe salir nada inesperado
+ssh webnu.es "cd ~/public_html/staging.webnu.es && DEPLOY_REF=$SHA ./scripts/deploy.sh --dry-run --full-rsync"
+ssh webnu.es "cd ~/public_html/staging.webnu.es && nohup env DEPLOY_REF=$SHA ./scripts/deploy.sh --full-rsync --yes > ~/deploy-stg-core.log 2>&1 < /dev/null &"
+ssh webnu.es "tail -n 80 ~/deploy-stg-core.log"        # repetir hasta que termine
+```
+`deploy.sh` hace el `mysqldump` de staging antes de migrar.
+
+## 5. Comprobar staging
+```powershell
+ssh webnu.es "cd ~/public_html/staging.webnu.es && php artisan saas:doctor && php artisan migrate:status | grep -E 'saas_|two_factor'"
+curl.exe -s -u "<usuario_basic>:<clave_basic>" https://staging.webnu.es/api/v1/health
+```
+Esperado: `saas:doctor en verde` y `{"status":"ok","version":"0.20.0"}`.
+
+Checklist en el navegador (`docs/CORE-STAGING.md` y `docs/STAGING.md` §9):
+- [ ] Login, registro («30 días de Pro gratis»), onboarding de 6 pasos.
+- [ ] Crear sección y plato con precio `8,50` → se ve **8,50 €** en el panel y en la carta.
+- [ ] Carta pública, PDF del QR, subida de imágenes, TVPik (stub), Stripe en modo test.
+- [ ] Superadmin: menú «Panel de administración» → `/panel` → configurar 2FA (guarda los códigos de recuperación).
+- [ ] `/panel/users`: columnas Plan/Facturación/Negocios; ficha con «Webnu · plan y facturación», pestaña Negocios, «Plan», «Entrar como el usuario», «Más acciones». No aparecen «Suspender» ni «Programar borrado» del núcleo.
+- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/configuracion` cargan; guardar Configuración con un secreto vacío no lo borra.
+- [ ] `/admin/platform` redirige a `/panel`. Un usuario normal en `/panel` → 403.
+
+## 6. Ensayo de vuelta atrás en staging
+```powershell
+ssh webnu.es "cd ~/public_html/staging.webnu.es && ./scripts/deploy.sh --rollback --yes"
+ssh webnu.es "cd ~/public_html/staging.webnu.es && php artisan --version"
+# y volver a desplegar el SHA del paso 4
+```
+
+## 7. Producción (solo cuando staging esté validado)
+1. Mergear en `main`, en orden, **sin cambiar nada**: Webnu #2 → #3 → #4 → #14 (o pedir a Claude que lo haga).
+2. Copias:
+```powershell
+ssh webnu.es 'mkdir -p ~/backups && tar czf ~/backups/img-$(date +%Y%m%d-%H%M).tgz -C ~/public_html/webnu.es/public img && ls -lh ~/backups | tail -3'
+```
+3. Desplegar el SHA de `main`:
+```powershell
+$PROD = gh api repos/waltersele/Webnu/commits/main --jq .sha; $PROD
+ssh webnu.es "cd ~/public_html/webnu.es && DEPLOY_REF=$PROD ./scripts/deploy.sh --dry-run --full-rsync"
+ssh webnu.es "cd ~/public_html/webnu.es && nohup env DEPLOY_REF=$PROD ./scripts/deploy.sh --full-rsync --yes > ~/deploy-prod-core.log 2>&1 < /dev/null &"
+ssh webnu.es "tail -n 80 ~/deploy-prod-core.log"
+```
+4. Después del despliegue:
+```powershell
+ssh webnu.es "cd ~/public_html/webnu.es && php artisan saas:doctor"
+ssh webnu.es "grep -c 'Models.User' ~/public_html/webnu.es/storage/logs/laravel.log"   # errores antiguos de Cashier (PR #9)
+```
+Revisa en el panel de Stripe → Developers → Webhooks si hay eventos fallidos de antes del PR #9.
+
+## 8. Pendientes que no son de código
+- Rotar la clave del Basic auth y de la BD de staging (se mostraron en un chat).
+- Borrar `~/.htpasswds/webnu-staging` si ya no se usa: `ssh webnu.es "ls -la ~/.htpasswds/"` (comprobar antes de borrar).
+- Shoow #2 (`fix/measurement-readcookie`): revisar y mergear en GitHub.
