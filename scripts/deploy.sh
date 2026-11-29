@@ -600,6 +600,37 @@ extract_and_validate_snapshot() {
     ok "Instantánea válida (Laravel $ver)"
 }
 
+# Quita de las listas de archivos los vetados (.env, vendor, img de usuarios, etc.).
+# En stack moderno sí sincronizamos composer.json/lock.
+filter_sync_list() {
+    sed -i -E \
+        -e '/^\.env$/d' -e '/^\.env\.example$/d' -e '/^\.deploy\.env$/d' \
+        -e '/^php-local\.ini$/d' -e '/^run-local\.ps1$/d' \
+        -e '/^public\/img\//d' -e '/^public\/\.htaccess$/d' \
+        -e '/^vendor\//d' \
+        -e '/^storage\//d' \
+        -e '/^(tests|docs|scripts)\//d' \
+        -e '/^\.github\//d' \
+        -e '/^node_modules\//d' \
+        "$@"
+    if ! should_sync_vendor; then
+        sed -i -E -e '/^composer\.(json|lock)$/d' "$@"
+    fi
+}
+
+# Borra del sitio los archivos de código eliminados en git (lista ya filtrada).
+remove_deleted_files() {
+    local list="$1" f
+    while IFS= read -r f; do
+        [[ -z "$f" ]] && continue
+        if [[ $DRY_RUN -eq 1 ]]; then
+            dry_say "rm $SITE_ROOT/$f"
+        else
+            rm -f "$SITE_ROOT/$f"
+        fi
+    done < "$list"
+}
+
 do_rsync() {
     local -a flags=(-av)
     [[ $DRY_RUN -eq 1 ]] && flags=(-avn --itemize-changes)
@@ -1144,20 +1175,7 @@ if [[ $FULL_RSYNC -eq 0 && -n "$PREV_SHA" && "$PREV_SHA" != "$NEW_SHA" ]]; then
     git diff --name-only --diff-filter=AM "$PREV_SHA" "$NEW_SHA" > "$CHANGED_TMP"
     git diff --name-only --diff-filter=D  "$PREV_SHA" "$NEW_SHA" > "$DELETED_TMP"
 
-    # Quitar ficheros vetados (.env, vendor, etc.). En stack moderno sí sincronizamos composer.json/lock.
-    sed -i -E \
-        -e '/^\.env$/d' -e '/^\.env\.example$/d' -e '/^\.deploy\.env$/d' \
-        -e '/^php-local\.ini$/d' -e '/^run-local\.ps1$/d' \
-        -e '/^public\/img\//d' -e '/^public\/\.htaccess$/d' \
-        -e '/^vendor\//d' \
-        -e '/^storage\/(logs|framework|backups)\//d' \
-        -e '/^(tests|docs|scripts)\//d' \
-        -e '/^\.github\//d' \
-        -e '/^node_modules\//d' \
-        "$CHANGED_TMP" "$DELETED_TMP"
-    if ! should_sync_vendor; then
-        sed -i -E -e '/^composer\.(json|lock)$/d' "$CHANGED_TMP" "$DELETED_TMP"
-    fi
+    filter_sync_list "$CHANGED_TMP" "$DELETED_TMP"
 
     CHANGED_COUNT="$(wc -l < "$CHANGED_TMP" | tr -d ' ')"
     DELETED_COUNT="$(wc -l < "$DELETED_TMP" | tr -d ' ')"
@@ -1171,19 +1189,23 @@ if [[ $FULL_RSYNC -eq 0 && -n "$PREV_SHA" && "$PREV_SHA" != "$NEW_SHA" ]]; then
     fi
 
     if [[ $DELETED_COUNT -gt 0 ]]; then
-        if [[ $DRY_RUN -eq 1 ]]; then
-            while IFS= read -r f; do
-                dry_say "rm $SITE_ROOT/$f"
-            done < "$DELETED_TMP"
-        else
-            while IFS= read -r f; do
-                [[ -n "$f" ]] && rm -f "$SITE_ROOT/$f"
-            done < "$DELETED_TMP"
-        fi
+        remove_deleted_files "$DELETED_TMP"
     fi
 else
     say "Rsync completo (modo --full-rsync o primera vez)"
     do_rsync "$SRC/" "$SITE_ROOT/"
+
+    # rsync completo no borra: quitar también el código eliminado en git desde el
+    # último despliegue (si no, quedan páginas o clases viejas que rompen el panel).
+    if [[ -n "$PREV_SHA" && "$PREV_SHA" != "$NEW_SHA" ]] && git cat-file -e "$PREV_SHA^{commit}" 2>/dev/null; then
+        DELETED_TMP="$(mktemp)"; TMP_PATHS+=("$DELETED_TMP")
+        git diff --name-only --diff-filter=D "$PREV_SHA" "$NEW_SHA" > "$DELETED_TMP"
+        filter_sync_list "$DELETED_TMP"
+        DELETED_COUNT="$(wc -l < "$DELETED_TMP" | tr -d ' ')"
+        say "Archivos eliminados en git desde ${PREV_SHA:0:7}: $DELETED_COUNT"
+        [[ $DELETED_COUNT -gt 0 ]] && remove_deleted_files "$DELETED_TMP"
+        DELETED_FILES_LIST="$DELETED_TMP"
+    fi
 fi
 
 # Para los seeders que tengan que correr y para `[skip ci]`-style commit msgs.
