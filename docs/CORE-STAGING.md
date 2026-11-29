@@ -68,7 +68,7 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 - [ ] Rollback: `./scripts/deploy.sh --rollback` vuelve al SHA anterior (código + vendor). Las tablas `saas_*` y columnas 2FA quedan en la BD; no molestan a la versión anterior.
 
 ## Verificado en local (SQLite)
-- 182 tests OK / 0 KO.
+- 181 tests OK / 0 KO.
 - Recorrido automático con navegador (escritorio y móvil) de todas las rutas GET como invitado y superadmin, más los flujos de registro, onboarding, sección y plato, carta pública, QR, 2FA y panel. Sin errores 500 ni errores JS propios tras las correcciones.
 - **No verificado:** MariaDB (solo staging lo valida), envío real de correo, Stripe real, TVPik real.
 
