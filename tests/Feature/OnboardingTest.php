@@ -150,4 +150,13 @@ class OnboardingTest extends TestCase
 
         return $user;
     }
+
+    public function test_qr_del_paso_final_se_genera_en_el_servidor(): void
+    {
+        $uri = \App\Support\QrSvg::dataUri('https://webnu.es/carta/prueba');
+
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $uri);
+        $this->assertStringContainsString('<svg', base64_decode(substr($uri, strlen('data:image/svg+xml;base64,'))));
+        $this->assertStringNotContainsString('qrserver', file_get_contents(app_path('Http/Controllers/Admin/OnboardingController.php')));
+    }
 }

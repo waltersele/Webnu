@@ -160,12 +160,13 @@
     font-size: 18px;
   }
   .wn-tab-bar__btn.is-active {
-    flex: 2 1 0;
-    padding: 9px 14px;
+    /* Más espacio a la pestaña activa: «Platos de la carta» no se corta a 390 px. */
+    flex: 3 1 0;
+    padding: 9px 10px;
   }
   .wn-tab-bar__btn.is-active .wn-tab-bar__label {
     display: inline;
-    font-size: 13px;
+    font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
