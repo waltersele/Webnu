@@ -123,4 +123,13 @@ class ConversionFunnelTest extends TestCase
             ->assertSee('30 días de Pro gratis')
             ->assertDontSee('días de Plus gratis');
     }
+
+    public function test_welcome_no_inicializa_stripe_sin_clave_publica(): void
+    {
+        config(['services.stripe.key' => '']);
+
+        $this->get('/welcome')
+            ->assertOk()
+            ->assertSee('if (!stripeKey', false);
+    }
 }
