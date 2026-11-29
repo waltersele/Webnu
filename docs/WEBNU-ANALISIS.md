@@ -28,7 +28,7 @@
 ## Mejoras detectadas (no corregidas aún)
 **Producto y confianza**
 - Landing: correo `hola@` vs `hello@`; «+18 % ticket medio» y «sube el ticket medio» sin respaldo; «+500 hosteleros» vs contador fijo «542+»; mensaje del carrusel (idiomas por plan, TV en Plus/Pro); pie en catalán. Decisión de Walter.
-- El QR del onboarding y de la web se genera en un servicio externo (`api.qrserver.com`): dependencia y envío de la URL a terceros. El núcleo ya trae `chillerlan/php-qrcode`: generar el QR en el propio servidor.
+- El QR del paso final del onboarding se genera en un servicio externo (`api.qrserver.com`): dependencia y envío de la URL a terceros. El núcleo ya trae `chillerlan/php-qrcode`: generar el QR en el propio servidor.
 - Pestaña «Platos de la carta» truncada en móvil («Platos de l…»).
 
 **Técnicas**
