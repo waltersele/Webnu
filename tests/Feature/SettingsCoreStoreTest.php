@@ -63,6 +63,29 @@ class SettingsCoreStoreTest extends TestCase
         $this->assertSame(1, DB::table('saas_platform_settings')->where('key', 'contact.leads_email')->count());
     }
 
+    public function test_rellena_claves_del_nucleo_que_existen_pero_vacias(): void
+    {
+        $core = app(PlatformSettings::class);
+        $core->put('integrations.google_oauth.client_id', null);
+        $core->put('integrations.google_oauth.client_secret', null);
+        $core->put('contact.leads_email', 'nuevo@webnu.es');
+        $this->legacy('google_client_id', 'id-antiguo.apps.googleusercontent.com');
+        $this->legacy('google_client_secret', 'secreto-antiguo', true);
+        $this->legacy('contact_leads_email', 'viejo@webnu.es');
+
+        $this->runCopy();
+        $this->assertFalse(PlatformSetting::hasGoogleOAuth(), 'La copia original se salta las filas vacías');
+
+        $fill = fn () => (require database_path('migrations/2026_11_29_250000_fill_empty_core_settings_from_legacy.php'))->up();
+        $fill();
+        $fill();
+
+        $this->assertTrue(PlatformSetting::hasGoogleOAuth());
+        $this->assertSame('secreto-antiguo', PlatformSetting::googleClientSecret());
+        $this->assertSame('nuevo@webnu.es', PlatformSetting::getValue('contact_leads_email'), 'No pisa valores existentes');
+        $this->assertSame(1, DB::table('saas_platform_settings')->where('key', 'integrations.google_oauth.client_id')->count());
+    }
+
     public function test_sin_copiar_aun_se_lee_la_tabla_antigua(): void
     {
         $this->legacy('gemini_api_key', 'AIzaAntigua1234', true);
