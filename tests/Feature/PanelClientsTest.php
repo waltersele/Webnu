@@ -137,4 +137,21 @@ class PanelClientsTest extends TestCase
 
         $this->assertFalse((bool) $company->fresh()->enabled);
     }
+
+    public function test_filtros_de_suspendida_y_prueba(): void
+    {
+        $activa = $this->client();
+        $suspendida = User::factory()->create(['email' => 'sus@test.com', 'suspended_at' => now(), 'trial_ends_at' => now()->addDays(5)]);
+        $this->actingAs($this->admin);
+
+        Livewire::test(ListClients::class)
+            ->filterTable('suspended', true)
+            ->assertCanSeeTableRecords([$suspendida])
+            ->assertCanNotSeeTableRecords([$activa]);
+
+        Livewire::test(ListClients::class)
+            ->filterTable('trial', true)
+            ->assertCanSeeTableRecords([$suspendida])
+            ->assertCanNotSeeTableRecords([$activa]);
+    }
 }

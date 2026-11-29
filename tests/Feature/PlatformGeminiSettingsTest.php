@@ -36,7 +36,9 @@ class PlatformGeminiSettingsTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.platform.settings'))
-            ->assertOk()
+            ->assertRedirect('/panel/configuracion');
+
+        $this->settingsPage($admin)
             ->assertSee('Sin API key', false)
             ->assertSee('guardada', false);
     }
@@ -71,10 +73,16 @@ class PlatformGeminiSettingsTest extends TestCase
         $this->assertStringContainsString('guardado', session('flash'));
         $this->assertTrue(app(PlatformSettingsService::class)->hasGeminiApiKey());
 
-        $this->actingAs($admin)
-            ->get(route('admin.platform.settings'))
-            ->assertOk()
+        $this->settingsPage($admin)
             ->assertSee('API configurada', false)
             ->assertDontSee('Sin API key', false);
+    }
+
+    /** Panel único: la configuración vive en /panel/configuracion (Filament). */
+    private function settingsPage($admin)
+    {
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('saas'));
+
+        return \Livewire\Livewire::actingAs($admin)->test(\App\Filament\Pages\Settings::class)->assertOk();
     }
 }

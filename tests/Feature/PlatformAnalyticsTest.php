@@ -61,10 +61,16 @@ class PlatformAnalyticsTest extends TestCase
             return $u->isSuperAdmin();
         });
 
+        // Panel único: la página antigua redirige a la del panel (/panel/analitica).
         $this->actingAs($user)
             ->get('/admin/platform/analytics')
+            ->assertRedirect('/panel/analitica');
+
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('saas'));
+        \Livewire\Livewire::actingAs($user)
+            ->test(\App\Filament\Pages\Analytics::class)
             ->assertOk()
-            ->assertSee('Analítica')
+            ->assertSee('Indicadores del periodo')
             ->assertSee('Visitas landing');
     }
 }

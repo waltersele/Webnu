@@ -138,10 +138,12 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
 
     Route::get('billing', 'BillingController@index')->name('admin.billing');
 
+    // Panel único: las páginas de Plataforma viven en /panel (Filament del núcleo). Aquí quedan
+    // redirecciones y los endpoints POST/PUT/DELETE que aún usan formularios y tests.
     Route::group(['prefix' => 'platform', 'middleware' => ['super.admin']], function () {
-        Route::get('/', 'PlatformDashboardController@index')->name('admin.platform.dashboard');
-        Route::get('analytics', 'PlatformAnalyticsController@index')->name('admin.platform.analytics');
-        Route::get('settings', 'PlatformSettingsController@edit')->name('admin.platform.settings');
+        Route::get('/', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel')->defaults('status', 302)->name('admin.platform.dashboard');
+        Route::get('analytics', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/analitica')->defaults('status', 302)->name('admin.platform.analytics');
+        Route::get('settings', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/configuracion')->defaults('status', 302)->name('admin.platform.settings');
         Route::put('settings', 'PlatformSettingsController@update')->name('admin.platform.settings.update');
         Route::match(['post', 'put'], 'settings/test-gemini', 'PlatformSettingsController@testGemini')->name('admin.platform.settings.test-gemini');
         Route::match(['post', 'put'], 'settings/test-mail', 'PlatformSettingsController@testMail')->name('admin.platform.settings.test-mail');
@@ -154,15 +156,15 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->name('admin.platform.settings.brand.delete')
             ->where('key', 'logo|isotipo|favicon|og')
             ->middleware('throttle:30,1');
-        Route::get('billing', 'PlatformBillingController@index')->name('admin.platform.billing.index');
+        Route::get('billing', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/precios-stripe')->defaults('status', 302)->name('admin.platform.billing.index');
         Route::post('billing/create-price', 'PlatformBillingController@createPrice')->name('admin.platform.billing.create-price');
         Route::post('billing/recreate-price', 'PlatformBillingController@recreatePrice')->name('admin.platform.billing.recreate-price');
         Route::post('billing/save-amount', 'PlatformBillingController@saveAmount')->name('admin.platform.billing.save-amount');
         Route::post('billing/create-all', 'PlatformBillingController@createAllPrices')->name('admin.platform.billing.create-all');
         Route::post('billing/clear-catalog', 'PlatformBillingController@clearCatalog')->name('admin.platform.billing.clear-catalog');
         Route::post('billing/save-price-id', 'PlatformBillingController@savePriceId')->name('admin.platform.billing.save-price-id');
-        Route::get('users', 'PlatformUsersController@index')->name('admin.platform.users.index');
-        Route::get('users/{user}', 'PlatformUsersController@show')->name('admin.platform.users.show')->where('user', '[0-9]+');
+        Route::get('users', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/clientes')->defaults('status', 302)->name('admin.platform.users.index');
+        Route::get('users/{user}', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/clientes/{user}')->defaults('status', 302)->name('admin.platform.users.show')->where('user', '[0-9]+');
         Route::post('users/{user}/grant-super-admin', 'PlatformUsersController@grantSuperAdmin')
             ->name('admin.platform.users.grant-super-admin')
             ->middleware('throttle:30,1')
@@ -179,7 +181,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->name('admin.platform.users.update-billing')
             ->middleware('throttle:20,1')
             ->where('user', '[0-9]+');
-        Route::get('comercial', 'PlatformSalesController@index')->name('admin.platform.sales.index');
+        Route::get('comercial', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/comercial')->defaults('status', 302)->name('admin.platform.sales.index');
         Route::put('comercial', 'PlatformSalesController@update')->name('admin.platform.sales.update');
         Route::get('comercial/export', 'PlatformSalesController@export')->name('admin.platform.sales.export');
         Route::post('comercial/comerciales', 'PlatformSalesController@storeRep')->name('admin.platform.sales.reps.store')->middleware('throttle:20,1');
@@ -213,18 +215,18 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->middleware('throttle:60,1')
             ->where(['user' => '[0-9]+', 'platformCompany' => '[0-9]+']);
 
-        Route::get('blog/categories', 'PlatformBlogCategoryController@index')->name('admin.platform.blog.categories.index');
-        Route::get('blog/categories/create', 'PlatformBlogCategoryController@create')->name('admin.platform.blog.categories.create');
+        Route::get('blog/categories', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog-categorias')->defaults('status', 302)->name('admin.platform.blog.categories.index');
+        Route::get('blog/categories/create', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog-categorias')->defaults('status', 302)->name('admin.platform.blog.categories.create');
         Route::post('blog/categories', 'PlatformBlogCategoryController@store')->name('admin.platform.blog.categories.store');
-        Route::get('blog/categories/{category}/edit', 'PlatformBlogCategoryController@edit')->name('admin.platform.blog.categories.edit');
+        Route::get('blog/categories/{category}/edit', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog-categorias')->defaults('status', 302)->name('admin.platform.blog.categories.edit');
         Route::put('blog/categories/{category}', 'PlatformBlogCategoryController@update')->name('admin.platform.blog.categories.update');
         Route::delete('blog/categories/{category}', 'PlatformBlogCategoryController@destroy')->name('admin.platform.blog.categories.destroy');
 
-        Route::get('blog/create', 'PlatformBlogController@create')->name('admin.platform.blog.create');
+        Route::get('blog/create', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog/create')->defaults('status', 302)->name('admin.platform.blog.create');
         Route::post('blog', 'PlatformBlogController@store')->name('admin.platform.blog.store');
         Route::get('blog/{post}/preview/{locale}', 'PlatformBlogController@preview')->name('admin.platform.blog.preview');
-        Route::get('blog', 'PlatformBlogController@index')->name('admin.platform.blog.index');
-        Route::get('blog/{post}/edit', 'PlatformBlogController@edit')->name('admin.platform.blog.edit');
+        Route::get('blog', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog')->defaults('status', 302)->name('admin.platform.blog.index');
+        Route::get('blog/{post}/edit', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog/{post}/edit')->defaults('status', 302)->name('admin.platform.blog.edit');
         Route::put('blog/{post}', 'PlatformBlogController@update')->name('admin.platform.blog.update');
         Route::delete('blog/{post}', 'PlatformBlogController@destroy')->name('admin.platform.blog.destroy');
         Route::post('blog/{post}/publish', 'PlatformBlogController@publish')->name('admin.platform.blog.publish');

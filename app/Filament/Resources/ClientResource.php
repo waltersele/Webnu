@@ -128,14 +128,14 @@ class ClientResource extends Resource
                 TernaryFilter::make('suspended')
                     ->label('Suspendida')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('suspended_at'),
-                        false: fn (Builder $q) => $q->whereNull('suspended_at'),
+                        true: fn (Builder $query) => $query->whereNotNull('suspended_at'),
+                        false: fn (Builder $query) => $query->whereNull('suspended_at'),
                     ),
                 TernaryFilter::make('trial')
                     ->label('En prueba')
                     ->queries(
-                        true: fn (Builder $q) => $q->where('trial_ends_at', '>', now()),
-                        false: fn (Builder $q) => $q->where(fn ($w) => $w->whereNull('trial_ends_at')->orWhere('trial_ends_at', '<=', now())),
+                        true: fn (Builder $query) => $query->where('trial_ends_at', '>', now()),
+                        false: fn (Builder $query) => $query->where(fn ($w) => $w->whereNull('trial_ends_at')->orWhere('trial_ends_at', '<=', now())),
                     ),
             ])
             ->recordActions([

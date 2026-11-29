@@ -79,52 +79,11 @@
         <li class="menu-header small mt-3">
             <span class="menu-header-text">Plataforma</span>
         </li>
-        <li class="menu-item {{ request()->routeIs('admin.platform.dashboard') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.dashboard') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-dashboard-line"></i>
-                <div>Dashboard</div>
-            </a>
-        </li>
-        <li class="menu-item {{ request()->routeIs('admin.platform.analytics*') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.analytics') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-bar-chart-box-line"></i>
-                <div>Analítica</div>
-            </a>
-        </li>
-        <li class="menu-item {{ request()->routeIs('admin.platform.billing*') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.billing.index') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-bank-card-line"></i>
-                <div>Facturación</div>
-            </a>
-        </li>
-        <li class="menu-item {{ request()->is('admin/platform/users*') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.users.index') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-team-line"></i>
-                <div>Clientes</div>
-            </a>
-        </li>
-        <li class="menu-item {{ request()->routeIs('admin.platform.sales*') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.sales.index') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-briefcase-line"></i>
-                <div>Comercial</div>
-            </a>
-        </li>
-        <li class="menu-item {{ request()->routeIs('admin.platform.blog*') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.blog.index') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-article-line"></i>
-                <div>Blog</div>
-            </a>
-        </li>
-        <li class="menu-item {{ request()->routeIs('admin.platform.settings*') ? 'active' : '' }}">
-            <a href="{{ route('admin.platform.settings') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-settings-3-line"></i>
-                <div>Configuración</div>
-            </a>
-        </li>
+        {{-- Panel único de administración (núcleo SaaS + funciones de Webnu), con 2FA. --}}
         <li class="menu-item">
             <a href="{{ url('/panel') }}" class="menu-link">
                 <i class="menu-icon icon-base ri ri-shield-keyhole-line"></i>
-                <div>Panel SaaS (2FA)</div>
+                <div>Panel de administración</div>
             </a>
         </li>
         @endif
