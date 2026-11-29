@@ -45,3 +45,4 @@ composer.lock.bak
 /bootstrap/cache/*
 !/bootstrap/cache/.gitignore
 .phpunit.cache
+/.cache
