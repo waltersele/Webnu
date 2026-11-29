@@ -23,7 +23,7 @@ Toda la administración está en el panel Filament del núcleo:
 - `/admin/platform/*` ya no tiene páginas: redirige a su equivalente en `/panel`. El área del restaurante (`/admin`: carta, secciones, QR, TVPik) no cambia.
 
 ## Versión del núcleo
-Mientras se mergea colorboilerplate #206 y se publica la etiqueta `v0.20.0`, `composer.json` apunta a la rama del núcleo (`dev-ccr-2948fe25-rn4l79 as 0.20.0`). **Antes de producción**: mergear #206, etiquetar `v0.20.0` en el núcleo y cambiar aquí a `"colorful/saas-core": "^0.20"` (`composer update colorful/saas-core`).
+`colorful/saas-core` **^0.20** (v0.20.0 publicada el 29/11/2026, con las extensiones de producto del panel).
 
 ## Requisitos en el servidor (Walter)
 1. **Extensiones PHP** que ahora exigen las dependencias: `intl`, `bcmath`, `sodium`, `zip` (además de las de siempre). Comprobar:

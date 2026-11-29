@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "27103f41824c0d5ea1adf7e9a951b8dc",
+    "content-hash": "25b3e53a0df55b86954a88ecea9343b1",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -519,16 +519,16 @@
         },
         {
             "name": "colorful/saas-core",
-            "version": "dev-ccr-2948fe25-rn4l79",
+            "version": "v0.20.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/waltersele/colorboilerplate",
-                "reference": "42d0f744812015110eef57e34316318da2a796bf"
+                "reference": "6511c207448a4b4960d7523aec6ecf9a236a5884"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/waltersele/colorboilerplate/zipball/42d0f744812015110eef57e34316318da2a796bf",
-                "reference": "42d0f744812015110eef57e34316318da2a796bf",
+                "url": "https://api.github.com/repos/waltersele/colorboilerplate/zipball/6511c207448a4b4960d7523aec6ecf9a236a5884",
+                "reference": "6511c207448a4b4960d7523aec6ecf9a236a5884",
                 "shasum": ""
             },
             "require": {
@@ -581,7 +581,7 @@
                 "proprietary"
             ],
             "description": "Núcleo SaaS compartido por los productos de Colorful.",
-            "time": "2026-11-29T12:11:38+00:00"
+            "time": "2026-11-29T14:25:01+00:00"
         },
         {
             "name": "composer/class-map-generator",
@@ -5521,16 +5521,16 @@
         },
         {
             "name": "php-http/discovery",
-            "version": "1.20.0",
+            "version": "1.21.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/discovery.git",
-                "reference": "82fe4c73ef3363caed49ff8dd1539ba06044910d"
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/discovery/zipball/82fe4c73ef3363caed49ff8dd1539ba06044910d",
-                "reference": "82fe4c73ef3363caed49ff8dd1539ba06044910d",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
                 "shasum": ""
             },
             "require": {
@@ -5550,12 +5550,11 @@
             },
             "require-dev": {
                 "composer/composer": "^1.0.2|^2.0",
-                "graham-campbell/phpspec-skip-example-extension": "^5.0",
                 "php-http/httplug": "^1.0 || ^2.0",
                 "php-http/message-factory": "^1.0",
-                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3",
+                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3 || ^8.0",
                 "sebastian/comparator": "^3.0.5 || ^4.0.8",
-                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1"
+                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1 || ^8.0"
             },
             "type": "composer-plugin",
             "extra": {
@@ -5594,9 +5593,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/discovery/issues",
-                "source": "https://github.com/php-http/discovery/tree/1.20.0"
+                "source": "https://github.com/php-http/discovery/tree/1.21.0"
             },
-            "time": "2024-10-02T11:20:13+00:00"
+            "time": "2026-11-29T13:21:59+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -13071,18 +13070,9 @@
             "time": "2025-12-08T11:19:18+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "colorful/saas-core",
-            "version": "dev-ccr-2948fe25-rn4l79",
-            "alias": "0.20.0",
-            "alias_normalized": "0.20.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "colorful/saas-core": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
