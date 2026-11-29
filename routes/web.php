@@ -11,7 +11,10 @@ Route::get('sitemap.xml', 'SitemapController')->name('sitemap');
 Route::get('legal/privacidad', 'LegalController@privacy')->name('legal.privacy');
 Route::get('legal/terminos', 'LegalController@terms')->name('legal.terms');
 Route::get('/landing-preview', 'PagesController@landingPreview')->name('landing.preview');
-Route::view('/welcome', 'welcome')->name('welcome');
+// El checkout antiguo de /welcome está desactivado (410): se contrata en Ajustes → Plan (Stripe Checkout).
+Route::get('/welcome', fn () => auth()->check()
+    ? redirect()->to(route('admin.settings') . '#plan')
+    : redirect()->route('register'))->name('welcome');
 Route::post('/pay_product', 'PaymentController@pay_product')->name('pay_product');
 Route::post('/process_subscription', 'PaymentController@process_subscription')->name('process_subscription');
 Route::get('/api/tvpik/pricing/quote', 'TvpikPricingController@quote')->name('tvpik.pricing.quote');
@@ -135,6 +138,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
         ->name('admin.settings.account')
         ->middleware('throttle:5,1');
     Route::post('billing/portal', 'BillingController@portal')->name('admin.billing.portal');
+    Route::post('billing/checkout', 'BillingController@checkout')->name('admin.billing.checkout')->middleware('throttle:10,1');
 
     Route::get('billing', 'BillingController@index')->name('admin.billing');
 
