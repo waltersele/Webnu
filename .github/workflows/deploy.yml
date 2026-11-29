@@ -85,11 +85,13 @@ jobs:
           fi
           cp /tmp/scan ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
 
+      # deploy.sh no viaja con el rsync y se niega a correr si difiere del commit de
+      # destino; aquí se toma el del propio SHA validado (es lo que el script pide).
       - name: Ensayo (dry-run)
         env:
           HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
         run: |
-          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "git -C $REPO fetch -q origin $BRANCH && cd $SITE && DEPLOY_REF=$SHA ./scripts/deploy.sh --dry-run --full-rsync"
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "git -C $REPO fetch -q origin $BRANCH && cd $SITE && git -C $REPO show $SHA:scripts/deploy.sh > scripts/deploy.sh.new && chmod +x scripts/deploy.sh.new && mv scripts/deploy.sh.new scripts/deploy.sh && DEPLOY_REF=$SHA ./scripts/deploy.sh --dry-run --full-rsync"
 
       - name: Desplegar
         if: ${{ !inputs.dry_run }}
