@@ -18,6 +18,7 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         Registered::class => [
             SendWelcomeEmail::class,
+            \App\Listeners\DispatchSaasUserRegistered::class,
         ],
         WebhookHandled::class => [
             StripeWebhookSubscriptionListener::class,

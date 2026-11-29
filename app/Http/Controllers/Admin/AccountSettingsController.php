@@ -50,6 +50,16 @@ class AccountSettingsController extends Controller
             ->with('flash', 'Datos personales actualizados.');
     }
 
+    public function updateMarketing(\Illuminate\Http\Request $request)
+    {
+        $data = $request->validate(['marketing' => ['nullable', 'boolean']]);
+        \App\Services\Marketing\MarketingConsent::set($request->user(), ! empty($data['marketing']));
+
+        return redirect()
+            ->to(route('admin.settings') . '#comunicaciones')
+            ->with('flash', 'Preferencias de comunicaciones guardadas.');
+    }
+
     public function updateBillingInfo(UpdateAccountBillingInfoRequest $request)
     {
         $user = $request->user();

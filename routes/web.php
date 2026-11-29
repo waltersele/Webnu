@@ -134,6 +134,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('settings', 'AccountSettingsController@index')->name('admin.settings');
     Route::put('settings/profile', 'AccountSettingsController@updateProfile')->name('admin.settings.profile');
     Route::put('settings/billing-info', 'AccountSettingsController@updateBillingInfo')->name('admin.settings.billing-info');
+    Route::put('settings/marketing', 'AccountSettingsController@updateMarketing')->name('admin.settings.marketing');
     Route::delete('settings/account', 'AccountSettingsController@destroyAccount')
         ->name('admin.settings.account')
         ->middleware('throttle:5,1');

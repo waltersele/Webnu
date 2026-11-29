@@ -71,6 +71,7 @@ class RegisterController extends Controller
             'business_name' => ['required', 'string', 'max:255'],
             'company_name' => ['nullable', 'string', 'max:255'],
             'company_slug' => ['nullable', 'string', 'max:64'],
+            'marketing_opt_in' => ['nullable', 'boolean'],
         ]);
     }
 
@@ -134,6 +135,10 @@ class RegisterController extends Controller
             app(\App\Services\Platform\PlatformAnalyticsRecorder::class)->recordSignup('email');
         } catch (\Throwable $e) {
             // no bloquear registro
+        }
+
+        if (! empty($data['marketing_opt_in'])) {
+            \App\Services\Marketing\MarketingConsent::set($user, true);
         }
 
         \App\Services\Analytics\FunnelEvents::record('signed_up', $user, ['source' => 'email']);
