@@ -34,11 +34,11 @@ class UserPlanService
 
         if ($user->hasActiveSubscription()) {
             $subscription = $user->primarySubscription();
-            if ($subscription && $subscription->name) {
-                $mapped = config('plans.subscription_map.' . $subscription->name);
-                if ($mapped && $this->tierExists($this->resolveTierKey($mapped))) {
-                    return $this->resolveTierKey($mapped);
-                }
+            // El plan de la suscripción es el del catálogo del núcleo (pro, plus…): sin alias.
+            // tier_aliases solo traduce valores antiguos de users.plan (antes «plus» era Pro).
+            $planKey = $subscription ? (string) $subscription->core()->plan_key : '';
+            if ($planKey !== '' && $this->tierExists($planKey)) {
+                return $planKey;
             }
 
             return 'pro';

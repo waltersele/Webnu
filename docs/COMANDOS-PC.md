@@ -12,6 +12,14 @@ composer -V
 ```
 Crea en GitHub un **token fine-grained de solo lectura** para `waltersele/colorboilerplate` (Settings → Developer settings → Fine-grained tokens → Repository access: solo colorboilerplate → Contents: Read-only). Lo usarás en los pasos 2 y 3. No lo pegues en chats.
 
+## 0b. Comprobar YA el esquema de suscripciones de producción (solo lectura, urgente)
+Webnu PR #18: con Cashier 15/16, los webhooks de Stripe no pueden guardar suscripciones si la tabla `subscriptions` no tiene `type` y `stripe_price`. Solo lee, no cambia nada. Entra al servidor (`ssh webnu.es` desde PowerShell, o el Terminal de cPanel) y pega esto en **bash**:
+```bash
+cd ~/public_html/webnu.es && php artisan tinker --execute='foreach (["subscriptions","subscription_items","users"] as $t) echo $t.": ".implode(",", Schema::getColumnListing($t)).PHP_EOL;'
+```
+- Si `subscriptions` **no** tiene `type` ni `stripe_price`, ningún alta nueva de Stripe se ha registrado en Webnu desde la subida a Cashier 15. Revisa en Stripe → Developers → Webhooks los eventos fallidos y dímelo antes de seguir.
+- Repite con `~/public_html/staging.webnu.es` para staging.
+
 ## 1. Publicar el núcleo v0.20.0 (merge + etiqueta)
 ```powershell
 gh api -X PUT repos/waltersele/colorboilerplate/pulls/206/merge -f merge_method=squash
@@ -73,7 +81,7 @@ Checklist en el navegador (`docs/CORE-STAGING.md` y `docs/STAGING.md` §9):
 - [ ] Carta pública, PDF del QR, subida de imágenes, TVPik (stub), Stripe en modo test.
 - [ ] Superadmin: menú «Panel de administración» → `/panel` → configurar 2FA (guarda los códigos de recuperación).
 - [ ] `/panel/users`: columnas Plan/Facturación/Negocios; ficha con «Webnu · plan y facturación», pestaña Negocios, «Plan», «Entrar como el usuario», «Más acciones». No aparecen «Suspender» ni «Programar borrado» del núcleo.
-- [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/configuracion` cargan; guardar Configuración con un secreto vacío no lo borra.
+- [ ] `/panel/analitica`, `/panel/plans` (y Cupones, Promociones), `/panel/comercial`, `/panel/blog`, `/panel/ajustes` y `/panel/marca` cargan. En Ajustes están las claves de antes (copiadas desde la configuración anterior). Guardar con un secreto vacío no lo borra.
 - [ ] `/admin/platform` redirige a `/panel`. Un usuario normal en `/panel` → 403.
 
 ## 6. Ensayo de vuelta atrás en staging
@@ -84,7 +92,11 @@ ssh webnu.es "cd ~/public_html/staging.webnu.es && php artisan --version"
 ```
 
 ## 7. Producción (solo cuando staging esté validado)
-1. Mergear en `main`, en orden, **sin cambiar nada**: Webnu #2 → #3 → #4 → #14 (o pedir a Claude que lo haga).
+1. Mergear en orden, **sin cambiar nada** (o pedir a Claude que lo haga):
+   - Cadena: #15 (QR local) → #16 (arreglos admin) → #17 (MCP) → #18 (contratar planes + esquema Cashier) → #19 (embudo analytics).
+   - Independiente: #20 (Tailwind compilado), sobre `core/adopcion-base`.
+   - Después: `core/adopcion-base` → `main` (#2 → #3 → #4 → #14).
+   - Antes de producción, en staging con Stripe en **modo test**: Ajustes → Plan → «Mejorar a Pro · mensual» → tarjeta `4242 4242 4242 4242` → al volver se ve la suscripción. Comprueba también el panel `/panel/embudo`.
 2. Copias:
 ```powershell
 ssh webnu.es 'mkdir -p ~/backups && tar czf ~/backups/img-$(date +%Y%m%d-%H%M).tgz -C ~/public_html/webnu.es/public img && ls -lh ~/backups | tail -3'
@@ -102,6 +114,27 @@ ssh webnu.es "cd ~/public_html/webnu.es && php artisan saas:doctor"
 ssh webnu.es "grep -c 'Models.User' ~/public_html/webnu.es/storage/logs/laravel.log"   # errores antiguos de Cashier (PR #9)
 ```
 Revisa en el panel de Stripe → Developers → Webhooks si hay eventos fallidos de antes del PR #9.
+
+## 7b. Claves y configuraciones: siempre en Ajustes del núcleo
+Todas las claves y configuraciones se editan en **`/panel/ajustes`** (con 2FA), nunca en `.env`: correo, contacto, Stripe, Gemini, Google, TVPik, cartelería, pre-alta, content connector, medición, marca y Resend. Los logos y el favicon se suben en `/panel/marca` y se guardan en las mismas claves de marca del núcleo.
+
+Activar los correos de marketing con Resend:
+1. En Resend:
+   - verificar el dominio `webnu.es`;
+   - crear una API key con permiso de envío;
+   - crear un webhook a `https://webnu.es/api/v1/marketing/resend/webhook` con los eventos de entrega, apertura, clic, rebote y queja.
+2. Antes de nada, revisa en `/panel` → Marketing las campañas y los textos. Puedes pausar las que no quieras.
+3. En `/panel/ajustes` → **Marketing**: pegar la API key y el secreto del webhook. El remitente por defecto es `Webnu <hello@webnu.es>`. **Con la clave guardada empieza el envío real**, y solo a quien lo ha aceptado. Si borras la clave, vuelve a solo registrar.
+
+## 7c. Cobro con el núcleo (Stripe) — una vez, en staging y luego en producción
+Planes, precios, cupones y promociones se gestionan en `/panel` → **Facturación** (Planes, Cupones, Promociones). Las claves de Stripe van en `/panel/ajustes` → **Facturación**.
+1. `/panel/ajustes` → Facturación: clave publicable (`pk_…`) y secreta (`sk_…`). En staging, las de **modo test**.
+2. En Stripe → Developers → Webhooks:
+   - Crea el endpoint `https://<dominio>/api/v1/billing/webhook` con los eventos `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid` e `invoice.payment_failed`.
+   - Copia su «Signing secret» (`whsec_…`) en Ajustes → Facturación.
+   - **Desactiva el endpoint antiguo `/stripe/webhook`**: Webnu ya no lo atiende.
+3. `/panel/plans`: revisa nombres, precios y límites de Free, Pro y Plus (vienen de la configuración anterior) y pulsa **«Sincronizar con Stripe»**. Ese botón llega con el núcleo 0.21. Hasta entonces, en el servidor: `php artisan saas:billing:sync`.
+4. Prueba en staging: como cliente, Ajustes → Plan → «Mejorar a Pro · mensual» → tarjeta `4242 4242 4242 4242` → al volver, el plan es Pro. «Gestionar suscripción» abre el portal de Stripe.
 
 ## 8. Pendientes que no son de código
 - Rotar la clave del Basic auth y de la BD de staging (se mostraron en un chat).

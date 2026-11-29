@@ -17,7 +17,7 @@
 | Analítica propia (beacon, `platform_analytics_*`, proxy de Plausible) y consentimiento (`MeasurementSettingsService`) | `analytics` (eventos, embudo, atribución, consentimiento, GA4/Meta) | Emitir los eventos del núcleo (`signed_up`, `activated`= carta publicada, `subscribed`…) y mantener la analítica propia hasta comparar cifras | Bajo |
 | Blog propio (`BlogPost`) y Content Connector | `blog` (+ connector firmado) | Migrar con `saas:blog:import` (dry-run, 301, copia) | Medio: SEO |
 | `sitemap.xml`, `robots.txt` propios | `seo` | Tras el blog | Bajo |
-| Ajustes de plataforma (Gemini, SMTP, Stripe, Google…) | `settings` + integraciones (gemini, google_oauth…) | Unificar claves con alias, luego retirar las propias | Medio: secretos |
+| Ajustes de plataforma (Gemini, SMTP, Stripe, Google…) | `settings` + integraciones (gemini, google_oauth…) | **Hecho (PR ajustes del núcleo):** todo en `/panel/ajustes`; claves propias como complementos del producto | — |
 | Suspensión propia (`suspended_at`) | `admin` (suspensión del núcleo) | Mantener la de Webnu (enganchada al núcleo vía `isSaasSuspended`) | — |
 | Borrado de cuentas con copia verificada (`UserDeletionService`) | `auth` (borrado programado, **sin copia**) | Proponer al núcleo la copia verificada antes de purgar (mejora para todos los SaaS) | Alto: datos |
 | Impersonación propia (sesión) | `admin` (impersonación API) | Unificar más adelante | Bajo |

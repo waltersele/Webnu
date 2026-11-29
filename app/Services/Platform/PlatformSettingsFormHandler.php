@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 /**
  * Guardado y pruebas de la configuración de plataforma de Webnu.
- * Lo usan el formulario del panel único (/panel/configuracion) y el controlador antiguo,
+ * Lo usan el formulario del panel único (/panel/ajustes del núcleo) y el controlador antiguo,
  * así ambos aplican exactamente la misma lógica.
  */
 class PlatformSettingsFormHandler
