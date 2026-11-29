@@ -24,6 +24,6 @@ return [
     /*
     | Más de max_screens → plan Franquicias (contacto).
     */
-    'franchise_contact_url' => 'mailto:hola@webnu.es?subject=TVPik%20franquicias',
+    'franchise_contact_url' => 'mailto:hello@webnu.es?subject=TVPik%20franquicias',
 
 ];
