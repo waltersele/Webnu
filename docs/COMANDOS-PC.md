@@ -13,9 +13,9 @@ composer -V
 Crea en GitHub un **token fine-grained de solo lectura** para `waltersele/colorboilerplate` (Settings → Developer settings → Fine-grained tokens → Repository access: solo colorboilerplate → Contents: Read-only). Lo usarás en los pasos 2 y 3. No lo pegues en chats.
 
 ## 0b. Comprobar YA el esquema de suscripciones de producción (solo lectura, urgente)
-Webnu PR #18: con Cashier 15/16, los webhooks de Stripe no pueden guardar suscripciones si la tabla `subscriptions` no tiene `type` y `stripe_price`. Solo lee, no cambia nada:
-```powershell
-ssh webnu.es "cd ~/public_html/webnu.es && php artisan tinker --execute='foreach ([\"subscriptions\",\"subscription_items\",\"users\"] as \$t) echo \$t.\": \".implode(\",\", Schema::getColumnListing(\$t)).PHP_EOL;'"
+Webnu PR #18: con Cashier 15/16, los webhooks de Stripe no pueden guardar suscripciones si la tabla `subscriptions` no tiene `type` y `stripe_price`. Solo lee, no cambia nada. Entra al servidor (`ssh webnu.es` desde PowerShell, o el Terminal de cPanel) y pega esto en **bash**:
+```bash
+cd ~/public_html/webnu.es && php artisan tinker --execute='foreach (["subscriptions","subscription_items","users"] as $t) echo $t.": ".implode(",", Schema::getColumnListing($t)).PHP_EOL;'
 ```
 - Si `subscriptions` **no** tiene `type` ni `stripe_price`, ningún alta nueva de Stripe se ha registrado en Webnu desde la subida a Cashier 15. Revisa en Stripe → Developers → Webhooks los eventos fallidos y dímelo antes de seguir.
 - Repite con `~/public_html/staging.webnu.es` para staging.
