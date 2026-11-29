@@ -70,11 +70,25 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
 
+      - name: Comprobar la huella del servidor
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+        run: |
+          # Solo datos públicos: huellas de las claves de host, nunca la clave privada.
+          echo "Entradas en DEPLOY_KNOWN_HOSTS:"
+          ssh-keygen -lf ~/.ssh/known_hosts || echo "  (vacío o con formato no válido)"
+          echo "Huellas que ofrece el servidor ahora:"
+          ssh-keyscan -T 10 -t ed25519,rsa "${HOST#*@}" 2>/dev/null | ssh-keygen -lf - || echo "  (sin respuesta)"
+          if ! ssh-keygen -F "${HOST#*@}" -f ~/.ssh/known_hosts >/dev/null; then
+            echo "::error::DEPLOY_KNOWN_HOSTS no tiene ninguna entrada para el host de DEPLOY_SSH_TARGET."
+            exit 1
+          fi
+
       - name: Ensayo (dry-run)
         env:
           HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
         run: |
-          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "git -C $REPO fetch -q origin $BRANCH && cd $SITE && env | grep -E 'SITE_ROOT|STATE_FILE' && exit 1; DEPLOY_REF=$SHA ./scripts/deploy.sh --dry-run --full-rsync"
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "git -C $REPO fetch -q origin $BRANCH && cd $SITE && DEPLOY_REF=$SHA ./scripts/deploy.sh --dry-run --full-rsync"
 
       - name: Desplegar
         if: ${{ !inputs.dry_run }}
