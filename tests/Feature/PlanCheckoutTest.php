@@ -34,6 +34,30 @@ class PlanCheckoutTest extends TestCase
         $this->assertStringNotContainsString('action="' . route('process_subscription') . '"', $html);
     }
 
+    public function test_en_prueba_gratuita_puede_contratar_pro_o_plus_y_no_va_al_portal(): void
+    {
+        // Recién registrado: prueba de Webnu sin suscripción en Stripe.
+        $user = $this->owner(['plan' => 'pro', 'trial_ends_at' => now()->addDays(29)]);
+
+        $html = $this->actingAs($user)->get(route('admin.settings', ['tab' => 'plan']))->assertOk()->getContent();
+
+        $this->assertStringContainsString('value="pro_monthly"', $html);
+        $this->assertStringContainsString('value="plus_monthly"', $html);
+        $this->assertStringContainsString('Contratar Pro', $html);
+        $this->assertStringNotContainsString('action="' . route('admin.billing.portal') . '"', $html);
+    }
+
+    public function test_pagando_pro_solo_ofrece_plus_por_el_portal(): void
+    {
+        $user = $this->owner();
+        $this->coreSubscription($user, 'pro', 'active');
+
+        $html = $this->actingAs($user)->get(route('admin.settings', ['tab' => 'plan']))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('value="pro_monthly"', $html);
+        $this->assertStringContainsString('action="' . route('admin.billing.portal') . '"', $html);
+    }
+
     public function test_plan_no_valido_se_rechaza(): void
     {
         $this->actingAs($this->owner())

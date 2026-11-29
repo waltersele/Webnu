@@ -222,7 +222,9 @@ class UserBillingPresenter
         $isManual = !empty($presentation['manual_active']);
 
         $currentItems = $this->comparisonItemsForTier($tierKey, $tier);
-        $upgrades = $this->buildPlanUpgradeOptions($user, $tierKey, $hasAccess);
+        // Pagando de verdad = suscripción en Stripe que da acceso (la prueba gratuita no cuenta).
+        $paying = (bool) $user->primarySubscription()?->grantsAccess();
+        $upgrades = $this->buildPlanUpgradeOptions($user, $tierKey, $paying);
 
         $mode = 'default';
         if ($isTrial) {
@@ -282,18 +284,20 @@ class UserBillingPresenter
     /**
      * @return array<int, array{label_caps: string, title: string, badge: ?string, price_label: ?string, items: array<int, array{label: string, ok: bool}>, cta: array{label: string, href: ?string, portal: bool}}>
      */
-    protected function buildPlanUpgradeOptions(User $user, string $currentTierKey, bool $hasAccess): array
+    protected function buildPlanUpgradeOptions(User $user, string $currentTierKey, bool $paying): array
     {
-        if (in_array($currentTierKey, ['plus', 'franchise'], true)) {
+        if (in_array($currentTierKey, ['plus', 'franchise'], true) && $paying) {
             return [];
         }
 
-        $targets = $currentTierKey === 'free' ? ['pro', 'plus'] : ['plus'];
+        // Sin suscripción pagada (gratis o en prueba) se puede contratar Pro o Plus;
+        // pagando Pro, solo queda subir a Plus (por el portal).
+        $targets = ($currentTierKey === 'free' || ! $paying) ? ['pro', 'plus'] : ['plus'];
         $options = [];
 
         foreach ($targets as $index => $targetKey) {
             $targetTier = array_merge(['key' => $targetKey], config('plans.tiers.' . $targetKey, []));
-            $options[] = $this->buildPlanUpgradeCard($user, $currentTierKey, $targetKey, $targetTier, $hasAccess, $index === 0 && $currentTierKey === 'free');
+            $options[] = $this->buildPlanUpgradeCard($user, $currentTierKey, $targetKey, $targetTier, $paying, $index === 0 && ($currentTierKey === 'free' || ! $paying));
         }
 
         return $options;
@@ -303,7 +307,7 @@ class UserBillingPresenter
      * @param  array<string, mixed>  $targetTier
      * @return array{label_caps: string, title: string, badge: ?string, price_label: ?string, items: array<int, array{label: string, ok: bool}>, cta: array{label: string, href: ?string, portal: bool}}
      */
-    protected function buildPlanUpgradeCard(User $user, string $currentTierKey, string $targetKey, array $targetTier, bool $hasAccess, bool $recommended): array
+    protected function buildPlanUpgradeCard(User $user, string $currentTierKey, string $targetKey, array $targetTier, bool $paying, bool $recommended): array
     {
         $items = $this->comparisonItemsForTier($targetKey, $targetTier);
 
@@ -330,22 +334,18 @@ class UserBillingPresenter
         // Sin suscripción en curso: Stripe Checkout del plan (mensual o anual).
         // Con suscripción: el cambio de plan se hace en el portal de Stripe.
         $cta = [
-            'label' => $targetKey === 'plus' ? 'Contratar Plus' : 'Mejorar a Pro',
+            'label' => $targetKey === 'plus' ? 'Contratar Plus' : ($paying || $currentTierKey === 'free' ? 'Mejorar a Pro' : 'Contratar Pro'),
             'href' => null,
             'portal' => false,
             'checkout' => $targetKey . '_monthly',
             'checkout_yearly' => $targetKey . '_yearly',
         ];
 
+        // Con suscripción en Stripe el cambio de plan va por el portal. La prueba gratuita
+        // de Webnu (sin Stripe) no es una suscripción: ahí se contrata con Checkout.
         $current = $user->primarySubscription();
-        if ($current && in_array($current->stripe_status, ['active', 'trialing', 'past_due'], true)) {
+        if ($paying || ($current && in_array($current->stripe_status, ['active', 'trialing', 'past_due'], true))) {
             $cta = ['label' => 'Cambiar a ' . ucfirst($targetKey), 'href' => route('admin.billing.portal'), 'portal' => true];
-        }
-
-        if ($hasAccess) {
-            $cta['label'] = 'Gestionar suscripción';
-            $cta['href'] = route('admin.billing.portal');
-            $cta['portal'] = true;
         }
 
         return [
