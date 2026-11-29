@@ -871,11 +871,11 @@ return [
     */
     'panel' => [
         'enabled' => env('SAAS_PANEL_THEME', true),
-        'brand_name' => env('SAAS_PANEL_BRAND_NAME'),
-        'logo_url' => env('SAAS_PANEL_LOGO_URL'),
-        'logo_dark_url' => env('SAAS_PANEL_LOGO_DARK_URL'),
-        'favicon_url' => env('SAAS_PANEL_FAVICON_URL'),
-        'primary_color' => env('SAAS_PANEL_PRIMARY_COLOR', '#4f46e5'),
+        'brand_name' => env('SAAS_PANEL_BRAND_NAME', 'Webnu'),
+        'logo_url' => env('SAAS_PANEL_LOGO_URL', '/adminlte/img/logo-color.png'),
+        'logo_dark_url' => env('SAAS_PANEL_LOGO_DARK_URL', '/adminlte/img/logo-white.png'),
+        'favicon_url' => env('SAAS_PANEL_FAVICON_URL', '/adminlte/img/isotipo-color.png'),
+        'primary_color' => env('SAAS_PANEL_PRIMARY_COLOR', '#004ac6'),
         'accent_color' => env('SAAS_PANEL_ACCENT_COLOR', '#0ea5e9'),
         'default_mode' => env('SAAS_PANEL_DEFAULT_MODE', 'light'),
         'font' => env('SAAS_PANEL_FONT', 'system'),

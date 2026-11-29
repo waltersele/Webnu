@@ -69,7 +69,7 @@
         </div>
     </div>
 
-    <ul class="nav nav-tabs mb-3">
+    <ul class="nav nav-tabs mb-3 flex-nowrap text-nowrap" style="overflow-x:auto;overflow-y:hidden;">
         @foreach($locales as $locale)
             <li class="nav-item">
                 <button class="nav-link {{ $loop->first ? 'active' : '' }}" type="button" data-bs-toggle="tab" data-bs-target="#tab-{{ $locale }}">

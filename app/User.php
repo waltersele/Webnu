@@ -13,12 +13,13 @@ use Laravel\Cashier\Billable;
 use Colorful\Saas\Contracts\Billable as SaasBillable;
 use Colorful\Saas\Contracts\HasSaasAccount;
 use Colorful\Saas\Auth\Concerns\HasTwoFactorAuthentication;
+use Colorful\Saas\Auth\Concerns\HasSaasUserNotes;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
 class User extends Authenticatable implements HasSaasAccount, SaasBillable, FilamentUser
 {
-    use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication;
+    use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication, HasSaasUserNotes;
 
     /**
      * @return \Database\Factories\UserFactory
@@ -233,6 +234,12 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isSuperAdmin();
+    }
+
+    /** El panel del core lee la suspensión propia de Webnu (UserSuspensionService). */
+    public function isSaasSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     /** En Webnu la cuenta es el propio usuario (1:1). */

@@ -112,4 +112,23 @@ class SaasCoreIntegrationTest extends TestCase
         $this->actingAs($user)->get(route('admin.sections.create'))
             ->assertRedirect(route('admin.sections.index'));
     }
+
+    public function test_acciones_de_suspension_y_borrado_del_core_ocultas(): void
+    {
+        foreach (\App\Providers\SaasPanelProvider::HIDDEN_USER_ACTIONS as $name) {
+            $this->assertTrue(\Filament\Actions\Action::make($name)->visible(true)->isHidden(), $name);
+        }
+
+        $this->assertFalse(\Filament\Actions\Action::make('otraAccion')->isHidden());
+    }
+
+    public function test_el_core_ve_la_suspension_de_webnu(): void
+    {
+        $user = User::factory()->create();
+        $this->assertFalse($user->isSaasSuspended());
+
+        $user->forceFill(['suspended_at' => now()])->save();
+        $this->assertTrue($user->fresh()->isSaasSuspended());
+        $this->assertTrue(\Colorful\Saas\Modules\Admin\Support\UserSuspension::isSuspended($user->fresh()));
+    }
 }

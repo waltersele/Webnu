@@ -121,6 +121,12 @@
                 <div>Configuración</div>
             </a>
         </li>
+        <li class="menu-item">
+            <a href="{{ url('/panel') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-shield-keyhole-line"></i>
+                <div>Panel SaaS (2FA)</div>
+            </a>
+        </li>
         @endif
     </ul>
 
