@@ -59,6 +59,8 @@ class BillingController extends Controller
             return redirect()->to($back)->with('flash_warning', 'No se pudo abrir el pago. Inténtalo de nuevo en unos minutos.');
         }
 
+        \App\Services\Analytics\FunnelEvents::record('checkout_started', $user, ['plan' => $data['plan']]);
+
         return redirect($session->url);
     }
 

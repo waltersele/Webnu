@@ -251,6 +251,7 @@ class OnboardingController extends Controller
                 $user->onboarding_completed_at = now();
                 $user->onboarding_step = self::MAX_STEP;
                 $user->save();
+                \App\Services\Analytics\FunnelEvents::record('activated', $user, ['via' => 'onboarding']);
 
                 return redirect()
                     ->route('admin.sections.index')
@@ -284,6 +285,7 @@ class OnboardingController extends Controller
         $user->onboarding_completed_at = now();
         $user->onboarding_step = self::MAX_STEP;
         $user->save();
+        \App\Services\Analytics\FunnelEvents::record('activated', $user, ['via' => 'onboarding_skip']);
 
         return redirect()
             ->route('admin.sections.index')

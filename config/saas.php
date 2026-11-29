@@ -103,7 +103,7 @@ return [
         'mail_templates' => false,
         'notifications' => false,
         'marketing' => false,
-        'analytics' => false,
+        'analytics' => env('SAAS_MODULE_ANALYTICS', true),
         'seo' => false,
         'blog' => false,
         'mcp' => false,

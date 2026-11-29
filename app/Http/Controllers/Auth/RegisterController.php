@@ -136,6 +136,11 @@ class RegisterController extends Controller
             // no bloquear registro
         }
 
+        \App\Services\Analytics\FunnelEvents::record('signed_up', $user, ['source' => 'email']);
+        if ($user->trial_ends_at) {
+            \App\Services\Analytics\FunnelEvents::record('trial_started', $user, ['plan' => (string) $user->trial_plan_key]);
+        }
+
         return $user;
     }
 
