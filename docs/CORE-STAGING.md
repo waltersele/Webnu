@@ -23,7 +23,7 @@ Toda la administración está en el panel Filament del núcleo:
 - `/admin/platform/*` ya no tiene páginas: redirige a su equivalente en `/panel`. El área del restaurante (`/admin`: carta, secciones, QR, TVPik) no cambia.
 
 ## Versión del núcleo
-`colorful/saas-core` **^0.20** (v0.20.0 publicada el 29/11/2026, con las extensiones de producto del panel).
+`colorful/saas-core` **^0.22** (v0.22.0, 29/11/2026): cobro, ajustes, marketing, analítica y MCP del núcleo; el módulo `growth` (estrategia) queda apagado hasta empezar con campañas.
 
 ## Requisitos en el servidor (Walter)
 1. **Extensiones PHP** que ahora exigen las dependencias: `intl`, `bcmath`, `sodium`, `zip` (además de las de siempre). Comprobar:
@@ -60,7 +60,7 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 
 ## Checklist de staging (además de `docs/STAGING.md` §9)
 - [ ] `php artisan saas:doctor` → «saas:doctor en verde».
-- [ ] `GET /api/v1/health` → `{"status":"ok","version":"0.19.0"}`.
+- [ ] `GET /api/v1/health` → `{"status":"ok","version":"0.22.0"}`.
 - [ ] Login de cliente, registro (debe decir «30 días de Pro gratis»), onboarding de 6 pasos, crear sección y plato con precio «8,50» (debe verse **8,50 €** en el panel y en la carta), carta pública, PDF del QR.
 - [ ] Superadmin: `/admin/platform` igual que antes; menú «Panel SaaS (2FA)» → configurar 2FA con la app de autenticación → guardar los códigos de recuperación → `/panel/users`, `/panel/admin-audit-logs`, `/panel/estado`.
 - [ ] En `/panel/users` **no** aparecen «Suspender» ni «Programar borrado».

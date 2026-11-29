@@ -104,6 +104,8 @@ return [
         'notifications' => false,
         'marketing' => env('SAAS_MODULE_MARKETING', true),
         'analytics' => env('SAAS_MODULE_ANALYTICS', true),
+        // Estrategia (objetivos, acciones, referidos, A/B): apagado hasta empezar con campañas.
+        'growth' => env('SAAS_MODULE_GROWTH', false),
         'seo' => false,
         'blog' => false,
         'mcp' => true,
