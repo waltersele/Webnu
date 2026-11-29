@@ -10,10 +10,15 @@ use Illuminate\Notifications\Notifiable;
 use App\Notifications\CustomResetPasswordNotification;
 use Spatie\Permission\Traits\HasRoles;
 use Laravel\Cashier\Billable;
+use Colorful\Saas\Contracts\Billable as SaasBillable;
+use Colorful\Saas\Contracts\HasSaasAccount;
+use Colorful\Saas\Auth\Concerns\HasTwoFactorAuthentication;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasSaasAccount, SaasBillable, FilamentUser
 {
-    use HasFactory, Notifiable, HasRoles, Billable;
+    use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication;
 
     /**
      * @return \Database\Factories\UserFactory
@@ -220,5 +225,48 @@ class User extends Authenticatable
     public function planKey(): string
     {
         return $this->planService()->planKey($this);
+    }
+
+    /* ---- Contratos del núcleo SaaS (colorful/saas-core) ---- */
+
+    /** Panel Filament del núcleo (/panel): solo superadmins de Webnu. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    /** En Webnu la cuenta es el propio usuario (1:1). */
+    public function saasAccountId(): int|string
+    {
+        return $this->getKey();
+    }
+
+    /** Cliente de Stripe que ya guarda Cashier en users.stripe_id. */
+    public function stripeCustomerId(): ?string
+    {
+        return $this->stripe_id ?: null;
+    }
+
+    public function billingEmail(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @return array{legal_name: string|null, tax_id: string|null, country: string|null, address: string|null}
+     */
+    public function taxProfile(): array
+    {
+        $address = trim(implode(', ', array_filter([
+            $this->billing_address,
+            trim(($this->billing_postal_code ?? '') . ' ' . ($this->billing_city ?? '')),
+        ])));
+
+        return [
+            'legal_name' => $this->legal_name ?: null,
+            'tax_id' => $this->tax_id ?: null,
+            'country' => $this->billing_country ?: null,
+            'address' => $address !== '' ? $address : null,
+        ];
     }
 }

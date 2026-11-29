@@ -9,9 +9,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "colorful/saas-core": "^0.19",
         "guzzlehttp/guzzle": "^7.5",
         "laravel-validation-rules/credit-card": "^1.3",
-        "laravel/cashier": "^15.0",
+        "laravel/cashier": "^16.11",
         "laravel/framework": "^13.0",
         "laravel/socialite": "^5.12",
         "laravel/tinker": "^3.0",
@@ -72,5 +73,12 @@
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
         ]
+    },
+    "repositories": {
+        "saas-core": {
+            "type": "vcs",
+            "url": "https://github.com/waltersele/colorboilerplate",
+            "no-api": true
+        }
     }
 }
