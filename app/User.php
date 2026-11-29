@@ -19,7 +19,7 @@ use Filament\Panel;
 
 class User extends Authenticatable implements HasSaasAccount, SaasBillable, FilamentUser
 {
-    use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication, HasSaasUserNotes;
+    use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication, HasSaasUserNotes, \Laravel\Sanctum\HasApiTokens;
 
     /**
      * @return \Database\Factories\UserFactory
@@ -38,7 +38,7 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
         'name', 'slug', 'email', 'google_id', 'password', 'plan', 'trial_plan_key', 'tvpik_extra_screens', 'onboarding_step', 'onboarding_completed_at',
         'profile_wizard_dismissed_at',
         'api_token', 'tvpik_api_token', 'tvpik_connected_at', 'tvpik_org_id',
-        'stripe_id', 'card_brand', 'card_last_four', 'trial_ends_at',
+        'stripe_id', 'card_brand', 'card_last_four', 'pm_type', 'pm_last_four', 'trial_ends_at',
         'manual_plan_key', 'manual_plan_until', 'manual_plan_note',
         'phone', 'legal_name', 'tax_id', 'billing_address', 'billing_postal_code', 'billing_city', 'billing_country',
         'suspended_at', 'suspended_reason', 'suspension_snapshot', 'suspended_by',
@@ -174,43 +174,47 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
         return $this->hasMany(SalesHandoff::class, 'sales_rep_user_id');
     }
 
+    /** Suscripciones de Webnu en el billing del núcleo (saas_subscriptions). */
+    public function saasSubscriptions()
+    {
+        return $this->morphMany(\Colorful\Saas\Modules\Billing\Models\Subscription::class, 'billable');
+    }
+
+    /** Prueba sin tarjeta de Webnu (users.trial_ends_at), independiente de Stripe. */
+    public function onGenericTrial(): bool
+    {
+        return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
+    }
+
     public function hasActiveSubscription(): bool
     {
         if ($this->onGenericTrial()) {
             return true;
         }
 
-        $names = array_values(config('billing.subscription_names', []));
-        foreach ($names as $name) {
-            if ($this->subscribed($name)) {
-                return true;
-            }
-        }
-
-        return $this->subscriptions()
-            ->whereIn('stripe_status', ['active', 'trialing'])
-            ->where(function ($query) {
-                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
-            })
-            ->exists();
+        return (bool) $this->primarySubscription()?->grantsAccess();
     }
 
-    public function primarySubscription()
+    /** Suscripción abierta (o la última) en el núcleo, con la interfaz que usan las pantallas de Webnu. */
+    public function primarySubscription(): ?\App\Saas\Billing\WebnuSubscription
     {
-        $names = array_values(config('billing.subscription_names', []));
-        foreach ($names as $name) {
-            $subscription = $this->subscription($name);
-            if ($subscription) {
-                return $subscription;
-            }
+        if (config('saas.modules.billing') !== true) {
+            return null;
         }
 
-        return $this->subscriptions()->latest('id')->first();
+        $subscriptions = $this->relationLoaded('saasSubscriptions')
+            ? $this->saasSubscriptions
+            : $this->saasSubscriptions()->get();
+
+        $subscription = $subscriptions->first(fn ($s) => $s->status !== \Colorful\Saas\Modules\Billing\SubscriptionData::CANCELED)
+            ?? $subscriptions->sortByDesc('id')->first();
+
+        return $subscription ? new \App\Saas\Billing\WebnuSubscription($subscription) : null;
     }
 
     public function scopeWithBillingSummary($query)
     {
-        return $query->withCount('companies')->with('subscriptions');
+        return $query->withCount('companies')->with('saasSubscriptions');
     }
 
     public function hasCompletedOnboarding(): bool

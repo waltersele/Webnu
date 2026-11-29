@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 
+// La antigua «Configuración» de Webnu en el panel: ahora todo está en Ajustes del núcleo.
+Route::get('panel/configuracion', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/ajustes')->defaults('status', 301);
+// Precios: catálogo del núcleo (Planes, Cupones, Promociones).
+Route::get('panel/precios-stripe', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/plans')->defaults('status', 301);
+
 Route::get('/', 'PagesController@index')->name('home');
 Route::get('/up', function () {
     return response('ok', 200, ['Content-Type' => 'text/plain']);
@@ -11,7 +16,10 @@ Route::get('sitemap.xml', 'SitemapController')->name('sitemap');
 Route::get('legal/privacidad', 'LegalController@privacy')->name('legal.privacy');
 Route::get('legal/terminos', 'LegalController@terms')->name('legal.terms');
 Route::get('/landing-preview', 'PagesController@landingPreview')->name('landing.preview');
-Route::view('/welcome', 'welcome')->name('welcome');
+// El checkout antiguo de /welcome está desactivado (410): se contrata en Ajustes → Plan (Stripe Checkout).
+Route::get('/welcome', fn () => auth()->check()
+    ? redirect()->to(route('admin.settings') . '#plan')
+    : redirect()->route('register'))->name('welcome');
 Route::post('/pay_product', 'PaymentController@pay_product')->name('pay_product');
 Route::post('/process_subscription', 'PaymentController@process_subscription')->name('process_subscription');
 Route::get('/api/tvpik/pricing/quote', 'TvpikPricingController@quote')->name('tvpik.pricing.quote');
@@ -26,10 +34,7 @@ Route::post('analytics/beacon', 'AnalyticsBeaconController@store')
     ->middleware('throttle:120,1')
     ->name('analytics.beacon');
 
-Route::post(
-    'stripe/webhook',
-    '\Laravel\Cashier\Http\Controllers\WebhookController@handleWebhook'
-);
+// Webhook de Stripe: el del núcleo, POST /api/v1/billing/webhook (Cashier ya no recibe eventos).
 
 Route::get('pre-alta/{slug}', 'PreAltaPreviewController@show')->name('pre-alta.preview')->middleware('noindex');
 Route::get('pre-alta/media/{id}', 'PreAltaPreviewController@media')->name('pre-alta.media')->where('id', '[0-9]+')->middleware('noindex');
@@ -131,10 +136,12 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('settings', 'AccountSettingsController@index')->name('admin.settings');
     Route::put('settings/profile', 'AccountSettingsController@updateProfile')->name('admin.settings.profile');
     Route::put('settings/billing-info', 'AccountSettingsController@updateBillingInfo')->name('admin.settings.billing-info');
+    Route::put('settings/marketing', 'AccountSettingsController@updateMarketing')->name('admin.settings.marketing');
     Route::delete('settings/account', 'AccountSettingsController@destroyAccount')
         ->name('admin.settings.account')
         ->middleware('throttle:5,1');
     Route::post('billing/portal', 'BillingController@portal')->name('admin.billing.portal');
+    Route::post('billing/checkout', 'BillingController@checkout')->name('admin.billing.checkout')->middleware('throttle:10,1');
 
     Route::get('billing', 'BillingController@index')->name('admin.billing');
 
@@ -143,7 +150,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::group(['prefix' => 'platform', 'middleware' => ['super.admin']], function () {
         Route::get('/', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel')->defaults('status', 302)->name('admin.platform.dashboard');
         Route::get('analytics', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/analitica')->defaults('status', 302)->name('admin.platform.analytics');
-        Route::get('settings', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/configuracion')->defaults('status', 302)->name('admin.platform.settings');
+        Route::get('settings', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/ajustes')->defaults('status', 302)->name('admin.platform.settings');
         Route::put('settings', 'PlatformSettingsController@update')->name('admin.platform.settings.update');
         Route::match(['post', 'put'], 'settings/test-gemini', 'PlatformSettingsController@testGemini')->name('admin.platform.settings.test-gemini');
         Route::match(['post', 'put'], 'settings/test-mail', 'PlatformSettingsController@testMail')->name('admin.platform.settings.test-mail');
@@ -156,13 +163,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->name('admin.platform.settings.brand.delete')
             ->where('key', 'logo|isotipo|favicon|og')
             ->middleware('throttle:30,1');
-        Route::get('billing', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/precios-stripe')->defaults('status', 302)->name('admin.platform.billing.index');
-        Route::post('billing/create-price', 'PlatformBillingController@createPrice')->name('admin.platform.billing.create-price');
-        Route::post('billing/recreate-price', 'PlatformBillingController@recreatePrice')->name('admin.platform.billing.recreate-price');
-        Route::post('billing/save-amount', 'PlatformBillingController@saveAmount')->name('admin.platform.billing.save-amount');
-        Route::post('billing/create-all', 'PlatformBillingController@createAllPrices')->name('admin.platform.billing.create-all');
-        Route::post('billing/clear-catalog', 'PlatformBillingController@clearCatalog')->name('admin.platform.billing.clear-catalog');
-        Route::post('billing/save-price-id', 'PlatformBillingController@savePriceId')->name('admin.platform.billing.save-price-id');
+        Route::get('billing', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/plans')->defaults('status', 302)->name('admin.platform.billing.index');
         Route::get('users', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/users')->defaults('status', 302)->name('admin.platform.users.index');
         Route::get('users/{user}', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/users/{user}/edit')->defaults('status', 302)->name('admin.platform.users.show')->where('user', '[0-9]+');
         Route::post('users/{user}/grant-super-admin', 'PlatformUsersController@grantSuperAdmin')

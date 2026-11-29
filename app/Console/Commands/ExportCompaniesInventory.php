@@ -145,7 +145,7 @@ class ExportCompaniesInventory extends Command
                         $subscription = $user->primarySubscription();
                         $isPaying = $user->hasActiveSubscription()
                             && ($subscription || $user->onGenericTrial());
-                        $subName = $subscription ? $subscription->name : '';
+                        $subName = $subscription ? (string) $subscription->planName() : '';
                         $subStatus = $subscription ? $subscription->stripe_status : '';
                         $planResolved = $plans->planKey($user);
 

@@ -86,15 +86,15 @@ return [
     'table_prefix' => 'saas_',
 
     'modules' => [
-        'settings' => false,
+        'settings' => true,
         'auth' => false,
         'audit' => true,
         'admin' => true,
-        'billing' => false,
+        'billing' => true,
         'invoicing' => false,
         'entitlements' => false,
         'flags' => false,
-        'keys' => false,
+        'keys' => true,
         'webhooks' => false,
         'security' => false,
         'backups' => false,
@@ -102,11 +102,11 @@ return [
         'support' => false,
         'mail_templates' => false,
         'notifications' => false,
-        'marketing' => false,
-        'analytics' => false,
+        'marketing' => env('SAAS_MODULE_MARKETING', true),
+        'analytics' => env('SAAS_MODULE_ANALYTICS', true),
         'seo' => false,
         'blog' => false,
-        'mcp' => false,
+        'mcp' => true,
         'oauth' => false,
         'ai_usage' => false,
         'health' => true,
@@ -122,7 +122,13 @@ return [
     | (salvo admin, auth, audit, settings, health y security, que no se apagan).
     | Ejemplo: 'billing' => ['locked' => true], 'marketing' => ['default' => false].
     */
-    'addons' => [],
+    'addons' => [
+        // Complementos del núcleo que usa Webnu; sus claves se editan en /panel/ajustes.
+        'mail' => ['installed' => true],
+        'contact' => ['installed' => true],
+        'gemini' => ['installed' => true],
+        'google_oauth' => ['installed' => true],
+    ],
 
     /*
     | Claves de API. El secreto se muestra una vez y no se guarda.
@@ -330,11 +336,15 @@ return [
     ],
 
     'mcp' => [
-        'name' => env('SAAS_MCP_NAME', 'colorful-saas'),
+        'name' => env('SAAS_MCP_NAME', 'webnu'),
         'max_rows' => 50,
         // Herramientas del producto (clases Contracts\McpTool), servidas junto a las
         // del núcleo. Deben filtrar por McpPrincipal (cuentas del usuario).
-        'tools' => [],
+        'tools' => [
+            \App\Mcp\GrowthSummaryTool::class,
+            \App\Mcp\AccountsSegmentTool::class,
+            \App\Mcp\MyMenusTool::class,
+        ],
     ],
 
     /*
@@ -649,7 +659,7 @@ return [
         'resend' => [
             'key' => env('RESEND_API_KEY'),
             'webhook_secret' => env('RESEND_WEBHOOK_SECRET'),
-            'from' => env('SAAS_MARKETING_FROM'),
+            'from' => env('SAAS_MARKETING_FROM', 'Webnu <hello@webnu.es>'),
             'endpoint' => env('SAAS_MARKETING_RESEND_ENDPOINT', 'https://api.resend.com'),
             'tolerance_seconds' => 300,
         ],
@@ -899,5 +909,6 @@ return [
     | Claves de platform settings registradas por el producto o módulos.
     | Cada entrada: key, type (string|bool), is_secret, config_path, env_key, required.
     */
-    'settings_keys' => [],
+    // Claves propias de Webnu (TVPik, cartelería, pre-alta, Stripe…): App\Saas\Settings\WebnuSettingKeys.
+    'settings_keys' => App\Saas\Settings\WebnuSettingKeys::definitions(),
 ];

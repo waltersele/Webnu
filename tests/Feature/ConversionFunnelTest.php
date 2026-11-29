@@ -123,4 +123,13 @@ class ConversionFunnelTest extends TestCase
             ->assertSee('30 días de Pro gratis')
             ->assertDontSee('días de Plus gratis');
     }
+
+    public function test_welcome_no_inicializa_stripe_sin_clave_publica(): void
+    {
+        config(['services.stripe.key' => '']);
+
+        // /welcome ya redirige a Ajustes → Plan (Stripe Checkout); el parcial antiguo sigue protegido.
+        $html = view('partials.subscription-stripe-scripts')->render();
+        $this->assertStringContainsString('if (!stripeKey', $html);
+    }
 }
