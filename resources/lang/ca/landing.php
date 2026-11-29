@@ -78,7 +78,7 @@ return [
         'phone_item1_name' => 'Classic Negroni',
         'phone_item1_desc' => 'Gin, Campari, vermut dolç, pell de taronja. Envellit en bóta.',
         'phone_item2_name' => 'Espresso Martini',
-        'phone_item2_price' => '€14.00',
+        'phone_item2_price' => '14,00 €',
         'phone_item2_desc' => 'Vodka, espresso, licor de cafè.',
     ],
 

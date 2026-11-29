@@ -79,7 +79,7 @@ return [
         'phone_item1_name' => 'Classic Negroni',
         'phone_item1_desc' => 'Gin, Campari, sweet vermouth, orange peel. Aged in oak.',
         'phone_item2_name' => 'Espresso Martini',
-        'phone_item2_price' => '€14.00',
+        'phone_item2_price' => '14,00 €',
         'phone_item2_desc' => 'Vodka, espresso, coffee liqueur.',
     ],
 
