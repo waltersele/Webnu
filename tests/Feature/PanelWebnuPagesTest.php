@@ -48,6 +48,14 @@ class PanelWebnuPagesTest extends TestCase
         Livewire::test(ManageBlogCategories::class)->assertOk();
     }
 
+    public function test_embudo_del_nucleo_carga_con_eventos_de_webnu(): void
+    {
+        \App\Services\Analytics\FunnelEvents::record('signed_up', $this->admin);
+
+        Livewire::test(\Colorful\Saas\Filament\Pages\Embudo::class)->assertOk();
+        Livewire::test(\Colorful\Saas\Filament\Resources\AdSpends\Pages\ListAdSpend::class)->assertOk();
+    }
+
     public function test_cliente_no_ve_las_paginas(): void
     {
         $this->actingAs(User::factory()->create());

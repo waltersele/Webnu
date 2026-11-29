@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Mail\Subscription\PaymentFailedMail;
 use App\Mail\Subscription\PaymentSucceededMail;
 use App\Mail\Subscription\SubscriptionCanceledMail;
+use App\Services\Analytics\FunnelEvents;
 use App\Services\Platform\UserSuspensionService;
 use App\User;
 use Illuminate\Support\Facades\Log;
@@ -37,6 +38,9 @@ class StripeWebhookSubscriptionListener
                     break;
                 case 'invoice.payment_succeeded':
                     $this->onPaymentSucceeded($payload);
+                    break;
+                case 'customer.subscription.created':
+                    $this->onSubscriptionCreated($payload);
                     break;
                 case 'customer.subscription.deleted':
                 case 'customer.subscription.updated':
@@ -101,6 +105,26 @@ class StripeWebhookSubscriptionListener
     }
 
     /**
+     * Alta de suscripción (Checkout de Stripe): evento `subscribed` del embudo.
+     *
+     * @param array<string, mixed> $payload
+     */
+    protected function onSubscriptionCreated(array $payload): void
+    {
+        $object = $payload['data']['object'] ?? [];
+        $user = $this->resolveUser($object['customer'] ?? null);
+        if (! $user) {
+            return;
+        }
+
+        $subscriptionId = (string) ($object['id'] ?? '');
+        FunnelEvents::record('subscribed', $user, array_filter([
+            'price' => $object['items']['data'][0]['price']['id'] ?? null,
+            'status' => $object['status'] ?? null,
+        ]), $subscriptionId !== '' ? $subscriptionId : null);
+    }
+
+    /**
      * @param array<string, mixed> $payload
      */
     protected function onSubscriptionUpdate(array $payload, string $type): void
@@ -128,6 +152,9 @@ class StripeWebhookSubscriptionListener
             || $cancelAtPeriodEnd;
 
         if ($type === 'customer.subscription.deleted' || $status === 'canceled') {
+            $subscriptionId = (string) ($object['id'] ?? '');
+            FunnelEvents::record('canceled', $user, ['reason' => (string) ($object['cancellation_details']['reason'] ?? '')], $subscriptionId !== '' ? $subscriptionId : null);
+
             $user->refresh();
             if (! $user->hasActiveSubscription() && ! $user->isSuspended()) {
                 $this->suspension->suspend($user, 'subscription_ended');
