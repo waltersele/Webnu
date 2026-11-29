@@ -223,7 +223,7 @@ class UserBillingPresenter
 
         $currentItems = $this->comparisonItemsForTier($tierKey, $tier);
         // Pagando de verdad = suscripción en Stripe que da acceso (la prueba gratuita no cuenta).
-        $paying = (bool) $user->primarySubscription()?->grantsAccess();
+        $paying = $user->hasPaidSubscription();
         $upgrades = $this->buildPlanUpgradeOptions($user, $tierKey, $paying);
 
         $mode = 'default';

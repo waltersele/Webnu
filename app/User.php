@@ -183,7 +183,19 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
     /** Prueba sin tarjeta de Webnu (users.trial_ends_at), independiente de Stripe. */
     public function onGenericTrial(): bool
     {
-        return $this->trial_ends_at !== null && $this->trial_ends_at->isFuture();
+        if ($this->trial_ends_at === null || ! $this->trial_ends_at->isFuture()) {
+            return false;
+        }
+
+        // Quien ya paga en Stripe deja de estar «en prueba»: manda la suscripción
+        // (plan, etiqueta y días restantes), no la prueba gratuita de Webnu.
+        return ! $this->hasPaidSubscription();
+    }
+
+    /** Suscripción en Stripe (núcleo) que da acceso de pago. La prueba gratuita no cuenta. */
+    public function hasPaidSubscription(): bool
+    {
+        return (bool) $this->primarySubscription()?->grantsAccess();
     }
 
     public function hasActiveSubscription(): bool

@@ -58,6 +58,21 @@ class PlanCheckoutTest extends TestCase
         $this->assertStringContainsString('action="' . route('admin.billing.portal') . '"', $html);
     }
 
+    public function test_al_pagar_plus_durante_la_prueba_manda_la_suscripcion(): void
+    {
+        $user = $this->owner(['plan' => 'pro', 'trial_ends_at' => now()->addDays(29)]);
+        $this->coreSubscription($user, 'plus', 'active');
+        $user->refresh();
+
+        $this->assertFalse($user->onGenericTrial());
+        $this->assertSame('plus', $user->planService()->planKey($user));
+        $this->assertFalse($user->planService()->planPresentation($user)['trial_active']);
+
+        $html = $this->actingAs($user)->get(route('admin.settings', ['tab' => 'plan']))->assertOk()->getContent();
+        $this->assertStringNotContainsString('Prueba Pro', $html);
+        $this->assertStringNotContainsString('días gratis', $html);
+    }
+
     public function test_plan_no_valido_se_rechaza(): void
     {
         $this->actingAs($this->owner())
