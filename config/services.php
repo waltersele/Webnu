@@ -2,6 +2,11 @@
 
 return [
 
+    // Panel de reservas SHOOW (suite): las peticiones de mesa de la carta llegan allí.
+    'shoow' => [
+        'url' => env('SHOOW_URL', 'https://shoow.app'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

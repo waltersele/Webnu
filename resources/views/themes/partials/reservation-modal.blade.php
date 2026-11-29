@@ -9,10 +9,10 @@
                     <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" name="company_email" value="{{ $company->email }}">
+                    <input type="hidden" name="company_id" value="{{ $company->id }}">
                     <div class="form-group">
                         <label>Fecha</label>
-                        <input type="date" class="form-control" name="date" required>
+                        <input type="date" class="form-control" name="date" min="{{ now()->toDateString() }}" required>
                     </div>
                     <div class="form-group">
                         <label>Hora</label>
@@ -23,6 +23,9 @@
                     </div>
                     <div class="form-group">
                         <input type="text" name="phone" class="form-control" placeholder="Teléfono *" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="party_size" class="form-control" placeholder="Personas" min="1" max="500">
                     </div>
                     <div class="form-group mb-0">
                         <input type="email" name="email" class="form-control" placeholder="Email">

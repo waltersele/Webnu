@@ -8,6 +8,7 @@ use App\Http\Controllers\Concerns\ShowsSuspendedPublicPage;
 use App\PlatformSetting;
 use App\Services\MenuService;
 use App\Services\PublicUrlRedirectService;
+use App\Services\ShoowBookingClient;
 use App\Services\UserPlanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -456,27 +457,45 @@ class PagesController extends Controller
             ->with('suggestion-ok', '¡Gracias! Hemos recibido tu sugerencia.');
     }
 
-    public function table_reservation(Request $request)
+    public function table_reservation(Request $request, ShoowBookingClient $shoow)
     {
         $data = $request->validate([
-            'email' => 'required|email',
+            'company_id' => 'required|integer',
+            'email' => 'nullable|email|max:255',
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:50',
-            'company_email' => 'nullable|email',
-            'date' => 'nullable|date',
+            'date' => 'required|date|after_or_equal:today',
             'hour' => 'nullable|string|max:20',
+            'party_size' => 'nullable|integer|min:1|max:500',
+            'notes' => 'nullable|string|max:1000',
         ]);
 
-        if (empty($data['company_email'])) {
+        // El negocio sale de la base, no del formulario: antes el email de destino
+        // venía en un campo oculto y se podía cambiar para enviar correos a cualquiera.
+        $company = Company::query()->whereKey($data['company_id'])->where('reservation', true)->first();
+
+        if ($company === null) {
+            return back()->with('table-reservation-failure', 'Este restaurante no acepta reservas desde la carta.');
+        }
+
+        // Conectado a SHOOW: la petición llega a su panel de reservas.
+        if ($shoow->send($company, $data)) {
+            return back()->with('table-reservation-ok', 'Solicitud enviada. El restaurante te confirmará la reserva.');
+        }
+
+        if (blank($company->email)) {
             return back()->with('table-reservation-failure', 'Este restaurante no tiene email de contacto configurado.');
         }
 
         try {
-            Mail::send('emails.table-reservation-message', $data, function ($message) use ($data) {
+            Mail::send('emails.table-reservation-message', [...$data, 'email' => $data['email'] ?? '', 'hour' => $data['hour'] ?? '', 'party_size' => $data['party_size'] ?? null, 'notes' => $data['notes'] ?? null, 'company_email' => $company->email], function ($message) use ($data, $company) {
                 $message->from(PlatformSetting::mailFromAddress(), PlatformSetting::mailFromName())
-                    ->to($data['company_email'])
-                    ->replyTo($data['email'], $data['name'])
+                    ->to($company->email)
                     ->subject('Webnu - Reserva de mesa');
+
+                if (filled($data['email'] ?? null)) {
+                    $message->replyTo($data['email'], $data['name']);
+                }
             });
         } catch (\Exception $e) {
             report($e);

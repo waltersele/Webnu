@@ -186,6 +186,17 @@ class CompaniesController extends Controller
             'theme_settings' => $themes->normalizeFromRequest($request),
             'enabled' => $request->get('enabled') != null,
         ]);
+
+        // Conexión con SHOOW (panel de reservas). La clave se guarda cifrada y no se vuelve a mostrar.
+        if ($request->boolean('shoow_disconnect')) {
+            $company->shoow_api_key = null;
+        } elseif (filled($request->input('shoow_api_key'))) {
+            $request->validate(['shoow_api_key' => ['string', 'regex:/^sk_[A-Za-z0-9_]{10,200}$/']], [
+                'shoow_api_key.regex' => 'La clave de SHOOW empieza por sk_. Cópiala de SHOOW → Mi cuenta → Conectar con Webnu.',
+            ]);
+            $company->shoow_api_key = trim((string) $request->input('shoow_api_key'));
+        }
+
         $company->save();
 
         if (!in_array($step, ['identity', 'contact', 'publish'], true)) {

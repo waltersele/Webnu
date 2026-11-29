@@ -28,6 +28,23 @@
         </div>
     </div>
 
+    <div class="card border mb-4">
+        <div class="card-body">
+            <h6 class="fw-semibold mb-1">Conectar con SHOOW</h6>
+            <p class="text-muted small mb-3">Las peticiones de mesa llegarán a tu panel de reservas de SHOOW para confirmarlas con un clic, y el cliente recibirá la confirmación. Crea la clave en SHOOW → Mi cuenta → Conectar con Webnu y pégala aquí. Sin clave, las peticiones siguen llegando por email.</p>
+            @if($company->shoow_api_key)
+                <p class="small mb-2"><span class="badge bg-label-success">Conectado</span></p>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" name="shoow_disconnect" value="1" id="company-shoow-disconnect">
+                    <label class="form-check-label small" for="company-shoow-disconnect">Desconectar SHOOW</label>
+                </div>
+            @endif
+            <label class="form-label" for="company-shoow-key">{{ $company->shoow_api_key ? 'Cambiar la clave' : 'Clave de SHOOW' }}</label>
+            <input type="password" class="form-control @error('shoow_api_key') is-invalid @enderror" name="shoow_api_key" id="company-shoow-key" placeholder="sk_..." autocomplete="off">
+            @error('shoow_api_key')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        </div>
+    </div>
+
     <div class="card bg-label-secondary border-0 mb-4">
         <div class="card-body">
             <h6 class="fw-semibold mb-2">Enlace de tu carta</h6>
