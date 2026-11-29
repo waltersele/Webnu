@@ -12,6 +12,14 @@ composer -V
 ```
 Crea en GitHub un **token fine-grained de solo lectura** para `waltersele/colorboilerplate` (Settings → Developer settings → Fine-grained tokens → Repository access: solo colorboilerplate → Contents: Read-only). Lo usarás en los pasos 2 y 3. No lo pegues en chats.
 
+## 0b. Comprobar YA el esquema de suscripciones de producción (solo lectura, urgente)
+Webnu PR #18: con Cashier 15/16, los webhooks de Stripe no pueden guardar suscripciones si la tabla `subscriptions` no tiene `type` y `stripe_price`. Solo lee, no cambia nada:
+```powershell
+ssh webnu.es "cd ~/public_html/webnu.es && php artisan tinker --execute='foreach ([\"subscriptions\",\"subscription_items\",\"users\"] as \$t) echo \$t.\": \".implode(\",\", Schema::getColumnListing(\$t)).PHP_EOL;'"
+```
+- Si `subscriptions` **no** tiene `type` ni `stripe_price`, ningún alta nueva de Stripe se ha registrado en Webnu desde la subida a Cashier 15. Revisa en Stripe → Developers → Webhooks los eventos fallidos y dímelo antes de seguir.
+- Repite con `~/public_html/staging.webnu.es` para staging.
+
 ## 1. Publicar el núcleo v0.20.0 (merge + etiqueta)
 ```powershell
 gh api -X PUT repos/waltersele/colorboilerplate/pulls/206/merge -f merge_method=squash
@@ -84,7 +92,11 @@ ssh webnu.es "cd ~/public_html/staging.webnu.es && php artisan --version"
 ```
 
 ## 7. Producción (solo cuando staging esté validado)
-1. Mergear en `main`, en orden, **sin cambiar nada**: Webnu #2 → #3 → #4 → #14 (o pedir a Claude que lo haga).
+1. Mergear en orden, **sin cambiar nada** (o pedir a Claude que lo haga):
+   - Cadena: #15 (QR local) → #16 (arreglos admin) → #17 (MCP) → #18 (contratar planes + esquema Cashier) → #19 (embudo analytics).
+   - Independiente: #20 (Tailwind compilado), sobre `core/adopcion-base`.
+   - Después: `core/adopcion-base` → `main` (#2 → #3 → #4 → #14).
+   - Antes de producción, en staging con Stripe en **modo test**: Ajustes → Plan → «Mejorar a Pro · mensual» → tarjeta `4242 4242 4242 4242` → al volver se ve la suscripción. Comprueba también el panel `/panel/embudo`.
 2. Copias:
 ```powershell
 ssh webnu.es 'mkdir -p ~/backups && tar czf ~/backups/img-$(date +%Y%m%d-%H%M).tgz -C ~/public_html/webnu.es/public img && ls -lh ~/backups | tail -3'
