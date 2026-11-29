@@ -16,10 +16,14 @@ Rama: `core/adopcion-base` (sobre `l13/paso-3-laravel-13`). Estado a 29/11/2026:
 
 ## Panel único (`/panel`)
 Toda la administración está en el panel Filament del núcleo:
-- **Webnu:** Inicio (métricas), Clientes (plan, suscripción, negocios, suspender, comercial, entrar como el cliente, borrado con copia), Analítica, Precios Stripe, Comercial y Configuración.
+- **Usuarios (una sola sección):** la base del núcleo (nombre, email, notas internas, exportar CSV) más lo que suma Webnu con `App\Saas\Panel\WebnuUserExtension` (columnas de plan, facturación y negocios; filtros; ficha con plan y facturación, pestaña Negocios y acciones: plan manual, suscripción, suspender, comercial, superadmin, entrar como el usuario y borrado con copia). Mecanismo del núcleo: `saas.panel.extensions` (colorboilerplate #206).
+- **Webnu:** Inicio (métricas), Analítica, Precios Stripe, Comercial y Configuración.
 - **Blog:** Artículos y Categorías (modelo propio de Webnu; pasar al módulo `blog` del núcleo exige migrar artículos y va aparte).
 - **Núcleo:** Usuarios (notas internas, exportar CSV), Auditoría, Estado, Complementos y 2FA.
 - `/admin/platform/*` ya no tiene páginas: redirige a su equivalente en `/panel`. El área del restaurante (`/admin`: carta, secciones, QR, TVPik) no cambia.
+
+## Versión del núcleo
+Mientras se mergea colorboilerplate #206 y se publica la etiqueta `v0.20.0`, `composer.json` apunta a la rama del núcleo (`dev-ccr-2948fe25-rn4l79 as 0.20.0`). **Antes de producción**: mergear #206, etiquetar `v0.20.0` en el núcleo y cambiar aquí a `"colorful/saas-core": "^0.20"` (`composer update colorful/saas-core`).
 
 ## Requisitos en el servidor (Walter)
 1. **Extensiones PHP** que ahora exigen las dependencias: `intl`, `bcmath`, `sodium`, `zip` (además de las de siempre). Comprobar:
@@ -60,7 +64,7 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 - [ ] Login de cliente, registro (debe decir «30 días de Pro gratis»), onboarding de 6 pasos, crear sección y plato con precio «8,50» (debe verse **8,50 €** en el panel y en la carta), carta pública, PDF del QR.
 - [ ] Superadmin: `/admin/platform` igual que antes; menú «Panel SaaS (2FA)» → configurar 2FA con la app de autenticación → guardar los códigos de recuperación → `/panel/users`, `/panel/admin-audit-logs`, `/panel/estado`.
 - [ ] En `/panel/users` **no** aparecen «Suspender» ni «Programar borrado».
-- [ ] `/panel/clientes`: ficha de un cliente, cambiar su plan manual, publicar/despublicar un negocio, «Entrar como el cliente» y volver.
+- [ ] `/panel/users`: columnas Plan/Facturación/Negocios; ficha de un usuario con «Webnu · plan y facturación», pestaña Negocios (publicar/despublicar), «Plan», «Entrar como el usuario» y «Más acciones».
 - [ ] `/panel/analitica`, `/panel/precios-stripe`, `/panel/comercial`, `/panel/blog`, `/panel/configuracion` cargan; guardar Configuración no borra secretos que se dejan vacíos.
 - [ ] `/admin/platform` redirige a `/panel`.
 - [ ] Un cliente normal en `/panel` → 403.
@@ -78,5 +82,5 @@ Antes del paso 1, en esa misma carpeta: `env | grep -E 'SITE_ROOT|REPO_|STATE_FI
 3. Columna «Suspendido» del listado de usuarios: el «no suspendido» sale como check en rojo (parece un error).
 4. Tras activar el 2FA, el panel vuelve a pedir el código al navegar.
 5. El avatar del panel usa `ui-avatars.com` (servicio externo).
-6. El producto no puede quitar acciones del listado de usuarios: Webnu las oculta con `Action::configureUsing`. Sería mejor una opción del plugin.
-7. El producto no puede añadir pestañas, relaciones ni acciones al recurso «Usuarios» del núcleo; por eso Webnu tiene «Clientes» aparte (con lo propio) y «Usuarios» del núcleo (lo común). Propuesta para el core: puntos de extensión del `UserResource`.
+6. ~~El producto no podía quitar acciones del listado de usuarios~~: resuelto con `hiddenActions()`/`hiddenColumns()`/`hiddenFilters()` de la extensión.
+7. ~~El producto no podía ampliar «Usuarios» del núcleo~~: resuelto con las extensiones de producto (`ResourceExtension`, colorboilerplate #206). Webnu ya no tiene sección «Clientes» aparte.

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\ClientResource\RelationManagers;
+namespace App\Filament\RelationManagers;
 
 use App\Company;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -8,8 +8,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
-/** Negocios (cartas) del cliente, con publicar/despublicar como en /admin/platform. */
-class CompaniesRelationManager extends RelationManager
+/** Negocios (cartas) del usuario de Webnu, con publicar/despublicar. Se engancha a Usuarios del núcleo. */
+class UserCompaniesRelationManager extends RelationManager
 {
     protected static string $relationship = 'companies';
 

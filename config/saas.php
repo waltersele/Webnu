@@ -879,6 +879,14 @@ return [
         'accent_color' => env('SAAS_PANEL_ACCENT_COLOR', '#0ea5e9'),
         'default_mode' => env('SAAS_PANEL_DEFAULT_MODE', 'light'),
         'font' => env('SAAS_PANEL_FONT', 'system'),
+
+        /*
+        | Extensiones de producto: Webnu suma sus funciones a las secciones del núcleo
+        | (una sola sección de usuarios), sin crear secciones duplicadas.
+        */
+        'extensions' => [
+            \Colorful\Saas\Filament\Resources\UserResource::class => [\App\Saas\Panel\WebnuUserExtension::class],
+        ],
     ],
 
     /*

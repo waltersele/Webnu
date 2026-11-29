@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Http\Middleware\VerifyCsrfToken;
 use Colorful\Saas\Filament\SaasPanelPlugin;
-use Filament\Actions\Action;
 use Colorful\Saas\Modules\Admin\Http\Middleware\EnsureTwoFactorConfirmed;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -24,24 +23,6 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
  */
 class SaasPanelProvider extends PanelProvider
 {
-    /**
-     * Acciones del listado de usuarios del core que Webnu NO usa desde este panel:
-     * - suspend/reactivate: Webnu suspende con UserSuspensionService (/admin/platform/users).
-     * - scheduleDeletion: el borrado de cuentas pasa siempre por UserDeletionService, que guarda
-     *   una copia verificada antes (regla permanente de CLAUDE.md). El borrado programado del
-     *   core no la hace.
-     */
-    public const HIDDEN_USER_ACTIONS = ['suspend', 'reactivate', 'scheduleDeletion'];
-
-    public function boot(): void
-    {
-        Action::configureUsing(function (Action $action): void {
-            if (in_array($action->getName(), self::HIDDEN_USER_ACTIONS, true)) {
-                $action->hidden();
-            }
-        });
-    }
-
     public function panel(Panel $panel): Panel
     {
         return $panel

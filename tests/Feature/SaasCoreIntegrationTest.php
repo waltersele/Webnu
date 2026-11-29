@@ -113,13 +113,13 @@ class SaasCoreIntegrationTest extends TestCase
             ->assertRedirect(route('admin.sections.index'));
     }
 
-    public function test_acciones_de_suspension_y_borrado_del_core_ocultas(): void
+    public function test_webnu_amplia_usuarios_del_core_por_configuracion(): void
     {
-        foreach (\App\Providers\SaasPanelProvider::HIDDEN_USER_ACTIONS as $name) {
-            $this->assertTrue(\Filament\Actions\Action::make($name)->visible(true)->isHidden(), $name);
-        }
+        $extensions = \Colorful\Saas\Filament\Extensions\ResourceExtensions::for(\Colorful\Saas\Filament\Resources\UserResource::class);
 
-        $this->assertFalse(\Filament\Actions\Action::make('otraAccion')->isHidden());
+        $this->assertCount(1, $extensions);
+        $this->assertInstanceOf(\App\Saas\Panel\WebnuUserExtension::class, $extensions[0]);
+        $this->assertSame(['suspend', 'reactivate', 'scheduleDeletion'], $extensions[0]->hiddenActions());
     }
 
     public function test_el_core_ve_la_suspension_de_webnu(): void

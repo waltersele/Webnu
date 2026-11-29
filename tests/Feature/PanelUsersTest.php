@@ -4,9 +4,10 @@ namespace Tests\Feature;
 
 use App\Company;
 use App\Filament\Pages\Dashboard;
-use App\Filament\Resources\ClientResource;
-use App\Filament\Resources\ClientResource\Pages\ListClients;
-use App\Filament\Resources\ClientResource\Pages\ViewClient;
+use App\Filament\RelationManagers\UserCompaniesRelationManager;
+use Colorful\Saas\Filament\Resources\UserResource;
+use Colorful\Saas\Filament\Resources\Users\Pages\EditUser as ViewClient;
+use Colorful\Saas\Filament\Resources\Users\Pages\ListUsers as ListClients;
 use App\Filament\Widgets\PlatformStatsWidget;
 use App\User;
 use Filament\Facades\Filament;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class PanelClientsTest extends TestCase
+class PanelUsersTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -53,12 +54,22 @@ class PanelClientsTest extends TestCase
         Livewire::test(PlatformStatsWidget::class)->assertSee('Clientes totales')->assertSee('MRR estimado');
     }
 
-    public function test_listado_de_clientes(): void
+    public function test_una_sola_seccion_de_usuarios_con_lo_de_webnu(): void
     {
         $client = $this->client();
         $this->actingAs($this->admin);
 
+        $this->assertFalse(class_exists('App\\Filament\\Resources\\ClientResource'), 'No debe haber una sección de clientes aparte');
+
         Livewire::test(ListClients::class)
+            ->assertTableColumnExists('webnu_plan')
+            ->assertTableColumnExists('companies_count')
+            ->assertTableColumnExists('suspended_at')
+            ->assertTableColumnDoesNotExist('saas_suspended_at')
+            ->assertTableColumnDoesNotExist('saas_deletion_scheduled_at')
+            ->assertTableActionDoesNotExist('suspend')
+            ->assertTableActionDoesNotExist('scheduleDeletion')
+            ->assertActionExists('exportCsv')
             ->assertCanSeeTableRecords([$client])
             ->searchTable('bar@test.com')
             ->assertCanSeeTableRecords([$client]);
@@ -68,7 +79,7 @@ class PanelClientsTest extends TestCase
     {
         $this->actingAs($this->client());
 
-        $this->assertFalse(ClientResource::canAccess());
+        $this->assertFalse(UserResource::canAccess());
     }
 
     public function test_ficha_cambia_el_plan(): void
@@ -77,8 +88,8 @@ class PanelClientsTest extends TestCase
         $this->actingAs($this->admin);
 
         Livewire::test(ViewClient::class, ['record' => $client->getKey()])
-            ->assertSee('bar@test.com')
-            ->callAction('editPlan', ['plan' => 'pro', 'tvpik_extra_screens' => 2, 'manual_plan_key' => null])
+            ->assertSee('Webnu · plan y facturación')
+            ->callAction('webnuEditPlan', ['plan' => 'pro', 'tvpik_extra_screens' => 2, 'manual_plan_key' => null])
             ->assertHasNoActionErrors();
 
         $this->assertSame('pro', $client->fresh()->plan);
@@ -90,11 +101,11 @@ class PanelClientsTest extends TestCase
         $client = $this->client();
         $this->actingAs($this->admin);
 
-        Livewire::test(ViewClient::class, ['record' => $client->getKey()])->callAction('suspendAccount');
+        Livewire::test(ViewClient::class, ['record' => $client->getKey()])->callAction('webnuSuspend');
         $this->assertTrue($client->fresh()->isSuspended());
         $this->assertSame('admin', $client->fresh()->suspended_reason);
 
-        Livewire::test(ViewClient::class, ['record' => $client->getKey()])->callAction('unsuspendAccount');
+        Livewire::test(ViewClient::class, ['record' => $client->getKey()])->callAction('webnuUnsuspend');
         $this->assertFalse($client->fresh()->isSuspended());
     }
 
@@ -104,7 +115,7 @@ class PanelClientsTest extends TestCase
         $this->actingAs($this->admin);
 
         Livewire::test(ViewClient::class, ['record' => $client->getKey()])
-            ->callAction('safeDelete', ['confirm_email' => 'otro@test.com'])
+            ->callAction('webnuSafeDelete', ['confirm_email' => 'otro@test.com'])
             ->assertHasActionErrors(['confirm_email']);
 
         $this->assertDatabaseHas('users', ['id' => $client->id]);
@@ -117,7 +128,7 @@ class PanelClientsTest extends TestCase
         $this->actingAs($this->admin);
 
         Livewire::test(ViewClient::class, ['record' => $id])
-            ->callAction('safeDelete', ['confirm_email' => 'bar@test.com'])
+            ->callAction('webnuSafeDelete', ['confirm_email' => 'bar@test.com'])
             ->assertHasNoActionErrors();
 
         $this->assertDatabaseMissing('users', ['id' => $id]);
@@ -130,7 +141,7 @@ class PanelClientsTest extends TestCase
         $company = $client->companies()->first();
         $this->actingAs($this->admin);
 
-        Livewire::test(ClientResource\RelationManagers\CompaniesRelationManager::class, [
+        Livewire::test(UserCompaniesRelationManager::class, [
             'ownerRecord' => $client, 'pageClass' => ViewClient::class,
         ])->assertCanSeeTableRecords([$company])
             ->call('updateTableColumnState', 'enabled', (string) $company->getKey(), false);
@@ -145,12 +156,12 @@ class PanelClientsTest extends TestCase
         $this->actingAs($this->admin);
 
         Livewire::test(ListClients::class)
-            ->filterTable('suspended', true)
+            ->filterTable('webnu_suspended', true)
             ->assertCanSeeTableRecords([$suspendida])
             ->assertCanNotSeeTableRecords([$activa]);
 
         Livewire::test(ListClients::class)
-            ->filterTable('trial', true)
+            ->filterTable('webnu_trial', true)
             ->assertCanSeeTableRecords([$suspendida])
             ->assertCanNotSeeTableRecords([$activa]);
     }

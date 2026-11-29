@@ -120,8 +120,8 @@ class PanelWebnuPagesTest extends TestCase
     public function test_paginas_antiguas_redirigen_al_panel(): void
     {
         $this->get('/admin/platform')->assertRedirect('/panel');
-        $this->get('/admin/platform/users')->assertRedirect('/panel/clientes');
-        $this->get('/admin/platform/users/' . $this->admin->id)->assertRedirect('/panel/clientes/' . $this->admin->id);
+        $this->get('/admin/platform/users')->assertRedirect('/panel/users');
+        $this->get('/admin/platform/users/' . $this->admin->id)->assertRedirect('/panel/users/' . $this->admin->id . '/edit');
         $this->get('/admin/platform/comercial')->assertRedirect('/panel/comercial');
         $this->get('/admin/platform/billing')->assertRedirect('/panel/precios-stripe');
         $this->get('/admin/platform/blog')->assertRedirect('/panel/blog');

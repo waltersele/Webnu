@@ -163,8 +163,8 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
         Route::post('billing/create-all', 'PlatformBillingController@createAllPrices')->name('admin.platform.billing.create-all');
         Route::post('billing/clear-catalog', 'PlatformBillingController@clearCatalog')->name('admin.platform.billing.clear-catalog');
         Route::post('billing/save-price-id', 'PlatformBillingController@savePriceId')->name('admin.platform.billing.save-price-id');
-        Route::get('users', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/clientes')->defaults('status', 302)->name('admin.platform.users.index');
-        Route::get('users/{user}', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/clientes/{user}')->defaults('status', 302)->name('admin.platform.users.show')->where('user', '[0-9]+');
+        Route::get('users', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/users')->defaults('status', 302)->name('admin.platform.users.index');
+        Route::get('users/{user}', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/users/{user}/edit')->defaults('status', 302)->name('admin.platform.users.show')->where('user', '[0-9]+');
         Route::post('users/{user}/grant-super-admin', 'PlatformUsersController@grantSuperAdmin')
             ->name('admin.platform.users.grant-super-admin')
             ->middleware('throttle:30,1')
