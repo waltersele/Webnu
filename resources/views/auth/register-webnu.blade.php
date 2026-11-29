@@ -21,7 +21,12 @@
     <div class="w-full max-w-md bg-surface-container-lowest border border-border-subtle p-8 rounded-xl shadow-sm">
         <div class="mb-6 text-center">
             <h1 class="font-headline text-headline-md text-on-surface">Completa tu cuenta</h1>
-            <p class="mt-2 text-label-md text-text-muted">Plan gratis · <strong>30 días de Plus gratis</strong> · Sin tarjeta</p>
+            @php
+                $trialTierKey = (string) config('plans.trial_tier', 'pro');
+                $trialTierLabel = config('plans.tiers.' . $trialTierKey . '.label', ucfirst($trialTierKey));
+                $trialDays = (int) config('plans.trial_days', 30);
+            @endphp
+            <p class="mt-2 text-label-md text-text-muted">Plan gratis · <strong>{{ $trialDays }} días de {{ $trialTierLabel }} gratis</strong> · Sin tarjeta</p>
         </div>
 
         <form method="POST" action="{{ route('register') }}" class="space-y-4"

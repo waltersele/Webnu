@@ -259,7 +259,7 @@
                         <h3>Escaneo con IA</h3>
                         <p>Foto o PDF de tu carta actual. Detectamos platos y precios automáticamente.</p>
                         @if($scanLimit !== null)
-                            <span class="wn-onb-choice__badge">{{ $scansRemaining }} de {{ $scanLimit }} escaneos correctos
+                            <span class="wn-onb-choice__badge">Te quedan {{ $scansRemaining }} de {{ $scanLimit }} escaneos
                                 @if(($scanPeriod ?? null) === 'monthly') este mes @endif
                             </span>
                         @else

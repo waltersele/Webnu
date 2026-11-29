@@ -42,7 +42,7 @@
         </div>
         <div class="card-body d-flex flex-column pb-2">
             <h6 class="webnu-dish-card__title mb-1">{{ $product->name }}</h6>
-            <p class="webnu-dish-card__price mb-1">{{ number_format((float) $product->price_unit, 2, ',', '') }} &euro;</p>
+            <p class="webnu-dish-card__price mb-1">{{ app(\App\Services\MenuPriceFormatter::class)->formatAmount($product->price_unit) ?? '—' }}</p>
             @if ($product->description)
                 <p class="webnu-dish-card__desc text-muted mb-2">{{ Str::limit($product->description, 72) }}</p>
             @endif
