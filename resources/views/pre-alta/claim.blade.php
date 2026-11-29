@@ -3,6 +3,7 @@
 <head>
     @include('landing.partials.head')
     <title>Activar carta — Webnu</title>
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-background text-on-surface text-body-md min-h-screen flex flex-col">
 @php

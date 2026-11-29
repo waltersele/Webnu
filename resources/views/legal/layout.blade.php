@@ -6,11 +6,11 @@
     <title>@yield('title', 'Legal') — Webnu</title>
     <link rel="icon" type="image/png" href="{{ \App\PlatformSetting::brandUrl('favicon') }}"/>
     <meta name="theme-color" content="#004ac6">
-    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <style>
         body { font-family: Inter, system-ui, sans-serif; }
     </style>
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-[#f9f9ff] text-[#141B2B]">
     <header class="border-b border-gray-200 bg-white">

@@ -3,6 +3,7 @@
 <head>
     @include('landing.partials.head')
     <title>Crear cuenta — Webnu.es</title>
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-background text-on-surface text-body-md min-h-screen flex flex-col">
 @php
