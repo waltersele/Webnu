@@ -64,13 +64,13 @@ class PanelWebnuPagesTest extends TestCase
         Livewire::test(Settings::class)
             ->set('data.contact_leads_email', 'leads@webnu.es')
             ->set('data.contact_suggestions_email', 'sug@webnu.es')
-            ->set('data.contact_public_email', 'hello@webnu.es')
+            ->set('data.contact_public_email', 'hola@webnu.es')
             ->set('data.stripe_secret', '')
             ->call('save')
             ->assertHasNoErrors();
 
         $this->assertSame('leads@webnu.es', PlatformSetting::getValue('contact_leads_email'));
-        $this->assertSame('hello@webnu.es', PlatformSetting::getValue('contact_public_email'));
+        $this->assertSame('hola@webnu.es', PlatformSetting::getValue('contact_public_email'));
         $this->assertSame('sk_test_guardado', PlatformSetting::stripeSecret(), 'Un secreto vacío no debe borrarse');
     }
 
