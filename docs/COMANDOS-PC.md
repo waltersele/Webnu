@@ -115,6 +115,21 @@ ssh webnu.es "grep -c 'Models.User' ~/public_html/webnu.es/storage/logs/laravel.
 ```
 Revisa en el panel de Stripe → Developers → Webhooks si hay eventos fallidos de antes del PR #9.
 
+## 7b. Activar los correos de marketing con Resend (cuando quieras)
+Hasta este paso el módulo de marketing **no envía nada**: guarda los envíos en el log (`SAAS_MARKETING_TRANSPORT=log`). Además, solo escribe a quien lo ha aceptado expresamente (casilla del registro o Ajustes → Comunicaciones).
+1. En Resend: verificar el dominio `webnu.es` (registros DNS que indica Resend), crear una API key con permiso de envío y un webhook a `https://webnu.es/api/v1/marketing/resend/webhook` (eventos de entrega, apertura, clic, rebote y queja).
+2. En el servidor, editar `.env` (no pegues las claves en ningún chat):
+```bash
+SAAS_MARKETING_TRANSPORT=resend
+RESEND_API_KEY=re_...
+RESEND_WEBHOOK_SECRET=whsec_...
+SAAS_MARKETING_FROM="Webnu <hola@webnu.es>"
+```
+```powershell
+ssh webnu.es "cd ~/public_html/webnu.es && php artisan config:cache && php artisan saas:marketing:sequences"
+```
+3. Revisa en `/panel` → Marketing las campañas y los textos antes de activarlo. Se pueden editar o pausar desde ahí.
+
 ## 8. Pendientes que no son de código
 - Rotar la clave del Basic auth y de la BD de staging (se mostraron en un chat).
 - Borrar `~/.htpasswds/webnu-staging` si ya no se usa: `ssh webnu.es "ls -la ~/.htpasswds/"` (comprobar antes de borrar).

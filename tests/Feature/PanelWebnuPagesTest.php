@@ -56,6 +56,17 @@ class PanelWebnuPagesTest extends TestCase
         Livewire::test(\Colorful\Saas\Filament\Resources\AdSpends\Pages\ListAdSpend::class)->assertOk();
     }
 
+    public function test_marketing_del_nucleo_carga_en_el_panel(): void
+    {
+        $this->artisan('saas:marketing:sequences');
+
+        Livewire::test(\Colorful\Saas\Filament\Pages\MarketingOverview::class)->assertOk();
+        Livewire::test(\Colorful\Saas\Filament\Resources\MarketingCampaigns\Pages\ListMarketingCampaigns::class)->assertOk()->call('loadTable')->assertSee('Onboarding');
+        Livewire::test(\Colorful\Saas\Filament\Resources\MarketingTemplates\Pages\ListMarketingTemplates::class)->assertOk()->call('loadTable')->searchTable('onboarding.stuck')->assertSee('Tu carta está a medio hacer');
+        Livewire::test(\Colorful\Saas\Filament\Resources\MarketingSegments\Pages\ListMarketingSegments::class)->assertOk();
+        Livewire::test(\Colorful\Saas\Filament\Resources\MarketingSends\Pages\ListMarketingSends::class)->assertOk();
+    }
+
     public function test_cliente_no_ve_las_paginas(): void
     {
         $this->actingAs(User::factory()->create());

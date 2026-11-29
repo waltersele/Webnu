@@ -109,6 +109,13 @@
                 Acepto la <a href="{{ route('legal.privacy') }}" class="text-primary hover:underline" target="_blank" rel="noopener">política de privacidad</a>
             </label>
 
+            @if (config('saas.modules.marketing') === true)
+            <label class="flex items-start gap-2 text-label-md text-text-muted cursor-pointer">
+                <input type="checkbox" name="marketing_opt_in" value="1" @checked(old('marketing_opt_in')) class="mt-1 rounded border-border-subtle"/>
+                Quiero recibir por email consejos para sacar partido a mi carta y novedades de Webnu. Puedo darme de baja cuando quiera.
+            </label>
+            @endif
+
             <button type="submit" data-wn-analytics-cta="auth_register_submit" class="w-full py-4 bg-primary text-on-primary text-label-md rounded-lg hover:opacity-90 font-semibold">
                 Crear mi carta gratis
             </button>

@@ -102,7 +102,7 @@ return [
         'support' => false,
         'mail_templates' => false,
         'notifications' => false,
-        'marketing' => false,
+        'marketing' => env('SAAS_MODULE_MARKETING', true),
         'analytics' => env('SAAS_MODULE_ANALYTICS', true),
         'seo' => false,
         'blog' => false,
