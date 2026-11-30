@@ -75,6 +75,29 @@ class SaasCoreIntegrationTest extends TestCase
             ->assertOk();
     }
 
+    public function test_menu_del_panel_con_los_grupos_de_webnu(): void
+    {
+        $admin = $this->superAdmin();
+        $twoFactor = app(\Colorful\Saas\Modules\Admin\Support\TwoFactorAuthentication::class);
+        $setup = $twoFactor->beginSetup($admin);
+        $twoFactor->confirm($admin, app(\PragmaRX\Google2FA\Google2FA::class)->getCurrentOtp($setup['secret']));
+        $admin->refresh();
+
+        $html = $this->actingAs($admin)
+            ->withSession(['saas.2fa.passed' => (string) $admin->getKey()])
+            ->get('/panel')
+            ->assertOk()
+            ->getContent();
+
+        preg_match_all('/class="fi-sidebar-group-label"[^>]*>\s*(.*?)\s*</s', $html, $m);
+        $groups = $m[1];
+
+        // Webnu va arriba; Blog, junto a Contenido y SEO, antes de Configuración.
+        $this->assertSame('Webnu', $groups[0] ?? null);
+        $this->assertContains('Blog', $groups);
+        $this->assertLessThan(array_search('Configuración', $groups, true), array_search('Blog', $groups, true));
+    }
+
     public function test_cliente_no_entra_al_panel_del_core(): void
     {
         $user = User::factory()->create(['onboarding_completed_at' => now()]);
