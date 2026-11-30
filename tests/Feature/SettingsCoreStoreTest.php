@@ -91,6 +91,30 @@ class SettingsCoreStoreTest extends TestCase
         $this->assertSame(1, DB::table('saas_platform_settings')->where('key', 'integrations.google_oauth.client_id')->count());
     }
 
+    public function test_sin_ajustes_usa_el_env_aunque_la_config_este_en_cache(): void
+    {
+        // Con config:cache, env() devuelve null fuera de config/: el respaldo es la config.
+        config([
+            'services.google.client_id' => 'id-del-env.apps.googleusercontent.com',
+            'services.google.client_secret' => 'secreto-del-env',
+            'menu_scan.gemini.api_key' => 'AIzaDelEnv123',
+        ]);
+
+        $this->assertTrue(PlatformSetting::hasGoogleOAuth());
+        $this->assertSame('id-del-env.apps.googleusercontent.com', PlatformSetting::googleClientId());
+        $this->assertSame('AIzaDelEnv123', PlatformSetting::geminiApiKey());
+
+        $this->get('/login')->assertOk()->assertSee('Continuar con Google');
+    }
+
+    public function test_ajustes_manda_sobre_el_env(): void
+    {
+        config(['services.google.client_id' => 'id-del-env']);
+        app(PlatformSettings::class)->put('integrations.google_oauth.client_id', 'id-de-ajustes');
+
+        $this->assertSame('id-de-ajustes', PlatformSetting::googleClientId());
+    }
+
     public function test_sin_copiar_aun_se_lee_la_tabla_antigua(): void
     {
         $this->legacy('gemini_api_key', 'AIzaAntigua1234', true);
