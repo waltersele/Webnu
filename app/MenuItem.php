@@ -69,14 +69,11 @@ class MenuItem extends Model
             return null;
         }
 
-        if ($product->price_unit) {
-            return number_format((float) $product->price_unit, 2, ',', '.') . ' €';
-        }
+        // price_unit/price_portion son texto y pueden llevar coma decimal ("8,50"):
+        // (float) "8,50" vale 8, así que se usa el formateador común.
+        $formatter = app(\App\Services\MenuPriceFormatter::class);
 
-        if ($product->price_portion) {
-            return number_format((float) $product->price_portion, 2, ',', '.') . ' €';
-        }
-
-        return null;
+        return $formatter->formatAmount($product->price_unit ?: null)
+            ?? $formatter->formatAmount($product->price_portion ?: null);
     }
 }

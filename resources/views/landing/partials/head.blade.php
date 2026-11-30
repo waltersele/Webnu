@@ -54,81 +54,10 @@
 <meta name="theme-color" content="#004ac6">
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-    tailwind.config = {
-        darkMode: "class",
-        theme: {
-            extend: {
-                colors: {
-                    // Webnu brand manual
-                    "primary": "#003594",
-                    "primary-container": "#004AC6",
-                    "primary-fixed": "#dbe1ff",
-                    "primary-fixed-dim": "#b4c5ff",
-                    "on-primary": "#ffffff",
-                    "on-primary-container": "#ffffff",
-                    "secondary": "#a73a00",
-                    "secondary-container": "#fd651e",
-                    "on-secondary": "#ffffff",
-                    "on-secondary-container": "#ffffff",
-                    "tertiary": "#363d4f",
-                    "tertiary-container": "#4d5467",
-                    "text-main": "#141B2B",
-                    "text-muted": "#64748B",
-                    "on-surface": "#141B2B",
-                    "on-surface-variant": "#434654",
-                    "surface": "#f9f9ff",
-                    "background": "#f9f9ff",
-                    "surface-bright": "#f9f9ff",
-                    "surface-card": "#ffffff",
-                    "surface-alt": "#f9fafb",
-                    "surface-container-lowest": "#ffffff",
-                    "surface-container-low": "#f3f3f9",
-                    "surface-container": "#ededf3",
-                    "surface-container-high": "#e7e8ee",
-                    "surface-container-highest": "#e2e2e8",
-                    "outline": "#737685",
-                    "outline-variant": "#c3c6d6",
-                    "border-subtle": "#e5e7eb",
-                    "success-green": "#10B981",
-                    "error": "#ba1a1a",
-                },
-                borderRadius: {
-                    DEFAULT: "0.25rem",
-                    lg: "0.5rem",
-                    xl: "0.75rem",
-                    full: "9999px",
-                },
-                spacing: {
-                    "container-max": "1200px",
-                    "margin-mobile": "16px",
-                    "gutter": "24px",
-                    "section-gap": "48px",
-                },
-                fontFamily: {
-                    display: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
-                    headline: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
-                    body: ["Inter", "system-ui", "sans-serif"],
-                },
-                fontSize: {
-                    "headline-xl": ["clamp(2rem,5vw,3rem)", { lineHeight: "1.12", letterSpacing: "-0.02em", fontWeight: "800" }],
-                    "headline-lg": ["2rem", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "700" }],
-                    "headline-md": ["1.5rem", { lineHeight: "1.3", fontWeight: "700" }],
-                    "headline-sm": ["1.25rem", { lineHeight: "1.4", fontWeight: "700" }],
-                    "body-lg": ["1.125rem", { lineHeight: "1.65", fontWeight: "400" }],
-                    "body-md": ["1rem", { lineHeight: "1.5", fontWeight: "400" }],
-                    "label-md": ["0.875rem", { lineHeight: "1.4", fontWeight: "500" }],
-                    "label-sm": ["0.75rem", { lineHeight: "1.3", fontWeight: "600" }],
-                },
-            },
-        },
-    };
-</script>
 <style>
     .wn-splash {
         position: fixed;

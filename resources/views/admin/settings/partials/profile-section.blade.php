@@ -37,6 +37,28 @@
     </div>
 </div>
 
+@if (\App\Services\Marketing\MarketingConsent::enabled())
+<div class="card wn-settings-card mt-4" id="comunicaciones">
+    <div class="card-body p-4">
+        <h2 class="wn-settings-section-title">Comunicaciones</h2>
+        <p class="wn-settings-section-lead">
+            Los avisos de tu cuenta y de facturación te llegan siempre. Aquí decides si quieres además consejos y novedades.
+        </p>
+        <form method="POST" action="{{ route('admin.settings.marketing') }}">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="marketing" value="0">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="marketing" value="1" id="marketing-opt-in"
+                       @checked(\App\Services\Marketing\MarketingConsent::allows($user))>
+                <label class="form-check-label" for="marketing-opt-in">Quiero recibir consejos para sacar partido a mi carta y novedades de Webnu</label>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">Guardar</button>
+        </form>
+    </div>
+</div>
+
+@endif
 <div class="card wn-settings-card border-danger mt-4" id="eliminar-cuenta">
     <div class="card-body p-4">
         <h2 class="wn-settings-section-title text-danger">Zona peligrosa</h2>

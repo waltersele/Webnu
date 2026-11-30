@@ -23,7 +23,7 @@ return [
 
     'pricing_highlight' => 'plus',
 
-    'franchise_contact_email' => env('WEBNU_FRANCHISE_EMAIL', 'hola@webnu.es'),
+    // El email de franquicias es el email público de /panel → Configuración (hello@webnu.es).
 
     'template_demo_urls' => [
         'pasion' => '/carta/demo',

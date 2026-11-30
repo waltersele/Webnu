@@ -521,6 +521,12 @@
     font-size: 13px;
 }
 
+/* display:flex anula el atributo hidden: el idioma principal no debe salir como extra. */
+.wn-onb-locale[hidden],
+.wn-onb-locale__plus-badge[hidden] {
+    display: none !important;
+}
+
 .wn-onb-locale:has(input:checked) {
     border-color: var(--wn-onb-primary);
     background: rgba(0, 74, 198, 0.04);

@@ -41,7 +41,8 @@ class SectionsController extends Controller
 
     public function create()
     {
-        return view('admin.sections.create');
+        // No existe vista propia: las secciones se crean desde el listado.
+        return redirect()->route('admin.sections.index');
     }
 
     public function store(Request $request)

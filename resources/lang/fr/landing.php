@@ -78,7 +78,7 @@ return [
         'phone_item1_name' => 'Classic Negroni',
         'phone_item1_desc' => 'Gin, Campari, vermouth doux, zeste d\'orange. Vieilli en fût.',
         'phone_item2_name' => 'Espresso Martini',
-        'phone_item2_price' => '€14.00',
+        'phone_item2_price' => '14,00 €',
         'phone_item2_desc' => 'Vodka, espresso, liqueur de café.',
     ],
 

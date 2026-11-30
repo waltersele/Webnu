@@ -12,7 +12,6 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
-        'stripe/webhook',
         'stats/api/event',
         'analytics/beacon',
     ];

@@ -132,7 +132,7 @@
                                     </div>
                                 </td>
                                 <td class="align-middle text-nowrap">
-                                    <span class="fw-semibold">{{ number_format((float) $product->price_unit, 2, ',', '') }} &euro;</span>
+                                    <span class="fw-semibold">{{ app(\App\Services\MenuPriceFormatter::class)->formatAmount($product->price_unit) ?? '—' }}</span>
                                 </td>
                                 <td class="align-middle">
                                     <div class="form-check form-switch mb-0">
