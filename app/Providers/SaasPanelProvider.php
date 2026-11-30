@@ -32,8 +32,7 @@ class SaasPanelProvider extends PanelProvider
             ->plugin(SaasPanelPlugin::make())
             // Funciones propias de Webnu en el mismo panel (las comunes las registra el plugin del núcleo).
             ->pages([\App\Filament\Pages\Dashboard::class])
-            // Lo propio de Webnu primero; después los grupos comunes del núcleo.
-            ->navigationGroups(['Webnu', 'Blog', 'CRM', 'Plataforma', 'Sistema'])
+            // El orden de los grupos lo decide el núcleo (AdminNavigation) con saas.panel.navigation.
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')

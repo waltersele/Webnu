@@ -893,6 +893,16 @@ return [
         'font' => env('SAAS_PANEL_FONT', 'system'),
 
         /*
+        | Menú del panel (núcleo: Colorful\Saas\Filament\Navigation\AdminNavigation).
+        | Webnu añade sus grupos «Webnu» (arriba) y «Blog» (junto a Contenido y SEO);
+        | sus pantallas usan esas mismas etiquetas en $navigationGroup.
+        */
+        'navigation' => [
+            'groups' => ['webnu', 'clients', 'billing', 'acquisition', 'strategy', 'marketing', 'content', 'blog', 'settings', 'operations'],
+            'labels' => ['webnu' => 'Webnu', 'blog' => 'Blog'],
+        ],
+
+        /*
         | Extensiones de producto: Webnu suma sus funciones a las secciones del núcleo
         | (una sola sección de usuarios), sin crear secciones duplicadas.
         */
