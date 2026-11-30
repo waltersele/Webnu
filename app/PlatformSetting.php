@@ -147,7 +147,7 @@ class PlatformSetting extends Model
             return trim($fromDb);
         }
 
-        $fromEnv = env('GEMINI_API_KEY');
+        $fromEnv = static::envValue('GEMINI_API_KEY');
 
         return $fromEnv !== null && $fromEnv !== '' ? trim($fromEnv) : null;
     }
@@ -155,7 +155,7 @@ class PlatformSetting extends Model
     public static function geminiModel(): string
     {
         $default = config('menu_scan.default_gemini_model', 'gemini-2.5-flash-lite');
-        $model = static::getValue('gemini_model') ?? env('GEMINI_MODEL', $default);
+        $model = static::getValue('gemini_model') ?? static::envValue('GEMINI_MODEL', $default);
         $model = trim($model) !== '' ? trim($model) : $default;
 
         return static::resolveGeminiModel($model);
@@ -249,7 +249,7 @@ class PlatformSetting extends Model
             return $fromDb;
         }
 
-        $fromEnv = env('MAIL_PASSWORD');
+        $fromEnv = static::envValue('MAIL_PASSWORD');
 
         return $fromEnv !== null && $fromEnv !== '' ? $fromEnv : null;
     }
@@ -369,6 +369,50 @@ class PlatformSetting extends Model
         return '••••' . substr($value, -4);
     }
 
+    /**
+     * Variable del .env -> clave de config donde queda (sobrevive a config:cache; env() no).
+     *
+     * @var array<string, string>
+     */
+    protected const ENV_CONFIG = [
+        'GEMINI_API_KEY' => 'menu_scan.gemini.api_key',
+        'GEMINI_MODEL' => 'menu_scan.default_gemini_model',
+        'MAIL_PASSWORD' => 'mail.mailers.smtp.password',
+        'STRIPE_KEY' => 'services.stripe.key',
+        'STRIPE_SECRET' => 'services.stripe.secret',
+        'STRIPE_WEBHOOK_SECRET' => 'services.stripe.webhook_secret',
+        'TVPIK_API_URL' => 'tvpik.api_url',
+        'TVPIK_APP_KEY' => 'tvpik.app_key',
+        'DIGITAL_SIGNAGE_APP_KEY' => 'digital_signage.app_key',
+        'TVPIK_WEB_URL' => 'tvpik.web_app_url',
+        'TVPIK_STUB_SCREENS' => 'tvpik.stub_screens',
+        'DIGITAL_SIGNAGE_ONLY_ENABLED' => 'digital_signage.only_enabled',
+        'GOOGLE_CLIENT_ID' => 'services.google.client_id',
+        'GOOGLE_CLIENT_SECRET' => 'services.google.client_secret',
+        'GOOGLE_REDIRECT_URI' => 'services.google.redirect',
+        'PRE_ALTA_INGEST_KEY' => 'pre_alta.ingest_key',
+        'CONTENT_CONNECTOR_SECRET' => 'blog.connector.secret',
+    ];
+
+    /**
+     * Respaldo del .env cuando Ajustes no tiene valor. Con config:cache (el despliegue
+     * lo hace) env() devuelve null fuera de config/: se lee la clave de config equivalente.
+     */
+    protected static function envValue(string $key, mixed $default = null): mixed
+    {
+        $configKey = static::ENV_CONFIG[$key] ?? null;
+        if ($configKey !== null) {
+            $value = config($configKey);
+            if ($value !== null && $value !== '') {
+                return $value;
+            }
+        }
+
+        $value = env($key);
+
+        return $value !== null && $value !== '' ? $value : $default;
+    }
+
     protected static function secretFromDbOrEnv(string $dbKey, string $envKey): ?string
     {
         $fromDb = static::getValue($dbKey);
@@ -376,7 +420,7 @@ class PlatformSetting extends Model
             return trim($fromDb);
         }
 
-        $fromEnv = env($envKey);
+        $fromEnv = static::envValue($envKey);
 
         return $fromEnv !== null && $fromEnv !== '' ? trim($fromEnv) : null;
     }
@@ -388,7 +432,7 @@ class PlatformSetting extends Model
             return trim($fromDb);
         }
 
-        $fromEnv = env('STRIPE_KEY');
+        $fromEnv = static::envValue('STRIPE_KEY');
 
         return $fromEnv !== null && $fromEnv !== '' ? trim($fromEnv) : null;
     }
@@ -427,7 +471,7 @@ class PlatformSetting extends Model
             return rtrim(trim($fromDb), '/');
         }
 
-        $fromEnv = env('TVPIK_API_URL');
+        $fromEnv = static::envValue('TVPIK_API_URL');
 
         return $fromEnv !== null && $fromEnv !== '' ? rtrim(trim($fromEnv), '/') : null;
     }
@@ -439,7 +483,7 @@ class PlatformSetting extends Model
             return trim($fromDb);
         }
 
-        $fromEnv = env('TVPIK_APP_KEY') ?: env('DIGITAL_SIGNAGE_APP_KEY');
+        $fromEnv = static::envValue('TVPIK_APP_KEY') ?: static::envValue('DIGITAL_SIGNAGE_APP_KEY');
 
         return $fromEnv !== null && $fromEnv !== '' ? trim($fromEnv) : null;
     }
@@ -451,7 +495,7 @@ class PlatformSetting extends Model
             return rtrim(trim($fromDb), '/');
         }
 
-        return rtrim((string) env('TVPIK_WEB_URL', 'https://tvpik.es'), '/');
+        return rtrim((string) static::envValue('TVPIK_WEB_URL', 'https://tvpik.es'), '/');
     }
 
     public static function tvpikStubScreens(): bool
@@ -461,7 +505,7 @@ class PlatformSetting extends Model
             return filter_var($fromDb, FILTER_VALIDATE_BOOLEAN);
         }
 
-        return filter_var(env('TVPIK_STUB_SCREENS', false), FILTER_VALIDATE_BOOLEAN);
+        return filter_var(static::envValue('TVPIK_STUB_SCREENS', false), FILTER_VALIDATE_BOOLEAN);
     }
 
     public static function tvpikAppKeyHint(): ?string
@@ -476,7 +520,7 @@ class PlatformSetting extends Model
             return trim($fromDb);
         }
 
-        $fromEnv = env('DIGITAL_SIGNAGE_APP_KEY');
+        $fromEnv = static::envValue('DIGITAL_SIGNAGE_APP_KEY');
 
         return $fromEnv !== null && $fromEnv !== '' ? trim($fromEnv) : null;
     }
@@ -488,7 +532,7 @@ class PlatformSetting extends Model
             return filter_var($fromDb, FILTER_VALIDATE_BOOLEAN);
         }
 
-        return filter_var(env('DIGITAL_SIGNAGE_ONLY_ENABLED', true), FILTER_VALIDATE_BOOLEAN);
+        return filter_var(static::envValue('DIGITAL_SIGNAGE_ONLY_ENABLED', true), FILTER_VALIDATE_BOOLEAN);
     }
 
     public static function digitalSignageAppKeyHint(): ?string
@@ -503,7 +547,7 @@ class PlatformSetting extends Model
             return trim($fromDb);
         }
 
-        $fromEnv = env('GOOGLE_CLIENT_ID');
+        $fromEnv = static::envValue('GOOGLE_CLIENT_ID');
 
         return $fromEnv !== null && $fromEnv !== '' ? trim($fromEnv) : null;
     }
@@ -520,7 +564,7 @@ class PlatformSetting extends Model
             return rtrim(trim($fromDb), '/');
         }
 
-        $fromEnv = env('GOOGLE_REDIRECT_URI');
+        $fromEnv = static::envValue('GOOGLE_REDIRECT_URI');
         if ($fromEnv !== null && trim($fromEnv) !== '') {
             return rtrim(trim($fromEnv), '/');
         }
