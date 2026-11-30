@@ -113,4 +113,23 @@ class ConversionFunnelTest extends TestCase
             ->assertOk()
             ->assertSee('data-wn-analytics-cta="auth_register_submit"', false);
     }
+
+    public function test_register_page_announces_configured_trial_tier(): void
+    {
+        config(['plans.trial_tier' => 'pro', 'plans.trial_days' => 30]);
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('30 días de Pro gratis')
+            ->assertDontSee('días de Plus gratis');
+    }
+
+    public function test_welcome_no_inicializa_stripe_sin_clave_publica(): void
+    {
+        config(['services.stripe.key' => '']);
+
+        // /welcome ya redirige a Ajustes → Plan (Stripe Checkout); el parcial antiguo sigue protegido.
+        $html = view('partials.subscription-stripe-scripts')->render();
+        $this->assertStringContainsString('if (!stripeKey', $html);
+    }
 }

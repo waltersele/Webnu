@@ -39,7 +39,7 @@ class PlatformSettingsService
 
     public function clearGeminiApiKey(): void
     {
-        PlatformSetting::where('key', 'gemini_api_key')->delete();
+        PlatformSetting::setValue('gemini_api_key', null);
     }
 
     public function mailSettingsForForm(): array
@@ -97,7 +97,7 @@ class PlatformSettingsService
 
     public function clearMailPassword(): void
     {
-        PlatformSetting::where('key', 'mail_password')->delete();
+        PlatformSetting::setValue('mail_password', null);
     }
 
     /**
@@ -192,7 +192,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_stripe_secret'] ?? false) {
-            PlatformSetting::where('key', 'stripe_secret')->delete();
+            PlatformSetting::setValue('stripe_secret', null);
         }
 
         if (! empty($data['stripe_webhook_secret'])) {
@@ -200,7 +200,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_stripe_webhook_secret'] ?? false) {
-            PlatformSetting::where('key', 'stripe_webhook_secret')->delete();
+            PlatformSetting::setValue('stripe_webhook_secret', null);
         }
 
         if (array_key_exists('google_client_id', $data)) {
@@ -213,7 +213,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_google_client_secret'] ?? false) {
-            PlatformSetting::where('key', 'google_client_secret')->delete();
+            PlatformSetting::setValue('google_client_secret', null);
         }
 
         if (array_key_exists('google_redirect_uri', $data)) {
@@ -226,7 +226,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_pre_alta_ingest_key'] ?? false) {
-            PlatformSetting::where('key', 'pre_alta_ingest_key')->delete();
+            PlatformSetting::setValue('pre_alta_ingest_key', null);
         }
 
         if (! empty($data['content_connector_secret'])) {
@@ -234,7 +234,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_content_connector_secret'] ?? false) {
-            PlatformSetting::where('key', 'content_connector_secret')->delete();
+            PlatformSetting::setValue('content_connector_secret', null);
         }
 
         if (array_key_exists('tvpik_api_url', $data)) {
@@ -252,7 +252,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_tvpik_app_key'] ?? false) {
-            PlatformSetting::where('key', 'tvpik_app_key')->delete();
+            PlatformSetting::setValue('tvpik_app_key', null);
         }
 
         PlatformSetting::setValue(
@@ -265,7 +265,7 @@ class PlatformSettingsService
         }
 
         if ($data['clear_digital_signage_app_key'] ?? false) {
-            PlatformSetting::where('key', 'digital_signage_app_key')->delete();
+            PlatformSetting::setValue('digital_signage_app_key', null);
         }
 
         PlatformSetting::setValue(

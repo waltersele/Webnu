@@ -10,10 +10,16 @@ use Illuminate\Notifications\Notifiable;
 use App\Notifications\CustomResetPasswordNotification;
 use Spatie\Permission\Traits\HasRoles;
 use Laravel\Cashier\Billable;
+use Colorful\Saas\Contracts\Billable as SaasBillable;
+use Colorful\Saas\Contracts\HasSaasAccount;
+use Colorful\Saas\Auth\Concerns\HasTwoFactorAuthentication;
+use Colorful\Saas\Auth\Concerns\HasSaasUserNotes;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasSaasAccount, SaasBillable, FilamentUser
 {
-    use HasFactory, Notifiable, HasRoles, Billable;
+    use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication, HasSaasUserNotes, \Laravel\Sanctum\HasApiTokens;
 
     /**
      * @return \Database\Factories\UserFactory
@@ -32,7 +38,7 @@ class User extends Authenticatable
         'name', 'slug', 'email', 'google_id', 'password', 'plan', 'trial_plan_key', 'tvpik_extra_screens', 'onboarding_step', 'onboarding_completed_at',
         'profile_wizard_dismissed_at',
         'api_token', 'tvpik_api_token', 'tvpik_connected_at', 'tvpik_org_id',
-        'stripe_id', 'card_brand', 'card_last_four', 'trial_ends_at',
+        'stripe_id', 'card_brand', 'card_last_four', 'pm_type', 'pm_last_four', 'trial_ends_at',
         'manual_plan_key', 'manual_plan_until', 'manual_plan_note',
         'phone', 'legal_name', 'tax_id', 'billing_address', 'billing_postal_code', 'billing_city', 'billing_country',
         'suspended_at', 'suspended_reason', 'suspension_snapshot', 'suspended_by',
@@ -168,43 +174,59 @@ class User extends Authenticatable
         return $this->hasMany(SalesHandoff::class, 'sales_rep_user_id');
     }
 
+    /** Suscripciones de Webnu en el billing del núcleo (saas_subscriptions). */
+    public function saasSubscriptions()
+    {
+        return $this->morphMany(\Colorful\Saas\Modules\Billing\Models\Subscription::class, 'billable');
+    }
+
+    /** Prueba sin tarjeta de Webnu (users.trial_ends_at), independiente de Stripe. */
+    public function onGenericTrial(): bool
+    {
+        if ($this->trial_ends_at === null || ! $this->trial_ends_at->isFuture()) {
+            return false;
+        }
+
+        // Quien ya paga en Stripe deja de estar «en prueba»: manda la suscripción
+        // (plan, etiqueta y días restantes), no la prueba gratuita de Webnu.
+        return ! $this->hasPaidSubscription();
+    }
+
+    /** Suscripción en Stripe (núcleo) que da acceso de pago. La prueba gratuita no cuenta. */
+    public function hasPaidSubscription(): bool
+    {
+        return (bool) $this->primarySubscription()?->grantsAccess();
+    }
+
     public function hasActiveSubscription(): bool
     {
         if ($this->onGenericTrial()) {
             return true;
         }
 
-        $names = array_values(config('billing.subscription_names', []));
-        foreach ($names as $name) {
-            if ($this->subscribed($name)) {
-                return true;
-            }
-        }
-
-        return $this->subscriptions()
-            ->whereIn('stripe_status', ['active', 'trialing'])
-            ->where(function ($query) {
-                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
-            })
-            ->exists();
+        return (bool) $this->primarySubscription()?->grantsAccess();
     }
 
-    public function primarySubscription()
+    /** Suscripción abierta (o la última) en el núcleo, con la interfaz que usan las pantallas de Webnu. */
+    public function primarySubscription(): ?\App\Saas\Billing\WebnuSubscription
     {
-        $names = array_values(config('billing.subscription_names', []));
-        foreach ($names as $name) {
-            $subscription = $this->subscription($name);
-            if ($subscription) {
-                return $subscription;
-            }
+        if (config('saas.modules.billing') !== true) {
+            return null;
         }
 
-        return $this->subscriptions()->latest('id')->first();
+        $subscriptions = $this->relationLoaded('saasSubscriptions')
+            ? $this->saasSubscriptions
+            : $this->saasSubscriptions()->get();
+
+        $subscription = $subscriptions->first(fn ($s) => $s->status !== \Colorful\Saas\Modules\Billing\SubscriptionData::CANCELED)
+            ?? $subscriptions->sortByDesc('id')->first();
+
+        return $subscription ? new \App\Saas\Billing\WebnuSubscription($subscription) : null;
     }
 
     public function scopeWithBillingSummary($query)
     {
-        return $query->withCount('companies')->with('subscriptions');
+        return $query->withCount('companies')->with('saasSubscriptions');
     }
 
     public function hasCompletedOnboarding(): bool
@@ -220,5 +242,54 @@ class User extends Authenticatable
     public function planKey(): string
     {
         return $this->planService()->planKey($this);
+    }
+
+    /* ---- Contratos del núcleo SaaS (colorful/saas-core) ---- */
+
+    /** Panel Filament del núcleo (/panel): solo superadmins de Webnu. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    /** El panel del core lee la suspensión propia de Webnu (UserSuspensionService). */
+    public function isSaasSuspended(): bool
+    {
+        return $this->suspended_at !== null;
+    }
+
+    /** En Webnu la cuenta es el propio usuario (1:1). */
+    public function saasAccountId(): int|string
+    {
+        return $this->getKey();
+    }
+
+    /** Cliente de Stripe que ya guarda Cashier en users.stripe_id. */
+    public function stripeCustomerId(): ?string
+    {
+        return $this->stripe_id ?: null;
+    }
+
+    public function billingEmail(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @return array{legal_name: string|null, tax_id: string|null, country: string|null, address: string|null}
+     */
+    public function taxProfile(): array
+    {
+        $address = trim(implode(', ', array_filter([
+            $this->billing_address,
+            trim(($this->billing_postal_code ?? '') . ' ' . ($this->billing_city ?? '')),
+        ])));
+
+        return [
+            'legal_name' => $this->legal_name ?: null,
+            'tax_id' => $this->tax_id ?: null,
+            'country' => $this->billing_country ?: null,
+            'address' => $address !== '' ? $address : null,
+        ];
     }
 }

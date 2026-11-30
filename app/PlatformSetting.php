@@ -3,7 +3,11 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Saas\Settings\WebnuSettingKeys;
+use Colorful\Saas\Contracts\PlatformSettings;
+use Colorful\Saas\Modules\Settings\Models\PlatformSetting as CorePlatformSetting;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Schema;
 
 class PlatformSetting extends Model
 {
@@ -27,8 +31,55 @@ class PlatformSetting extends Model
         'digital_signage_app_key',
     ];
 
+    /**
+     * Lee una clave. Las claves y configuraciones viven en el almacén del núcleo
+     * (saas_platform_settings, /panel/ajustes); la tabla antigua platform_settings
+     * solo se lee como respaldo si la clave aún no se ha copiado (nunca se borra).
+     */
     public static function getValue(string $key, ?string $default = null): ?string
     {
+        if (static::coreStoreReady()) {
+            $row = CorePlatformSetting::query()->where('key', WebnuSettingKeys::coreKey($key))->first();
+            if ($row !== null) {
+                $payload = $row->getAttribute('value_encrypted');
+                if (! is_string($payload) || $payload === '') {
+                    return $default;
+                }
+
+                try {
+                    $value = Crypt::decryptString($payload);
+                } catch (\Throwable $e) {
+                    return $default;
+                }
+
+                return $value === '' ? $default : $value;
+            }
+        }
+
+        return static::legacyValue($key, $default);
+    }
+
+    /** Escribe en el almacén del núcleo (cifrado). Vacío = sin valor. */
+    public static function setValue(string $key, ?string $value): void
+    {
+        $value = WebnuSettingKeys::normalize($key, $value === '' ? null : $value);
+
+        if (! static::coreStoreReady()) {
+            static::legacySetValue($key, $value);
+
+            return;
+        }
+
+        app(PlatformSettings::class)->put(WebnuSettingKeys::coreKey($key), $value);
+    }
+
+    /** Valor en la tabla antigua (solo lectura de respaldo y para la copia al núcleo). */
+    public static function legacyValue(string $key, ?string $default = null): ?string
+    {
+        if (! static::legacyStoreReady()) {
+            return $default;
+        }
+
         $row = static::find($key);
         if (! $row || $row->value === null || $row->value === '') {
             return $default;
@@ -45,23 +96,48 @@ class PlatformSetting extends Model
         return $row->value;
     }
 
-    public static function setValue(string $key, ?string $value): void
+    private static function legacySetValue(string $key, ?string $value): void
     {
-        if ($value === null || $value === '') {
+        if ($value === null) {
             static::where('key', $key)->delete();
 
             return;
         }
 
-        $stored = $value;
-        if (in_array($key, static::$encryptedKeys, true)) {
-            $stored = Crypt::encryptString($value);
-        }
-
         static::updateOrCreate(
             ['key' => $key],
-            ['value' => $stored]
+            ['value' => in_array($key, static::$encryptedKeys, true) ? Crypt::encryptString($value) : $value]
         );
+    }
+
+    private static ?bool $coreStoreReady = null;
+
+    private static ?bool $legacyStoreReady = null;
+
+    public static function coreStoreReady(): bool
+    {
+        if (static::$coreStoreReady !== true) {
+            try {
+                static::$coreStoreReady = config('saas.modules.settings') === true && Schema::hasTable('saas_platform_settings');
+            } catch (\Throwable $e) {
+                return false;
+            }
+        }
+
+        return static::$coreStoreReady;
+    }
+
+    private static function legacyStoreReady(): bool
+    {
+        if (static::$legacyStoreReady !== true) {
+            try {
+                static::$legacyStoreReady = Schema::hasTable('platform_settings');
+            } catch (\Throwable $e) {
+                return false;
+            }
+        }
+
+        return static::$legacyStoreReady;
     }
 
     public static function geminiApiKey(): ?string
@@ -235,7 +311,7 @@ class PlatformSetting extends Model
     {
         $custom = static::getValue('brand_' . $key . '_path');
         if (is_string($custom) && $custom !== '') {
-            return asset($custom);
+            return preg_match('#^(https?:)?//#i', $custom) ? $custom : asset(ltrim($custom, '/'));
         }
 
         $paths = config('platform.brand', []);
@@ -249,6 +325,8 @@ class PlatformSetting extends Model
     {
         $custom = static::getValue('brand_' . $key . '_path');
         if (is_string($custom) && $custom !== '') {
+            // URL (marca del núcleo) o ruta relativa antigua: se resuelve dentro de public/.
+            $custom = ltrim((string) (parse_url($custom, PHP_URL_PATH) ?? ''), '/');
             $clean = preg_replace('/\?.*$/', '', $custom);
             if (is_string($clean) && $clean !== '') {
                 return public_path($clean);

@@ -9,6 +9,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Mockery;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 
 class PlatformGeminiSettingsTest extends TestCase
@@ -34,11 +36,19 @@ class PlatformGeminiSettingsTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.platform.settings'))
-            ->assertOk()
-            ->assertSee('Sin API key', false)
-            ->assertSee('guardada', false);
+            ->assertRedirect('/panel/ajustes');
+
+        $this->settingsPage($admin)
+            ->assertSee('Gemini', false)
+            ->assertSee(__('saas::panel.settings.not_set'), false);
     }
 
+    // Mockery 'alias:' exige que la clase no este cargada. Desde Laravel 12 el contenedor
+    // respeta los parametros nullable (?Client $client = null) de GeminiMenuTranslationProvider,
+    // que entonces llama a GeminiMenuScanProvider::httpClientOptions() y carga la clase en
+    // tests anteriores (p. ej. OnboardingTest). Proceso aparte para aislar el alias.
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_probar_conexion_ok_guarda_api_key_del_formulario(): void
     {
         $admin = $this->superAdmin();
@@ -63,10 +73,15 @@ class PlatformGeminiSettingsTest extends TestCase
         $this->assertStringContainsString('guardado', session('flash'));
         $this->assertTrue(app(PlatformSettingsService::class)->hasGeminiApiKey());
 
-        $this->actingAs($admin)
-            ->get(route('admin.platform.settings'))
-            ->assertOk()
-            ->assertSee('API configurada', false)
-            ->assertDontSee('Sin API key', false);
+        // Guardada en el almacén del núcleo: Ajustes la muestra configurada (solo el final).
+        $this->settingsPage($admin)->assertSee('7890', false);
+    }
+
+    /** Panel único: la configuración vive en /panel/ajustes (núcleo). */
+    private function settingsPage($admin)
+    {
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('saas'));
+
+        return \Livewire\Livewire::actingAs($admin)->test(\Colorful\Saas\Filament\Pages\Ajustes::class)->assertOk();
     }
 }

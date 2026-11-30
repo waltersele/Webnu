@@ -6,7 +6,6 @@ use App\Listeners\SendWelcomeEmail;
 use App\Listeners\StripeWebhookSubscriptionListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Laravel\Cashier\Events\WebhookHandled;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -15,13 +14,17 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array
      */
+    /** Eventos de cobro del núcleo (saas-core billing). */
+    protected $subscribe = [
+        StripeWebhookSubscriptionListener::class,
+    ];
+
     protected $listen = [
         Registered::class => [
             SendWelcomeEmail::class,
+            \App\Listeners\DispatchSaasUserRegistered::class,
         ],
-        WebhookHandled::class => [
-            StripeWebhookSubscriptionListener::class,
-        ],
+
     ];
 
     /**

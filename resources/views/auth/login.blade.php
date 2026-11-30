@@ -102,6 +102,12 @@
                     <a href="{{ route('password.request') }}">¿Olvidaste la contraseña?</a>
                 </div>
             @endif
+
+            @if (Route::has('register'))
+                <div class="webnu-auth-footer-links">
+                    ¿No tienes cuenta? <a href="{{ route('register') }}" data-testid="login-register-link">Crea tu carta gratis</a>
+                </div>
+            @endif
         </div>
     </div>
 @endsection
