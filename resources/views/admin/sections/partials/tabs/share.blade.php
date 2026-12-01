@@ -107,11 +107,22 @@
             @else
                 @include('admin.partials.plan-feature-lock', [
                     'feature' => 'pdf_menu',
-                    'planLabel' => 'Plus',
-                    'message' => 'Genera PDFs A4 listos para imprimir con el plan Plus.',
-                    'slot' => '<div class="wn-share-card is-locked"><span class="wn-share-card__icon"><i class="ri ri-file-pdf-line"></i></span><h6 class="wn-share-card__title d-flex align-items-center gap-2">Generar PDF A4 <span class="wn-share-card__plan">Plus</span></h6><p class="wn-share-card__desc">Descarga tu carta en formato A4 listo para imprimir.</p></div>',
+                    'planLabel' => 'Pro',
+                    'message' => 'Genera PDFs A4 listos para imprimir con el plan Pro.',
+                    'slot' => '<div class="wn-share-card is-locked"><span class="wn-share-card__icon"><i class="ri ri-file-pdf-line"></i></span><h6 class="wn-share-card__title d-flex align-items-center gap-2">Generar PDF A4 <span class="wn-share-card__plan">Pro</span></h6><p class="wn-share-card__desc">Descarga tu carta en formato A4 listo para imprimir.</p></div>',
                 ])
             @endif
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <a href="{{ route('admin.menu-allergens', $company) }}" target="_blank" rel="noopener" class="wn-share-card">
+                <span class="wn-share-card__icon"><i class="ri ri-alert-line"></i></span>
+                <h6 class="wn-share-card__title">Tabla de alérgenos</h6>
+                <p class="wn-share-card__desc">Descarga en PDF la tabla con los 14 alérgenos de cada plato, lista para imprimir y con el QR de tu carta.</p>
+                <span class="wn-share-card__cta">
+                    Descargar PDF <i class="ri ri-arrow-right-line"></i>
+                </span>
+            </a>
         </div>
 
         <div class="col-md-6 col-xl-4">
@@ -127,9 +138,9 @@
             @else
                 @include('admin.partials.plan-feature-lock', [
                     'feature' => 'translation',
-                    'planLabel' => 'Plus',
-                    'message' => 'Activa idiomas en tu carta con el plan Plus.',
-                    'slot' => '<div class="wn-share-card is-locked"><span class="wn-share-card__icon"><i class="ri ri-translate-2"></i></span><h6 class="wn-share-card__title d-flex align-items-center gap-2">Carta en otros idiomas <span class="wn-share-card__plan">Plus</span></h6><p class="wn-share-card__desc">Atiende clientes internacionales con tu carta traducida.</p></div>',
+                    'planLabel' => 'Pro',
+                    'message' => 'Activa idiomas en tu carta con el plan Pro.',
+                    'slot' => '<div class="wn-share-card is-locked"><span class="wn-share-card__icon"><i class="ri ri-translate-2"></i></span><h6 class="wn-share-card__title d-flex align-items-center gap-2">Carta en otros idiomas <span class="wn-share-card__plan">Pro</span></h6><p class="wn-share-card__desc">Atiende clientes internacionales con tu carta traducida.</p></div>',
                 ])
             @endif
         </div>
