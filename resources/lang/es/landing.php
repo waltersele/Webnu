@@ -397,7 +397,7 @@ return [
         'cta_scan' => 'Escanear con el móvil',
         'cta_upload' => 'Subir PDF o fotos',
         'cta_main' => 'Escanea tu carta y empieza gratis',
-        'cta_main_note' => 'Sin tarjeta · 30 días de Pro de regalo al registrarte',
+        'cta_main_note' => 'Sin tarjeta · 14 días de Pro de regalo al registrarte',
         'aside_title' => '¿Qué hace la IA?',
         'aside_bullets' => [
             'Detecta platos, precios y secciones',
@@ -430,7 +430,7 @@ return [
     'pricing' => [
         'title' => 'Planes que crecen contigo',
         'subtitle' => 'Empieza gratis y sube cuando lo necesites. Sin permanencia. Precios sin IVA.',
-        'footnote' => 'Free es 100% operativo para empezar sin tarjeta. Al registrarte tienes 30 días de Pro de regalo. Cancela cuando quieras.',
+        'footnote' => 'Free es 100% operativo para empezar sin tarjeta. Al registrarte tienes 14 días de Pro de regalo. Cancela cuando quieras.',
         'free' => [
             'name' => 'Free',
             'tagline' => 'El gancho. 100 % operativo para entrar sin fricción.',
@@ -535,7 +535,7 @@ return [
         'title' => 'Preguntas frecuentes',
         'items' => [
             ['q' => '¿Cómo funciona el escáner IA?', 'a' => 'Subes foto o PDF de tu carta. Un modelo especializado en gastronomía detecta platos, precios, secciones y alérgenos. Revisas en el panel y publicas.'],
-            ['q' => '¿Qué incluye el plan Free?', 'a' => '1 carta y 1 menú, platos y categorías ilimitados, fotos de platos, 5 plantillas básicas, alérgenos, QR descargable y 1 escaneo IA de prueba. Sin vídeos, traducciones, PDF ni TVPik. Badge «by Webnu». Al registrarte tienes 30 días de Pro de regalo (más cartas y menús, vídeos, 3 idiomas, plantillas premium y PDF). Después vuelves a Free si no suscribes.'],
+            ['q' => '¿Qué incluye el plan Free?', 'a' => '1 carta y 1 menú, platos y categorías ilimitados, fotos de platos, 5 plantillas básicas, alérgenos, QR descargable y 1 escaneo IA de prueba. Sin vídeos, traducciones, PDF ni TVPik. Badge «by Webnu». Al registrarte tienes 14 días de Pro de regalo (más cartas y menús, vídeos, 3 idiomas, plantillas premium y PDF). Después vuelves a Free si no suscribes.'],
             ['q' => '¿Puedo cambiar precios desde el móvil?', 'a' => 'Sí. Los cambios son instantáneos para quien escanee el QR. Ideal para productos agotados o menú del día.'],
             ['q' => '¿Qué son los reels en la carta?', 'a' => 'Son vídeos cortos en cada plato de la carta QR: el cliente ve el movimiento sin salir del menú, con una presentación visual y moderna que ayuda a despertar el apetito y vender más.'],
             ['q' => '¿Necesito WiFi en el local para el cliente?', 'a' => 'No. El comensal usa su 4G/5G. La carta está optimizada para señal débil y los vídeos cargan de forma progresiva.'],

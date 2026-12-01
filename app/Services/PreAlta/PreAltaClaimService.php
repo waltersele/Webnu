@@ -83,7 +83,7 @@ class PreAltaClaimService
                 'plan' => 'free',
                 'onboarding_step' => 6,
                 'onboarding_completed_at' => now(),
-                'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 30)),
+                'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 14)),
                 'trial_plan_key' => config('plans.trial_tier', 'pro'),
             ]);
 

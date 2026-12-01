@@ -350,7 +350,7 @@ class PlatformSetting extends Model
     {
         $days = static::getValue('sales_handoff_trial_days');
 
-        return $days !== null && $days !== '' ? max(1, (int) $days) : (int) config('plans.trial_days', 30);
+        return $days !== null && $days !== '' ? max(1, (int) $days) : (int) config('plans.trial_days', 14);
     }
 
     public static function salesDemoMaxPhotoProducts(): int

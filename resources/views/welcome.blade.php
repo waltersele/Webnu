@@ -17,12 +17,12 @@
         <div class="card shadow subscription-card">
             <div class="card-body p-4">
                 <h1 class="h4 mb-3 text-center">Alta Webnu</h1>
-                <p class="text-muted text-center small mb-4">30 días gratis · Sin permanencia</p>
+                <p class="text-muted text-center small mb-4">{{ (int) config('plans.trial_days', 14) }} días gratis · Sin permanencia</p>
 
                 <form id="subscription-form" action="{{ route('process_subscription') }}" method="POST">
                     @csrf
                     @include('partials.subscription-form-fields')
-                    <button type="submit" class="btn btn-primary btn-block mt-3">Contratar | 30 días GRATIS</button>
+                    <button type="submit" class="btn btn-primary btn-block mt-3">Contratar | {{ (int) config('plans.trial_days', 14) }} días GRATIS</button>
                 </form>
 
                 <p class="text-center mt-3 mb-0 small">

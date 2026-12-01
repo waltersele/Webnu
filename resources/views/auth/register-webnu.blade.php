@@ -25,7 +25,7 @@
             @php
                 $trialTierKey = (string) config('plans.trial_tier', 'pro');
                 $trialTierLabel = config('plans.tiers.' . $trialTierKey . '.label', ucfirst($trialTierKey));
-                $trialDays = (int) config('plans.trial_days', 30);
+                $trialDays = (int) config('plans.trial_days', 14);
             @endphp
             <p class="mt-2 text-label-md text-text-muted">Plan gratis · <strong>{{ $trialDays }} días de {{ $trialTierLabel }} gratis</strong> · Sin tarjeta</p>
         </div>
