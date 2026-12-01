@@ -397,7 +397,7 @@ return [
         'cta_scan' => 'Scan with your phone',
         'cta_upload' => 'Upload PDF or photos',
         'cta_main' => 'Scan your menu and start free',
-        'cta_main_note' => 'No card · 30 days of Pro free when you sign up',
+        'cta_main_note' => 'No card · 14 days of Pro free when you sign up',
         'aside_title' => 'What the AI does',
         'aside_bullets' => [
             'Detects dishes, prices and sections',
@@ -429,8 +429,8 @@ return [
 
     'pricing' => [
         'title' => 'Start free, grow when you need to',
-        'subtitle' => 'No lock-in. 30 days of Pro free when you sign up. Prices excl. VAT.',
-        'footnote' => 'Free is fully operational with no card required. You get 30 days of Pro free when you sign up. Cancel anytime.',
+        'subtitle' => 'No lock-in. 14 days of Pro free when you sign up. Prices excl. VAT.',
+        'footnote' => 'Free is fully operational with no card required. You get 14 days of Pro free when you sign up. Cancel anytime.',
         'free' => [
             'name' => 'Free',
             'tagline' => '100% operational to get started with zero friction.',
@@ -535,7 +535,7 @@ return [
         'title' => 'Frequently asked questions',
         'items' => [
             ['q' => 'How does the AI scanner work?', 'a' => 'You upload a photo or PDF of your menu. A model specialised in hospitality detects dishes, prices, sections and allergens. You review in the dashboard and publish.'],
-            ['q' => 'What does the free plan include?', 'a' => '1 menu card and 1 menu, unlimited dishes and categories, dish photos, 5 basic templates, allergens, downloadable QR and 1 trial AI scan. No videos, translations, PDF or TVPik. «by Webnu» badge. On signup you get 30 days of Pro free (more cards and menus, videos, 3 languages, premium templates and PDF). Afterwards you return to Free if you do not subscribe.'],
+            ['q' => 'What does the free plan include?', 'a' => '1 menu card and 1 menu, unlimited dishes and categories, dish photos, 5 basic templates, allergens, downloadable QR and 1 trial AI scan. No videos, translations, PDF or TVPik. «by Webnu» badge. On signup you get 14 days of Pro free (more cards and menus, videos, 3 languages, premium templates and PDF). Afterwards you return to Free if you do not subscribe.'],
             ['q' => 'Can I change prices from my phone?', 'a' => 'Yes. Changes are instant for anyone scanning the QR. Ideal for sold-out items or set menu of the day.'],
             ['q' => 'What are reels on the menu?', 'a' => 'Short videos on each dish on the QR menu: guests see movement without leaving the menu — a modern presentation that sparks appetite and increases sales.'],
             ['q' => 'Do guests need venue WiFi?', 'a' => 'No. Guests use their 4G/5G. The menu is optimised for weak signal and videos load progressively.'],
