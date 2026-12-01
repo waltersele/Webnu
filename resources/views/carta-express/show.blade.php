@@ -10,15 +10,10 @@
     $registerUrl = route('register') . '?' . http_build_query(array_merge(['utm_source' => 'webnu', 'utm_medium' => 'carta_express'], $utm ?? []));
 @endphp
 
-<nav class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-20 bg-surface-container-lowest border-b border-border-subtle">
-    <a href="{{ url('/') }}" class="inline-flex items-center shrink-0" title="Webnu">
-        @include('partials.brand-logo', ['brandKey' => 'logo', 'brandClass' => 'landing-brand-logo'])
-    </a>
-    <a href="{{ route('login') }}" class="px-4 py-2 text-text-muted hover:text-primary text-label-md">Iniciar sesión</a>
-</nav>
+@include('landing.partials.site-nav', ['registerUrl' => $registerUrl])
 
 <main class="max-w-container-max mx-auto px-margin-mobile md:px-gutter">
-    <section class="pt-8 pb-8 md:py-16 max-w-3xl mx-auto text-center">
+    <section class="pt-8 pb-12 md:py-16 max-w-3xl mx-auto text-center">
         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-label-sm font-bold uppercase tracking-wider text-primary">Gratis · Sin tarjeta</span>
         <h1 class="font-headline text-[2.25rem] sm:text-headline-xl text-on-surface leading-[1.1] mt-5">Tu carta digital, montada en 1 minuto</h1>
         <p class="text-body-lg text-text-muted mt-5">Escribe el nombre de tu restaurante. Lo buscamos en Google, montamos tu carta con tus platos y precios, y la ves funcionando con su código QR.</p>

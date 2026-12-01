@@ -38,15 +38,7 @@
 </head>
 <body class="bg-background text-on-surface text-body-md" data-seo-landing="{{ $slug }}">
 
-<nav class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-20 bg-surface-container-lowest border-b border-border-subtle">
-    <a href="{{ url('/') }}" class="inline-flex items-center shrink-0" title="Webnu">
-        @include('partials.brand-logo', ['brandKey' => 'logo', 'brandClass' => 'landing-brand-logo'])
-    </a>
-    <div class="flex items-center gap-3">
-        <a href="{{ route('login') }}" class="hidden md:inline-flex px-4 py-2 text-text-muted hover:text-primary text-label-md">Iniciar sesión</a>
-        <a href="{{ $registerUrl }}" data-wn-analytics-cta="seo_nav_register" class="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md hover:opacity-90 transition-opacity font-medium">Crear mi carta gratis</a>
-    </div>
-</nav>
+@include('landing.partials.site-nav', ['registerUrl' => $registerUrl])
 
 <main class="max-w-container-max mx-auto px-margin-mobile md:px-gutter">
     <section class="pt-8 pb-12 md:py-24 max-w-3xl">
