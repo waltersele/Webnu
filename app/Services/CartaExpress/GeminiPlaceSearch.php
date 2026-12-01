@@ -54,12 +54,16 @@ class GeminiPlaceSearch
 
             // Modelo sin búsqueda o no disponible: se prueba el siguiente.
             if (in_array($response->status(), [400, 403, 404], true)) {
-                Log::info('carta-express: modelo Gemini sin búsqueda, se prueba otro', ['model' => $model, 'status' => $response->status()]);
+                Log::info('carta-express: modelo Gemini sin búsqueda, se prueba otro', [
+                    'model' => $model,
+                    'status' => $response->status(),
+                    'error' => mb_substr((string) ($response->json('error.message') ?? $response->body()), 0, 300),
+                ]);
 
                 continue;
             }
 
-            throw new \RuntimeException('Gemini respondió ' . $response->status());
+            throw new \RuntimeException('Gemini respondió ' . $response->status() . ': ' . mb_substr((string) ($response->json('error.message') ?? ''), 0, 300));
         }
 
         if (! is_array($body)) {
