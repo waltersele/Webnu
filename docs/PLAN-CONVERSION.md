@@ -53,7 +53,8 @@ Antes de crear páginas se agruparon las búsquedas por intención, mirando los 
 |---|---|---|
 | Herramienta de carta digital/QR | carta digital restaurante, carta qr, qr restaurante, menú qr, menú digital, carta digital gratis | **Portada `/`**. Título cambiado a «Carta digital QR para restaurantes y bares, gratis». |
 | Traducir la carta | traducir carta restaurante | **`/traducir-carta-restaurante`**, la única landing nueva. |
-| Carta de alérgenos (informativa) | carta alergenos restaurante | **Blog `gestion-de-alergenos-carta-restaurante`**. Mejorar ese artículo; sin landing. |
+| Carta/tabla de alérgenos (plantilla) | carta de alérgenos (480), tabla de alérgenos (590), iconos/símbolos de alérgenos (320–480), cartel de alérgenos (260), carta alérgenos pdf (90), plantilla carta alérgenos (30) | **`/carta-alergenos`**: generador gratis (PDF con QR, sin registro). Google muestra plantillas y PDF descargables para hostelería: intención de herramienta. |
+| Normativa de alérgenos (informativa) | qué alérgenos declarar, cómo gestionarlos | **Blog `gestion-de-alergenos-carta-restaurante`**. Debe tratar la normativa y la gestión (no «carta/plantilla») y enlazar a `/carta-alergenos`. |
 | «Carta digital» a secas | carta digital | **Sin página propia.** Google mezcla Correos, cartas de amor y hostelería. |
 | Diseño de carta | diseño carta restaurante, plantilla carta | **Descartada.** Intención de imprenta y diseño (Pinterest, Canva). |
 
@@ -68,7 +69,14 @@ Antes de crear páginas se agruparon las búsquedas por intención, mirando los 
 - Tripadvisor: `publicidad-para-restaurantes-en-tripadvisor` y `vale-la-pena-tripadvisor-premium-restaurantes`.
 - Comandero: 4 artículos sobre comandero y comandas QR.
 
+**Ampliación del estudio (01/12/2026, DataForSEO):**
+- El primer estudio infravaloró los alérgenos: se midió solo «carta alérgenos restaurante» (110). El grupo real supera las 1.500 búsquedas/mes, con CPC de 0,02–0,45 €.
+- Por tipo de negocio no hay volumen: «carta digital bar» 10, «carta qr bar» 10, «carta de vinos digital» 10; cafetería, heladería y hotel sin datos. No se crean landings por tipo de negocio.
+- «carta para bar» (50) mezcla imprenta y diseño; descartada.
+- Marcas: Bakarta 720, NordQR 390, CartaQR 30. Páginas de comparación pendientes de datos verificados.
+
 **Siguientes pasos de SEO:**
+- Reescribir el artículo de alérgenos del blog hacia la normativa y enlazar a `/carta-alergenos` (contenido en la BD de producción).
 - La H1 de la portada («La evolución digital de tu heladería», rotativa) no contiene la búsqueda principal; proponer otra.
 - Si hay presupuesto, páginas de comparación con Bakarta (720/mes) y NordQR (390/mes), solo con datos verificados.
 

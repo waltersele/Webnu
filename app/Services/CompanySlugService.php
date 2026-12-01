@@ -27,6 +27,7 @@ class CompanySlugService
         'www',
         // Landings por búsqueda (config/seo_landings.php).
         'traducir-carta-restaurante',
+        'carta-alergenos',
     ];
 
     public function normalize(string $value): string

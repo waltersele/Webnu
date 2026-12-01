@@ -385,6 +385,11 @@ Route::get('{locale}/blog/{slug}', 'BlogController@show')
     ->where('slug', '[a-z0-9][a-z0-9-]*')
     ->name('blog.show');
 
+// Generador de carta de alérgenos (URL dueña de «carta/tabla/plantilla de alérgenos»).
+Route::get('carta-alergenos', 'AllergenMenuController@show')->name('carta-alergenos.show');
+Route::post('carta-alergenos/crear', 'AllergenMenuController@create')->name('carta-alergenos.create')->middleware('throttle:10,1');
+Route::get('carta-alergenos/pdf/{registration}', 'AllergenMenuController@pdf')->name('carta-alergenos.pdf')->where('registration', '[0-9]+')->middleware(['signed', 'noindex']);
+
 // Landings por búsqueda (config/seo_landings.php). Antes que las rutas /{companySlug}.
 foreach (array_keys(config('seo_landings', [])) as $seoLandingSlug) {
     Route::get($seoLandingSlug, 'SeoLandingController@show')
