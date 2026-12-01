@@ -15,10 +15,16 @@
         .dish img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
         .price { font-weight: 600; color: #378add; }
         .muted { color: #64748b; font-size: 14px; }
+        .allergens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .allergens span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #475569; background: #f1f5f9; border-radius: 999px; padding: 2px 8px 2px 3px; }
+        .allergens img { width: 18px; height: 18px; }
     </style>
 </head>
 <body>
 <div class="wrap">
+    @php
+        $allergenSlugs = collect(config('allergens.catalog', []))->mapWithKeys(fn ($a, $slug) => [mb_strtolower($a['name']) => $slug]);
+    @endphp
     <span class="badge">Vista previa — Pre-Alta</span>
     <h1>{{ $registration->restaurant_name }}</h1>
     <p class="muted">Esta carta está pendiente de activación. Caduca el {{ $registration->expires_at->format('d/m/Y') }}.</p>
@@ -45,6 +51,14 @@
                         @endif
                         @if(!empty($product['price_unit']))
                             <p class="price">{{ $product['price_unit'] }} €</p>
+                        @endif
+                        @if(!empty($product['allergens']))
+                            <div class="allergens" aria-label="Alérgenos">
+                                @foreach($product['allergens'] as $allergen)
+                                    @php $aSlug = $allergenSlugs[mb_strtolower((string) $allergen)] ?? null; @endphp
+                                    <span>@if($aSlug)<img src="{{ asset('img/alergenos/' . $aSlug . '.svg') }}" alt="">@endif{{ $allergen }}</span>
+                                @endforeach
+                            </div>
                         @endif
                     </div>
                 </article>

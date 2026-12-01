@@ -10,7 +10,8 @@
 | Regla anti-canibalización: una intención de búsqueda = una sola URL. Solo se crea landing
 | para intenciones que no cubre ya la portada ni un artículo del blog (ver docs/PLAN-CONVERSION.md):
 |   - portada (/): carta digital restaurante, carta qr, qr restaurante, menú qr, menú digital;
-|   - blog gestion-de-alergenos-carta-restaurante: carta de alérgenos (intención informativa);
+|   - /carta-alergenos (AllergenMenuController, herramienta): carta/tabla/plantilla de alérgenos;
+|   - blog gestion-de-alergenos-carta-restaurante: normativa de alérgenos (intención informativa);
 |   - /traducir-carta-restaurante: traducir la carta (intención de función, sin otra URL).
 | Los slugs están reservados en CompanySlugService::RESERVED (ninguna carta puede usarlos).
 | Solo prometer lo que Webnu hace hoy: Free (1 carta, 1 menú, platos ilimitados, fotos,
@@ -45,6 +46,7 @@ return [
         // Enlaces internos: refuerzan la URL dueña de cada intención (portada y blog).
         'links' => [
             ['url' => '/', 'label' => 'Carta digital QR para restaurantes'],
+            ['url' => '/carta-alergenos', 'label' => 'Carta de alérgenos gratis'],
             ['url' => '/es/blog/gestion-de-alergenos-carta-restaurante', 'label' => 'Alérgenos en la carta del restaurante'],
         ],
     ],

@@ -25,6 +25,8 @@ class CompanySlugService
         'pre-alta',
         'webnu',
         'www',
+        // Generador de carta de alérgenos (AllergenMenuController).
+        'carta-alergenos',
         // Landings por búsqueda (config/seo_landings.php).
         'traducir-carta-restaurante',
         'tu-carta-gratis',
