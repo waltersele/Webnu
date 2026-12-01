@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Company;
 use App\Http\Controllers\Concerns\SendsTcpdfResponse;
 use App\Http\Controllers\Controller;
+use App\Services\AllergenMenu\AllergenMenuService;
 use App\Services\MenuService;
 use App\Services\UserPlanService;
 use TCPDF;
@@ -33,7 +34,7 @@ class MenuPrintController extends Controller
                 return (bool) $section->enabled;
             });
 
-        $html = $this->buildMenuHtml($company, $sections);
+        $html = $this->buildMenuHtml($company, $sections, $plans->shouldShowWebnuBadge(auth()->user()));
         $pdf = $this->newPdf('Carta ' . $company->name);
         $pdf->AddPage();
         $pdf->writeHTML($html, true, false, true, false, '');
@@ -43,7 +44,50 @@ class MenuPrintController extends Controller
         return $this->inlinePdfResponse($pdf, $filename);
     }
 
-    protected function buildMenuHtml(Company $company, $sections): string
+    /**
+     * Tabla de alérgenos de la carta en PDF. Todos los planes: informar de los alérgenos es
+     * obligatorio y el generador público ya la da gratis. Sin marca Webnu en los planes que la quitan.
+     */
+    public function allergensPdf(Company $company, MenuService $menuService, UserPlanService $plans, AllergenMenuService $allergenMenu)
+    {
+        $this->authorize('view', $company);
+
+        $sections = [];
+        foreach ($menuService->sectionsForCompany($company) as $section) {
+            $products = [];
+            foreach ($section->products as $product) {
+                if (! $product->enabled) {
+                    continue;
+                }
+                $products[] = [
+                    'name' => (string) $product->name,
+                    'allergens' => $product->allergens->pluck('name')->all(),
+                ];
+            }
+            if ($products !== []) {
+                $sections[] = ['name' => (string) $section->name, 'products' => $products];
+            }
+        }
+
+        if ($sections === []) {
+            return back()->withErrors(['allergens' => 'Añade platos a tu carta para descargar la tabla de alérgenos.']);
+        }
+
+        $binary = $allergenMenu->table(
+            (string) $company->name,
+            $sections,
+            $company->publicUrl(),
+            $plans->shouldShowWebnuBadge(auth()->user()),
+        );
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="alergenos-' . preg_replace('/[^a-z0-9\-]+/i', '-', $company->slug) . '.pdf"',
+            'Cache-Control' => 'private, max-age=0, must-revalidate',
+        ]);
+    }
+
+    protected function buildMenuHtml(Company $company, $sections, bool $webnuBrand = true): string
     {
         $logoHtml = '';
         $logoPath = $this->imagePathForTcpdf($company->logo);
@@ -85,6 +129,8 @@ class MenuPrintController extends Controller
                     $html .= '<br><span style="font-size:9px;color:#555;">' . e($desc) . '</span>';
                 }
 
+                $html .= $this->allergensHtml($product);
+
                 $html .= '</td>'
                     . '<td style="width:28%;text-align:right;vertical-align:top;font-size:11px;white-space:nowrap;">'
                     . ($price !== '' ? e($price) : '')
@@ -104,9 +150,27 @@ class MenuPrintController extends Controller
             $html .= '<p style="text-align:center;color:#666;margin-top:24px;">Aún no hay platos publicados en tu carta.</p>';
         }
 
-        $html .= '<p style="text-align:center;font-size:8px;color:#999;margin-top:20px;">Generado con Webnu.es · ' . e(now()->format('d/m/Y')) . '</p>';
+        $html .= '<p style="text-align:center;font-size:8px;color:#999;margin-top:20px;">'
+            . ($webnuBrand ? 'Generado con Webnu.es · ' : '') . e(now()->format('d/m/Y')) . '</p>';
 
         return $html;
+    }
+
+    /** Iconos y nombres de los alérgenos del plato, para la carta impresa. */
+    protected function allergensHtml($product): string
+    {
+        $allergens = $product->relationLoaded('allergens') ? $product->allergens : $product->allergens()->get();
+        if ($allergens->isEmpty()) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($allergens as $allergen) {
+            $icon = $this->imagePathForTcpdf('alergenos/' . \App\Services\AllergenCatalogService::slugFromAllergen($allergen) . '.png');
+            $parts[] = ($icon !== '' ? '<img src="' . $icon . '" width="9" height="9"> ' : '') . e($allergen->name);
+        }
+
+        return '<br><span style="font-size:8px;color:#475569;">Alérgenos: ' . implode(' &nbsp; ', $parts) . '</span>';
     }
 
     protected function formatProductPrice($product): string

@@ -65,8 +65,23 @@ class AllergenMenuService
         return ['id' => (int) $created['id'], 'public_url' => $created['public_url'], 'claim_url' => $created['claim_url']];
     }
 
-    /** Tabla de alérgenos en A4 apaisado: platos en filas, los 14 alérgenos en columnas. */
+    /** PDF de una carta creada con el generador público (siempre con la marca Webnu). */
     public function pdf(MenuPreRegistration $registration): string
+    {
+        return $this->table(
+            (string) $registration->restaurant_name,
+            (array) ($registration->menu_json['sections'] ?? []),
+            url('/pre-alta/' . $registration->public_slug),
+            true,
+        );
+    }
+
+    /**
+     * Tabla de alérgenos en A4 apaisado: platos en filas, los 14 alérgenos en columnas.
+     *
+     * @param  iterable<array{name?: string, products?: iterable<array{name?: string, allergens?: list<string>}>}>  $sections  alérgenos por nombre del catálogo
+     */
+    public function table(string $restaurantName, iterable $sections, string $qrUrl, bool $webnuBrand = true): string
     {
         $catalog = self::catalog();
         $nameToSlug = [];
@@ -77,7 +92,7 @@ class AllergenMenuService
         $pdf = new TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
         $pdf->SetCreator('Webnu');
         $pdf->SetAuthor('Webnu');
-        $pdf->SetTitle('Carta de alérgenos - ' . $registration->restaurant_name);
+        $pdf->SetTitle('Carta de alérgenos - ' . $restaurantName);
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
         $pdf->SetMargins(10, 10, 10);
@@ -85,7 +100,7 @@ class AllergenMenuService
         $pdf->SetFont('dejavusans', '', 9);
         $pdf->AddPage();
 
-        $html = '<h1 style="font-size:18pt;color:#0f172a;">' . e($registration->restaurant_name) . '</h1>'
+        $html = '<h1 style="font-size:18pt;color:#0f172a;">' . e($restaurantName) . '</h1>'
             . '<p style="font-size:10pt;color:#475569;">Información sobre alérgenos (Reglamento UE 1169/2011). '
             . 'Si tienes alguna alergia o intolerancia, consulta a nuestro personal.</p>';
 
@@ -100,7 +115,7 @@ class AllergenMenuService
         $header .= '</tr>';
 
         $rows = '';
-        foreach ((array) ($registration->menu_json['sections'] ?? []) as $section) {
+        foreach ($sections as $section) {
             $rows .= '<tr><td colspan="' . (count($catalog) + 1) . '" style="background-color:#e6f1fb;"><b>' . e($section['name'] ?? '') . '</b></td></tr>';
             foreach ((array) ($section['products'] ?? []) as $product) {
                 $has = [];
@@ -127,11 +142,15 @@ class AllergenMenuService
             $pdf->AddPage();
         }
         $y = $pdf->GetY() + 2;
-        $pdf->write2DBarcode(url('/pre-alta/' . $registration->public_slug), 'QRCODE,M', 10, $y, 26, 26);
+        $pdf->write2DBarcode($qrUrl, 'QRCODE,M', 10, $y, 26, 26);
         $pdf->SetXY(40, $y + 4);
         $pdf->SetFont('dejavusans', '', 8.5);
         $pdf->SetTextColor(71, 85, 105);
-        $pdf->MultiCell(240, 0, "● Contiene el alérgeno.\nEscanea el código QR para ver esta carta en el móvil.\nCarta de alérgenos creada gratis con webnu.es", 0, 'L');
+        $note = "● Contiene el alérgeno.\nEscanea el código QR para ver esta carta en el móvil.";
+        if ($webnuBrand) {
+            $note .= "\nCarta de alérgenos creada gratis con webnu.es";
+        }
+        $pdf->MultiCell(240, 0, $note, 0, 'L');
 
         return $pdf->Output('carta-alergenos.pdf', 'S');
     }

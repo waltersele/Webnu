@@ -277,6 +277,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('qrgenerator-hub/print', 'QrController@hubPrint')->name('admin.qr.hub.print');
     Route::post('qrgenerator-hub/email', 'QrController@hubEmail')->name('admin.qr.hub.email');
     Route::get('menu-print/{company}', 'MenuPrintController@printPdf')->name('admin.menu-print');
+    Route::get('menu-allergens/{company}', 'MenuPrintController@allergensPdf')->name('admin.menu-allergens');
 
     Route::redirect('integrations', '/admin/tvpik', 301)->name('admin.integrations.index');
     Route::redirect('signage', '/admin/tvpik', 301)->name('admin.signage.index');
