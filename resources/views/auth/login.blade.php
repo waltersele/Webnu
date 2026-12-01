@@ -110,4 +110,56 @@
             @endif
         </div>
     </div>
+
+    @php
+        $twoFactorGate = app(\App\Services\Auth\TwoFactorLoginGate::class);
+        $twoFactorPending = $twoFactorGate->pending(request());
+    @endphp
+    @if ($twoFactorPending)
+        {{-- Paso del código 2FA: la contraseña (o Google) ya es correcta, pero no hay sesión hasta dar el código. --}}
+        <div class="webnu-2fa-backdrop" role="dialog" aria-modal="true" aria-labelledby="webnu-2fa-title">
+            <div class="webnu-2fa-modal card">
+                <div class="card-body">
+                    <div class="webnu-2fa-icon" aria-hidden="true"><i class="icon-base ri ri-shield-keyhole-line"></i></div>
+                    <h2 id="webnu-2fa-title" class="webnu-auth-heading">Verificación en dos pasos</h2>
+                    <p class="webnu-auth-subheading">Escribe el código de 6 dígitos de tu app de autenticación o un código de recuperación.</p>
+
+                    <form method="POST" action="{{ route('login.two-factor') }}" class="webnu-auth-form">
+                        @csrf
+                        <input
+                            type="text"
+                            name="code"
+                            class="form-control webnu-2fa-code @error('two_factor_code') is-invalid @enderror @error('code') is-invalid @enderror"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            placeholder="123 456"
+                            maxlength="64"
+                            required
+                            autofocus
+                            aria-label="Código de verificación"
+                        >
+                        @error('two_factor_code')
+                            <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                        @enderror
+                        @error('code')
+                            <div class="invalid-feedback d-block" role="alert">{{ $message }}</div>
+                        @enderror
+                        <button type="submit" class="btn btn-primary d-grid w-100 mt-4">Verificar y entrar</button>
+                    </form>
+
+                    <form method="POST" action="{{ route('login.two-factor.cancel') }}" class="mt-3 text-center">
+                        @csrf
+                        <button type="submit" class="btn btn-link p-0">Cancelar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <style>
+            .webnu-2fa-backdrop { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px); }
+            .webnu-2fa-modal { width: 100%; max-width: 420px; margin: 0; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+            .webnu-2fa-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(37, 99, 235, .1); color: #2563eb; font-size: 24px; margin-bottom: 12px; }
+            .webnu-2fa-modal .btn { text-transform: none; }
+            .webnu-2fa-code { font-size: 1.4rem; letter-spacing: .3em; text-align: center; padding: .75rem; }
+        </style>
+    @endif
 @endsection

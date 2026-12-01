@@ -366,6 +366,9 @@ Route::group(['prefix' => 'comercial', 'namespace' => 'Sales', 'middleware' => [
 Route::group(['middleware' => ['noindex']], function () {
     Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
     Route::post('login', 'Auth\LoginController@login');
+    // Código 2FA en el login (modal): ver TwoFactorLoginGate.
+    Route::post('login/two-factor', 'Auth\TwoFactorLoginController@store')->name('login.two-factor');
+    Route::post('login/two-factor/cancel', 'Auth\TwoFactorLoginController@cancel')->name('login.two-factor.cancel');
     Route::get('auth/google', 'Auth\GoogleAuthController@redirect')->name('auth.google.redirect');
     Route::get('auth/google/callback', 'Auth\GoogleAuthController@callback')->name('auth.google.callback');
     Route::post('logout', 'Auth\LoginController@logout')->name('logout');
