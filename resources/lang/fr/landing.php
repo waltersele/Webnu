@@ -57,7 +57,6 @@ return [
         'cta_main_short' => 'Commencer maintenant — Gratuit',
         'cta_demos_short' => 'Voir les démos',
         'cta_demos' => 'Voir des exemples de carte',
-        'social_proof' => '+500 établissements de restauration font confiance à Webnu.es',
         'logged_title' => 'Vous avez déjà un compte',
         'logged_desc' => 'Continuez dans votre tableau de bord pour modifier la carte, le QR ou connecter les TV.',
         'logged_cta' => 'Aller au tableau de bord',
@@ -69,24 +68,14 @@ return [
         'phone_chip_translation' => 'Traduction automatique',
         'phone_chip_scan' => 'Scan IA',
         'phone_chips' => [
-            ['type' => 'metric', 'id' => 'ticket', 'icon' => 'trending_up', 'label' => 'TICKET MOYEN', 'value' => '+18%'],
             ['type' => 'pill', 'id' => 'scan', 'icon' => 'bolt', 'text' => 'Scan IA'],
             ['type' => 'pill', 'id' => 'translation', 'icon' => 'translate', 'text' => 'Traduction automatique'],
         ],
-        'phone_ticket_label' => 'TICKET MOYEN',
-        'phone_ticket_value' => '+18%',
         'phone_item1_name' => 'Classic Negroni',
         'phone_item1_desc' => 'Gin, Campari, vermouth doux, zeste d\'orange. Vieilli en fût.',
         'phone_item2_name' => 'Espresso Martini',
         'phone_item2_price' => '14,00 €',
         'phone_item2_desc' => 'Vodka, espresso, liqueur de café.',
-    ],
-
-    'stats' => [
-        ['value' => '542+', 'label' => 'Restaurants actifs'],
-        ['value' => '12k', 'label' => 'Scans par mois'],
-        ['value' => '20+', 'label' => 'Modèles inclus'],
-        ['value' => '8 min', 'label' => 'Mise en place moyenne'],
     ],
 
     'user_menu' => [
@@ -239,7 +228,7 @@ return [
         'float_fast_desc' => 'Optimisé pour une expérience fluide, sans attente.',
         'title' => 'Des cartes qui prennent vie avec les Reels',
         'subtitle' => 'Courtes vidéos sur chaque plat : une carte visuelle et moderne qui ouvre l\'appétit et aide à vendre plus.',
-        'plus_note' => 'Inclus à partir du plan Plus.',
+        'plus_note' => 'Inclus à partir du plan Pro.',
         'mock_section' => 'Carte · Plats',
         'dish_name' => 'Filet de bœuf PX',
         'dish_price' => '24,50 €',
@@ -291,8 +280,6 @@ return [
         'subtitle' => 'Différentes possibilités à l\'écran — plat du jour, tapas, formule, vidéos, carte complète et d\'autres formats que nous enrichissons — synchronisés depuis Webnu et pilotés avec TVPik depuis le mobile.',
         'stats_sales_label' => 'Plus de ventes en salle',
         'stats_sales_value' => 'Carte visuelle',
-        'stats_ticket_label' => 'Ticket moyen',
-        'stats_ticket_value' => '+18%',
         'benefit_sales_title' => 'Plus de ticket et de commandes',
         'benefit_sales_desc' => 'La carte sur TV et mobile vend mieux : vidéos, plats mis en avant et prix à jour augmentent le ticket moyen.',
         'benefit1_title' => 'Synchronisez depuis le mobile',
@@ -306,8 +293,6 @@ return [
         'feat_sync_value' => 'Synced',
         'feat_price_label' => 'Update',
         'feat_mobile_label' => 'Mobile control',
-        'feat_ticket_label' => 'Avg ticket',
-        'feat_ticket_value' => '+18%',
         'live' => 'EN DIRECT',
         'updated' => 'Mis à jour',
         'nav_prev' => 'Modèle précédent',
@@ -407,20 +392,11 @@ return [
                 ],
             ],
 
-    'testimonials' => [
-        'title' => 'Ce que disent les professionnels',
-        'items' => [
-            ['q' => 'Pouvoir changer un prix en plein service, quel soulagement. On ne dépend plus de l\'imprimeur.', 'n' => 'Marc R.', 'r' => 'GastroBarna'],
-            ['q' => 'Le scanner IA est magique : on a uploadé un PDF et la carte était classée en minutes.', 'n' => 'Laura M.', 'r' => 'Grupo Marea'],
-            ['q' => 'Les reels ont boosté les desserts. Voir le chocolat fondre convainc tout le monde.', 'n' => 'Andrés S.', 'r' => 'Terraza Azul'],
-        ],
-    ],
-
     'process' => [
         'badge' => 'Exclusif Webnu',
         'title' => 'Votre carte numérique en 3 étapes',
         'subtitle' => 'Digitalisation technique sans tout retaper à la main.',
-        'plus_note' => 'Scan IA sur Plus et Illimité.',
+        'plus_note' => '1 scan gratuit en Free, 5 par mois en Pro, illimité en Plus.',
         'paths_title' => 'Deux façons de commencer, même résultat',
         'paths_subtitle' => 'Photographiez la carte avec le mobile ou envoyez un PDF depuis l\'ordinateur. L\'IA organise sections, plats et prix.',
         'cta_scan' => 'Scanner avec le mobile',

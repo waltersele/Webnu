@@ -57,7 +57,6 @@ return [
         'cta_main_short' => 'Inizia ora — È gratis',
         'cta_demos_short' => 'Vedi le demo',
         'cta_demos' => 'Vedi esempi di menu',
-        'social_proof' => '+500 attività della ristorazione si fidano di Webnu.es',
         'logged_title' => 'Hai già un account',
         'logged_desc' => 'Continua nel pannello per modificare menu, QR o collegare le TV.',
         'logged_cta' => 'Vai al pannello',
@@ -69,24 +68,14 @@ return [
         'phone_chip_translation' => 'Traduzione automatica',
         'phone_chip_scan' => 'Scansione IA',
         'phone_chips' => [
-            ['type' => 'metric', 'id' => 'ticket', 'icon' => 'trending_up', 'label' => 'SCONTRINO MEDIO', 'value' => '+18%'],
             ['type' => 'pill', 'id' => 'scan', 'icon' => 'bolt', 'text' => 'Scansione IA'],
             ['type' => 'pill', 'id' => 'translation', 'icon' => 'translate', 'text' => 'Traduzione automatica'],
         ],
-        'phone_ticket_label' => 'SCONTRINO MEDIO',
-        'phone_ticket_value' => '+18%',
         'phone_item1_name' => 'Classic Negroni',
         'phone_item1_desc' => 'Gin, Campari, vermouth dolce, scorza d\'arancia. Invecchiato in botte.',
         'phone_item2_name' => 'Espresso Martini',
         'phone_item2_price' => '14,00 €',
         'phone_item2_desc' => 'Vodka, espresso, liquore al caffè.',
-    ],
-
-    'stats' => [
-        ['value' => '542+', 'label' => 'Ristoranti attivi'],
-        ['value' => '12k', 'label' => 'Scansioni al mese'],
-        ['value' => '20+', 'label' => 'Modelli inclusi'],
-        ['value' => '8 min', 'label' => 'Setup medio'],
     ],
 
     'user_menu' => [
@@ -239,7 +228,7 @@ return [
         'float_fast_desc' => 'Ottimizzato per un’esperienza fluida, senza attese.',
         'title' => 'Menu che prendono vita con i Reel',
         'subtitle' => 'Video brevi su ogni piatto : une menu visuelle et moderne qui ouvre l\'appétit et aide à vendre plus.',
-        'plus_note' => 'Incluso dal piano Plus.',
+        'plus_note' => 'Incluso dal piano Pro.',
         'mock_section' => 'Menu · Piatti principali',
         'dish_name' => 'Filetto di manzo PX',
         'dish_price' => '24,50 €',
@@ -291,8 +280,6 @@ return [
         'subtitle' => 'Diverse possibilità sullo schermo — piatto del giorno, tapas, menu del giorno, video, menu completo e altri formati che aggiungiamo nel tempo — sincronizzati da Webnu e controllati con TVPik dal telefono.',
         'stats_sales_label' => 'Più vendite in sala',
         'stats_sales_value' => 'Menu visivo',
-        'stats_ticket_label' => 'Ticket medio',
-        'stats_ticket_value' => '+18%',
         'benefit_sales_title' => 'Più ticket e più ordini',
         'benefit_sales_desc' => 'Menu su TV e mobile vende meglio: video, piatti in evidenza e prezzi aggiornati aumentano il ticket medio.',
         'benefit1_title' => 'Sincronizza dal telefono',
@@ -306,8 +293,6 @@ return [
         'feat_sync_value' => 'Synced',
         'feat_price_label' => 'Update',
         'feat_mobile_label' => 'Mobile control',
-        'feat_ticket_label' => 'Avg ticket',
-        'feat_ticket_value' => '+18%',
         'live' => 'IN DIRETTA',
         'updated' => 'Aggiornato',
         'nav_prev' => 'Template precedente',
@@ -407,20 +392,11 @@ return [
                 ],
             ],
 
-    'testimonials' => [
-        'title' => 'Cosa dicono i professionisti',
-        'items' => [
-            ['q' => 'Pouvoir changer un prix en plein service, quel soulagement. On ne dépend plus de l\'imprimeur.', 'n' => 'Marc R.', 'r' => 'GastroBarna'],
-            ['q' => 'Le scanner IA est magique : on a uploadé un PDF et la menu était classée en minutes.', 'n' => 'Laura M.', 'r' => 'Grupo Marea'],
-            ['q' => 'I reel hanno fatto decollare i dessert. Vedere il cioccolato fondente convince tutti.', 'n' => 'Andrés S.', 'r' => 'Terraza Azul'],
-        ],
-    ],
-
     'process' => [
         'badge' => 'Esclusivo Webnu',
         'title' => 'Il tuo menu digitale in 3 passi',
         'subtitle' => 'Digitalizzazione tecnica senza riscrivere tutto a mano.',
-        'plus_note' => 'Scansione IA su Plus e Illimitato.',
+        'plus_note' => '1 scansione gratuita in Free, 5 al mese in Pro, illimitate in Plus.',
         'paths_title' => 'Due modi per iniziare, stesso risultato',
         'paths_subtitle' => 'Fotografa il menu con il telefono o carica un PDF dal computer. L\'IA ordina sezioni, piatti e prezzi.',
         'cta_scan' => 'Scansiona con il telefono',

@@ -290,7 +290,6 @@ trait PreparesLandingPage
             'demoShowcases' => $demoShowcases,
             'tvpikSlides' => $tvpikSlides,
             'landingFeatures' => __('landing.features.items'),
-            'landingTestimonials' => __('landing.testimonials.items'),
             'landingSteps' => __('landing.process.steps'),
             'landingFaq' => $landingFaq,
             'landingPricingPlans' => $this->buildLandingPricingPlans(),
