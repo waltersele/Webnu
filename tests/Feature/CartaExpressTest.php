@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\MenuPreRegistration;
-use Colorful\Saas\Contracts\PlatformSettings;
+use App\Services\CartaExpress\PublicUrlGuard;
+use App\Services\MenuScan\GeminiMenuScanProvider;
+use App\Services\MenuScan\MenuScanResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -12,44 +15,75 @@ class CartaExpressTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function configure(): void
+    private const SITE = 'https://bar-la-plaza.es';
+
+    protected function setUp(): void
     {
-        $settings = app(PlatformSettings::class);
-        $settings->put('dataforseo.login', 'api@example.com');
-        $settings->put('dataforseo.password', 'secret');
+        parent::setUp();
+        config(['menu_scan.gemini.api_key' => 'AIzaTest123456']);
+
+        // Sin DNS en los tests: solo se permite la web de prueba.
+        $this->app->instance(PublicUrlGuard::class, new class extends PublicUrlGuard {
+            public function allows(string $url): bool
+            {
+                return str_starts_with($url, 'https://bar-la-plaza.es');
+            }
+        });
     }
 
-    /** @param list<array<string, mixed>> $items */
-    private function fakeDataForSeo(array $items): void
+    /** @param list<array<string, string>> $results */
+    private function geminiSearchResponse(array $results): array
     {
-        Http::fake([
-            'api.dataforseo.com/*' => Http::response([
-                'status_code' => 20000,
-                'tasks' => [['status_code' => 20000, 'result' => [['items' => $items]]]],
-            ]),
-        ]);
+        return [
+            'candidates' => [[
+                'content' => ['parts' => [['text' => "```json\n" . json_encode(['results' => $results]) . "\n```"]]],
+                'groundingMetadata' => ['searchEntryPoint' => ['renderedContent' => '<div class="google-chips">Bar La Plaza</div>']],
+            ]],
+        ];
     }
 
-    private function listing(array $overrides = []): array
+    /** @param array<string, mixed> $site URL => [cuerpo, content-type] */
+    private function fake(array $results, array $site = []): void
     {
-        return array_merge([
-            'title' => 'Bar La Plaza',
-            'cid' => '1234567890123',
-            'place_id' => 'ChIJtest',
-            'address' => 'Plaza Mayor 1, 29001 Málaga',
-            'address_info' => ['city' => 'Málaga', 'country_code' => 'ES'],
-            'url' => null,
-            'rating' => ['value' => 4.6, 'votes_count' => 320],
-            'services' => [
-                ['category' => 'Tapas', 'title' => 'Croquetas', 'snippet' => 'De jamón', 'price' => ['current' => 7.9]],
-                ['category' => 'Tapas', 'title' => 'Ensaladilla', 'price' => ['current' => 6]],
-                ['category' => 'Bebidas', 'title' => 'Caña', 'price' => null],
-            ],
-        ], $overrides);
+        Http::fake(function (Request $request) use ($results, $site) {
+            if (str_contains($request->url(), 'generativelanguage.googleapis.com')) {
+                return Http::response($this->geminiSearchResponse($results));
+            }
+            foreach ($site as $url => [$body, $type]) {
+                if ($request->url() === $url) {
+                    return Http::response($body, 200, ['Content-Type' => $type]);
+                }
+            }
+
+            return Http::response('', 404);
+        });
     }
 
-    public function test_page_is_noindex_and_shows_fallback_when_not_configured(): void
+    private function place(array $overrides = []): array
     {
+        return array_merge(['name' => 'Bar La Plaza', 'address' => 'Plaza Mayor 1, Málaga', 'city' => 'Málaga', 'website' => self::SITE . '/'], $overrides);
+    }
+
+    private function sections(): MenuScanResult
+    {
+        return MenuScanResult::fromSections([
+            ['name' => 'Tapas', 'products' => [
+                ['name' => 'Croquetas', 'price_unit' => '7,90', 'allergens' => []],
+                ['name' => 'Ensaladilla', 'price_unit' => '6,00', 'allergens' => []],
+            ]],
+        ], 'gemini');
+    }
+
+    private function searchAndGetId(): string
+    {
+        return $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'city' => 'Málaga'])
+            ->assertOk()->json('results.0.id');
+    }
+
+    public function test_page_is_noindex_and_shows_fallback_without_gemini(): void
+    {
+        config(['menu_scan.gemini.api_key' => '']);
+
         $this->get('/tu-carta-gratis')
             ->assertOk()
             ->assertSee('noindex, nofollow', false)
@@ -57,73 +91,141 @@ class CartaExpressTest extends TestCase
             ->assertDontSee('data-carta-express', false);
     }
 
-    public function test_page_shows_form_when_configured(): void
+    public function test_page_shows_form_with_gemini(): void
     {
-        $this->configure();
-
         $this->get('/tu-carta-gratis')->assertOk()->assertSee('data-carta-express', false);
     }
 
-    public function test_search_returns_candidates_filtered_by_city(): void
+    public function test_search_uses_gemini_with_google_search_and_returns_places(): void
     {
-        $this->configure();
-        $this->fakeDataForSeo([
-            $this->listing(),
-            $this->listing(['cid' => '999999', 'address' => 'Calle Sol 2, Sevilla', 'address_info' => ['city' => 'Sevilla']]),
-            $this->listing(['cid' => '888888', 'work_time' => ['work_hours' => ['current_status' => 'closed_forever']]]),
+        $this->fake([
+            $this->place(),
+            $this->place(['name' => 'Bar La Plaza 2', 'website' => 'https://www.tripadvisor.es/Restaurant-x']),
         ]);
 
-        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'city' => 'malaga'])
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'city' => 'Málaga'])
             ->assertOk()
-            ->assertJsonCount(1, 'results')
-            ->assertJsonPath('results.0.cid', '1234567890123')
-            ->assertJsonPath('results.0.has_menu', true);
+            ->assertJsonCount(2, 'results')
+            ->assertJsonPath('results.0.website_host', 'bar-la-plaza.es')
+            // Un directorio no cuenta como web del local.
+            ->assertJsonPath('results.1.website', null)
+            ->assertJsonPath('attribution_html', '<div class="google-chips">Bar La Plaza</div>');
+
+        Http::assertSent(fn (Request $r) => str_contains($r->url(), 'generativelanguage.googleapis.com')
+            && isset($r->data()['tools'][0]['google_search']));
     }
 
-    public function test_build_creates_pre_alta_from_google_business_menu(): void
+    public function test_build_reads_menu_page_text_from_the_website(): void
     {
-        $this->configure();
-        $this->fakeDataForSeo([$this->listing()]);
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html><body><a href="/carta">Nuestra carta</a></body></html>', 'text/html; charset=utf-8'],
+            self::SITE . '/carta' => ['<html><body><h2>Tapas</h2><p>Croquetas 7,90 €</p><p>Ensaladilla 6,00 €</p><p>Bravas 5,50 €</p><p>Pulpo 16,00 €</p>' . str_repeat('<p>Plato de la casa elaborado al momento</p>', 6) . '</body></html>', 'text/html'],
+        ]);
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) {
+            $mock->shouldReceive('scanText')->once()->withArgs(fn ($text) => str_contains($text, 'Croquetas 7,90 €'))->andReturn($this->sections());
+        });
 
-        $response = $this->postJson('/tu-carta-gratis/crear', ['cid' => '1234567890123'])
+        $response = $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
             ->assertOk()
             ->assertJsonPath('status', 'ok')
-            ->assertJsonPath('source', 'google_business')
-            ->assertJsonPath('products', 3);
+            ->assertJsonPath('source', 'website_html')
+            ->assertJsonPath('products', 2);
 
         $this->assertStringContainsString('/pre-alta/', $response->json('public_url'));
         $this->assertStringContainsString('/activar/', $response->json('claim_url'));
-        $this->assertSame(1, MenuPreRegistration::count());
+        $registration = MenuPreRegistration::firstOrFail();
+        $this->assertSame('website_html', $registration->source_meta['menu_source']);
+        $this->assertSame('gemini_google_search', $registration->source_meta['found_with']);
     }
 
-    public function test_build_without_menu_returns_no_menu(): void
+    public function test_build_prefers_the_menu_pdf(): void
     {
-        $this->configure();
-        $this->fakeDataForSeo([$this->listing(['services' => []])]);
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html><body><a href="/docs/carta.pdf">Ver la carta (PDF)</a></body></html>', 'text/html'],
+            self::SITE . '/docs/carta.pdf' => ['%PDF-1.4 carta', 'application/pdf'],
+        ]);
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) {
+            $mock->shouldReceive('scan')->once()->andReturn($this->sections());
+            $mock->shouldNotReceive('scanText');
+        });
 
-        $this->postJson('/tu-carta-gratis/crear', ['cid' => '1234567890123'])
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('source', 'website_pdf');
+    }
+
+    public function test_build_reads_menu_photos_when_there_is_no_text_or_pdf(): void
+    {
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html><body><img src="/img/carta-1.jpg" alt="Nuestra carta"><img src="/img/logo.png" alt="logo"></body></html>', 'text/html'],
+            self::SITE . '/img/carta-1.jpg' => ['jpeg-bytes', 'image/jpeg'],
+        ]);
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) {
+            $mock->shouldReceive('scan')->once()->withArgs(fn ($paths) => count($paths) === 1)->andReturn($this->sections());
+        });
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('source', 'website_images');
+    }
+
+    public function test_without_website_or_menu_returns_no_menu(): void
+    {
+        $this->fake([$this->place(['website' => ''])]);
+        $this->mock(GeminiMenuScanProvider::class, fn ($mock) => $mock->shouldNotReceive('scan', 'scanText'));
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
             ->assertOk()
             ->assertJsonPath('status', 'no_menu');
 
         $this->assertSame(0, MenuPreRegistration::count());
     }
 
-    public function test_build_rejects_invalid_cid(): void
+    public function test_build_rejects_invalid_or_expired_ids(): void
     {
-        $this->postJson('/tu-carta-gratis/crear', ['cid' => '../etc'])->assertStatus(422);
+        $this->postJson('/tu-carta-gratis/crear', ['id' => '../etc'])->assertStatus(422);
+        $this->postJson('/tu-carta-gratis/crear', ['id' => str_repeat('a', 20)])->assertStatus(422);
     }
 
-    public function test_search_fails_gracefully_when_not_configured(): void
+    public function test_search_fails_gracefully_without_gemini(): void
     {
+        config(['menu_scan.gemini.api_key' => '']);
+
         $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar'])->assertStatus(503);
     }
 
-    public function test_ssrf_guard_blocks_private_hosts(): void
+    public function test_redirects_are_followed_only_to_allowed_urls(): void
     {
-        $service = app(\App\Services\CartaExpress\CartaExpressService::class);
+        // /inicio redirige a la carta (permitido); la carta redirige a una IP interna (bloqueado).
+        Http::fake(function (Request $request) {
+            if (str_contains($request->url(), 'generativelanguage.googleapis.com')) {
+                return Http::response($this->geminiSearchResponse([$this->place(['website' => self::SITE . '/inicio'])]));
+            }
 
-        $this->assertFalse($service->isPublicUrl('http://127.0.0.1/carta.pdf'));
-        $this->assertFalse($service->isPublicUrl('file:///etc/passwd'));
-        $this->assertFalse($service->isPublicUrl('http://localhost/carta.pdf'));
+            return match ($request->url()) {
+                self::SITE . '/inicio' => Http::response('', 301, ['Location' => '/carta']),
+                self::SITE . '/carta' => Http::response('', 302, ['Location' => 'http://169.254.169.254/latest/meta-data']),
+                default => Http::response('no', 404),
+            };
+        });
+        $this->mock(GeminiMenuScanProvider::class, fn ($mock) => $mock->shouldNotReceive('scan', 'scanText'));
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('status', 'no_menu');
+
+        Http::assertSent(fn (Request $r) => $r->url() === self::SITE . '/carta');
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '169.254.169.254'));
+    }
+
+    public function test_url_guard_blocks_private_and_non_http_urls(): void
+    {
+        $guard = new PublicUrlGuard;
+
+        $this->assertFalse($guard->allows('http://127.0.0.1/carta.pdf'));
+        $this->assertFalse($guard->allows('http://10.0.0.5/carta'));
+        $this->assertFalse($guard->allows('file:///etc/passwd'));
+        $this->assertFalse($guard->allows('http://localhost/carta.pdf'));
+        $this->assertTrue($guard->allows('https://8.8.8.8/'));
     }
 }

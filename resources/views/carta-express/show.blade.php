@@ -36,11 +36,15 @@
                     <input id="ce-city" name="city" maxlength="80" autocomplete="address-level2" class="w-full px-4 py-3 rounded-lg border border-border-subtle focus:ring-2 focus:ring-primary focus:border-primary outline-none" placeholder="Ej. Málaga">
                 </div>
                 <button type="submit" data-wn-analytics-cta="carta_express_search" class="w-full py-4 rounded-xl bg-primary text-on-primary font-bold hover:opacity-90 transition-opacity">Buscar mi restaurante</button>
-                <p class="text-label-sm text-text-muted text-center">Usamos los datos públicos de tu ficha de Google. Tu carta queda en borrador hasta que te la quedes.</p>
+                <p class="text-label-sm text-text-muted text-center">Buscamos tu local en Google y leemos la carta de tu web. Tu carta queda en borrador hasta que te la quedes.</p>
             </form>
 
             <p data-ce-status class="text-center text-text-muted mt-6" role="status" hidden></p>
             <div data-ce-results class="space-y-3 mt-6" hidden></div>
+            {{-- Sugerencias de búsqueda de Google: obligatorias al usar la búsqueda de Google con Gemini. Aisladas, sin scripts. --}}
+            <div data-ce-attribution class="mt-4" hidden>
+                <iframe data-ce-attribution-frame title="Resultados de la búsqueda de Google" sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:64px;border:0"></iframe>
+            </div>
 
             <div data-ce-done class="mt-8 text-center" hidden>
                 <h2 class="font-headline text-headline-lg">¡Tu carta ya está montada!</h2>
@@ -56,7 +60,7 @@
             </div>
 
             <div data-ce-nomenu class="mt-8 p-6 rounded-2xl bg-surface-container-low text-center" hidden>
-                <h2 class="font-headline text-headline-md">No encontramos tu carta en Google</h2>
+                <h2 class="font-headline text-headline-md">No encontramos tu carta en tu web</h2>
                 <p class="text-text-muted mt-2">Haz una foto a tu carta o sube el PDF y nuestra IA la monta por ti en un momento.</p>
                 <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_express_upload" class="inline-block mt-6 px-10 py-4 bg-primary text-on-primary font-bold rounded-xl">Subir mi carta gratis</a>
             </div>
@@ -97,6 +101,7 @@
         ev.preventDefault();
         const form = ev.currentTarget;
         $('[data-ce-done]').hidden = true; $('[data-ce-nomenu]').hidden = true; results.hidden = true; results.innerHTML = '';
+        $('[data-ce-attribution]').hidden = true;
         say('Buscando tu restaurante en Google…');
         track('carta_express_search');
         try {
@@ -107,23 +112,27 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'w-full text-left p-5 rounded-xl border border-border-subtle hover:bg-surface-container-low transition-colors';
-                const rating = r.rating ? ' · ★ ' + r.rating.toFixed(1) + ' (' + r.reviews + ')' : '';
                 b.innerHTML = '<span class="font-headline text-headline-sm block"></span><span class="text-text-muted text-sm block mt-1"></span>';
                 b.children[0].textContent = r.name;
-                b.children[1].textContent = r.address + rating + (r.has_menu ? ' · carta en Google' : '');
+                b.children[1].textContent = [r.address, r.website_host || 'Sin web propia'].filter(Boolean).join(' · ');
                 b.addEventListener('click', () => build(r));
                 results.appendChild(b);
             });
             results.hidden = false;
+            if (data.attribution_html) {
+                $('[data-ce-attribution-frame]').srcdoc = data.attribution_html;
+                $('[data-ce-attribution]').hidden = false;
+            }
         } catch (e) { say(e.message); }
     });
 
     async function build(r) {
         results.hidden = true;
+        $('[data-ce-attribution]').hidden = true;
         say('Montando la carta de ' + r.name + '… (puede tardar hasta un minuto)');
         track('carta_express_build');
         try {
-            const data = await post(@json(route('carta-express.build')), { cid: r.cid });
+            const data = await post(@json(route('carta-express.build')), { id: r.id });
             say('');
             if (data.status === 'no_menu') { $('[data-ce-nomenu]').hidden = false; return; }
             $('[data-ce-done-text]').textContent = data.products + ' platos de ' + data.name + ', listos con su QR.';

@@ -129,7 +129,43 @@ class GeminiMenuScanProvider implements MenuScanProvider
             if ($parts === null) {
                 return MenuScanResult::failed('No se pudieron leer las imágenes o el PDF.', $this->name());
             }
+        } catch (GuzzleException $e) {
+            return $this->failedFromException($e);
+        } catch (\Throwable $e) {
+            Log::warning('Gemini menu scan error', ['message' => $e->getMessage(), 'provider' => $this->name()]);
 
+            return MenuScanResult::failed('Error al procesar la carta. Inténtalo de nuevo.', $this->name());
+        }
+
+        return $this->scanParts($parts, $apiKey);
+    }
+
+    /**
+     * Carta a partir del texto de una página web (sin navegador: el HTML ya convertido a texto).
+     */
+    public function scanText(string $text): MenuScanResult
+    {
+        $apiKey = PlatformSetting::geminiApiKey();
+        if (! $apiKey) {
+            return MenuScanResult::failed('El escaneo con IA no está configurado.', $this->name());
+        }
+        $text = trim(mb_substr($text, 0, 30000));
+        if ($text === '') {
+            return MenuScanResult::failed('No hay texto que analizar.', $this->name());
+        }
+
+        return $this->scanParts([
+            ['text' => "Texto extraído de la web de un restaurante. Usa solo la carta que aparezca aquí:\n\n" . $text],
+            ['text' => $this->buildPrompt()],
+        ], $apiKey);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $parts
+     */
+    protected function scanParts(array $parts, string $apiKey): MenuScanResult
+    {
+        try {
             $body = $this->generateContentWithFallback($apiKey, PlatformSetting::geminiModel(), $parts, true);
 
             if ($body === null) {
