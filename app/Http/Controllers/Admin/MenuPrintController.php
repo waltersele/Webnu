@@ -8,7 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Services\AllergenMenu\AllergenMenuService;
 use App\Services\MenuService;
 use App\Services\UserPlanService;
-use TCPDF;
+use App\Services\AllergenCatalogService;
+use App\Support\Pdf\WebnuPdf;
 
 class MenuPrintController extends Controller
 {
@@ -34,10 +35,17 @@ class MenuPrintController extends Controller
                 return (bool) $section->enabled;
             });
 
-        $html = $this->buildMenuHtml($company, $sections, $plans->shouldShowWebnuBadge(auth()->user()));
+        $webnuBrand = $plans->shouldShowWebnuBadge(auth()->user());
+        $html = $this->buildMenuHtml($company, $sections, $webnuBrand);
         $pdf = $this->newPdf('Carta ' . $company->name);
+        $footer = 'Escanea el QR para ver la carta con fotos · ' . $company->publicUrl();
+        if ($webnuBrand) {
+            $footer .= ' · Hecha con webnu.es';
+        }
+        $pdf->setWebnuFooter($company->publicUrl(), $footer, $this->accentColor($company));
         $pdf->AddPage();
-        $pdf->writeHTML($html, true, false, true, false, '');
+        $pdf->writeHTML($html, false, false, true, false, '');
+        $pdf->removeTrailingEmptyPage($pdf->getMargins()['top']);
 
         $filename = 'carta-' . preg_replace('/[^a-z0-9\-]+/i', '-', $company->slug) . '.pdf';
 
@@ -78,6 +86,7 @@ class MenuPrintController extends Controller
             $sections,
             $company->publicUrl(),
             $plans->shouldShowWebnuBadge(auth()->user()),
+            ['color' => $company->themeColor('primary'), 'logo' => $this->imagePathForTcpdf($company->logo) ?: null],
         );
 
         return response($binary, 200, [
@@ -87,77 +96,106 @@ class MenuPrintController extends Controller
         ]);
     }
 
+    /** Color de la marca de la carta, legible sobre blanco. */
+    protected function accentColor(Company $company): string
+    {
+        return WebnuPdf::readable(WebnuPdf::hex($company->themeColor('primary'), '#1e3a8a'));
+    }
+
     protected function buildMenuHtml(Company $company, $sections, bool $webnuBrand = true): string
     {
-        $logoHtml = '';
+        $accent = $this->accentColor($company);
+        $soft = WebnuPdf::tint($accent, 0.35);
+
+        // Cabecera: logo, nombre y datos de contacto.
+        $html = '';
         $logoPath = $this->imagePathForTcpdf($company->logo);
         if ($logoPath !== '') {
-            $logoHtml = '<p style="text-align:center;"><img src="@' . $logoPath . '" height="48"></p>';
+            $html .= '<p style="text-align:center;"><img src="' . $logoPath . '" height="70"></p>';
         }
+        $html .= '<h1 style="text-align:center;font-family:dejavuserif;font-size:26pt;color:#0f172a;">' . e($company->name) . '</h1>';
 
-        $html = $logoHtml
-            . '<h1 style="text-align:center;font-size:22px;margin-bottom:4px;">' . e($company->name) . '</h1>'
-            . '<p style="text-align:center;font-size:10px;color:#666;margin-bottom:16px;">'
-            . e($company->publicUrl())
-            . '</p>';
+        $contact = array_filter([
+            trim(implode(', ', array_filter([$company->address, $company->city]))),
+            $company->phone ?: $company->mobile_phone,
+        ]);
+        if ($contact !== []) {
+            $html .= '<p style="text-align:center;font-size:9pt;color:#64748b;">' . e(implode('  ·  ', $contact)) . '</p>';
+        }
+        $html .= $this->divider($accent, 40, 1.2);
+
+        $usedAllergens = [];
+        $publishedCount = 0;
 
         foreach ($sections as $section) {
-            $products = $section->products->filter(function ($product) {
-                return (bool) $product->enabled;
-            });
-
+            $products = $section->products->filter(fn ($product) => (bool) $product->enabled);
             if ($products->isEmpty()) {
                 continue;
             }
 
-            $html .= '<h2 style="font-size:14px;border-bottom:1px solid #ddd;padding-bottom:4px;margin:14px 0 8px;">'
-                . e($section->name) . '</h2>';
+            $html .= '<p></p><h2 style="text-align:center;font-size:13pt;letter-spacing:2px;color:' . $accent . ';">'
+                . e(mb_strtoupper((string) $section->name)) . '</h2>'
+                . $this->divider($soft, 18, 0.6);
 
             foreach ($products as $product) {
+                $publishedCount++;
                 $price = $this->formatProductPrice($product);
                 $desc = trim((string) $product->description);
-                if (strlen($desc) > 180) {
-                    $desc = substr($desc, 0, 177) . '…';
+                if (mb_strlen($desc) > 220) {
+                    $desc = mb_substr($desc, 0, 217) . '…';
                 }
 
-                $html .= '<table cellpadding="2" cellspacing="0" style="width:100%;margin-bottom:6px;">'
-                    . '<tr>'
-                    . '<td style="width:72%;vertical-align:top;">'
-                    . '<strong style="font-size:11px;">' . e($product->name) . '</strong>';
-
+                $html .= '<table cellpadding="0" cellspacing="0" nobr="true" style="width:100%;">'
+                    . '<tr><td style="width:78%;font-size:11pt;color:#0f172a;"><b>' . e($product->name) . '</b></td>'
+                    . '<td style="width:22%;text-align:right;font-size:11pt;color:' . $accent . ';"><b>' . e($price) . '</b></td></tr>';
                 if ($desc !== '') {
-                    $html .= '<br><span style="font-size:9px;color:#555;">' . e($desc) . '</span>';
+                    $html .= '<tr><td colspan="2" style="font-size:9pt;color:#64748b;"><i>' . e($desc) . '</i></td></tr>';
                 }
-
-                $html .= $this->allergensHtml($product);
-
-                $html .= '</td>'
-                    . '<td style="width:28%;text-align:right;vertical-align:top;font-size:11px;white-space:nowrap;">'
-                    . ($price !== '' ? e($price) : '')
-                    . '</td>'
-                    . '</tr></table>';
+                $allergens = $this->allergensHtml($product, $usedAllergens);
+                if ($allergens !== '') {
+                    $html .= '<tr><td colspan="2">' . $allergens . '</td></tr>';
+                }
+                $html .= '<tr><td colspan="2" style="font-size:5pt;line-height:1.6;border-bottom:0.2px solid #e2e8f0;"> </td></tr>'
+                    . '<tr><td colspan="2" style="font-size:5pt;"> </td></tr></table>';
             }
-        }
-
-        $publishedCount = 0;
-        foreach ($sections as $section) {
-            $publishedCount += $section->products->filter(function ($product) {
-                return (bool) $product->enabled;
-            })->count();
         }
 
         if ($publishedCount === 0) {
             $html .= '<p style="text-align:center;color:#666;margin-top:24px;">Aún no hay platos publicados en tu carta.</p>';
         }
 
-        $html .= '<p style="text-align:center;font-size:8px;color:#999;margin-top:20px;">'
-            . ($webnuBrand ? 'Generado con Webnu.es · ' : '') . e(now()->format('d/m/Y')) . '</p>';
+        // Leyenda con los alérgenos que aparecen en la carta.
+        if ($usedAllergens !== []) {
+            ksort($usedAllergens);
+            $legend = [];
+            foreach ($usedAllergens as $name => $icon) {
+                $legend[] = ($icon !== '' ? '<img src="' . $icon . '" width="11" height="11"> ' : '') . e($name);
+            }
+            $html .= '<p></p><table cellpadding="6" nobr="true" style="width:100%;background-color:' . WebnuPdf::tint($accent, 0.07) . ';">'
+                . '<tr><td style="font-size:8pt;color:#334155;"><b>Alérgenos</b> &nbsp; ' . implode(' &nbsp;&nbsp; ', $legend)
+                . '<br><span style="color:#64748b;">Si tienes alguna alergia o intolerancia, consulta a nuestro personal.</span></td></tr></table>';
+        }
 
         return $html;
     }
 
-    /** Iconos y nombres de los alérgenos del plato, para la carta impresa. */
-    protected function allergensHtml($product): string
+    /** Línea centrada de adorno. */
+    protected function divider(string $color, int $widthMm, float $thickness): string
+    {
+        $side = (182 - $widthMm) / 2;
+
+        return '<table cellpadding="0" cellspacing="0" style="width:100%;"><tr>'
+            . '<td style="width:' . $side . 'mm;"></td>'
+            . '<td style="width:' . $widthMm . 'mm;border-bottom:' . $thickness . 'px solid ' . $color . ';font-size:2pt;"> </td>'
+            . '<td style="width:' . $side . 'mm;"></td></tr></table>';
+    }
+
+    /**
+     * Iconos y nombres de los alérgenos del plato, para la carta impresa.
+     *
+     * @param  array<string, string>  $used  nombre => icono, acumula los alérgenos de la carta para la leyenda
+     */
+    protected function allergensHtml($product, array &$used = []): string
     {
         $allergens = $product->relationLoaded('allergens') ? $product->allergens : $product->allergens()->get();
         if ($allergens->isEmpty()) {
@@ -166,11 +204,12 @@ class MenuPrintController extends Controller
 
         $parts = [];
         foreach ($allergens as $allergen) {
-            $icon = $this->imagePathForTcpdf('alergenos/' . \App\Services\AllergenCatalogService::slugFromAllergen($allergen) . '.png');
-            $parts[] = ($icon !== '' ? '<img src="' . $icon . '" width="9" height="9"> ' : '') . e($allergen->name);
+            $icon = $this->imagePathForTcpdf('alergenos/' . AllergenCatalogService::slugFromAllergen($allergen) . '.png');
+            $used[$allergen->name] = $icon;
+            $parts[] = ($icon !== '' ? '<img src="' . $icon . '" width="10" height="10"> ' : '') . e($allergen->name);
         }
 
-        return '<br><span style="font-size:8px;color:#475569;">Alérgenos: ' . implode(' &nbsp; ', $parts) . '</span>';
+        return '<span style="font-size:7.5pt;color:#475569;">' . implode(' &nbsp; ', $parts) . '</span>';
     }
 
     protected function formatProductPrice($product): string
@@ -186,17 +225,17 @@ class MenuPrintController extends Controller
         return implode(' · ', $parts);
     }
 
-    protected function newPdf(string $title): TCPDF
+    protected function newPdf(string $title): WebnuPdf
     {
-        $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
+        $pdf = new WebnuPdf('P', 'mm', 'A4', true, 'UTF-8', false);
         $pdf->SetCreator(config('app.name', 'Webnu'));
         $pdf->SetAuthor(config('app.name', 'Webnu'));
         $pdf->SetTitle($title);
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
         $pdf->SetMargins(14, 14, 14);
-        $pdf->SetAutoPageBreak(true, 14);
-        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetAutoPageBreak(true, 22);
+        $pdf->SetFont('dejavusans', '', 10);
 
         return $pdf;
     }
