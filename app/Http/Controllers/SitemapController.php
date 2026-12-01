@@ -20,6 +20,10 @@ class SitemapController extends Controller
             ['loc' => $baseUrl . '/legal/terminos', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => $lastmod],
         ];
 
+        foreach (array_keys(config('seo_landings', [])) as $seoSlug) {
+            $urls[] = ['loc' => $baseUrl . '/' . $seoSlug, 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $lastmod];
+        }
+
         foreach (array_keys(config('blog.locales', [])) as $locale) {
             $urls[] = [
                 'loc' => route('blog.index', ['locale' => $locale]),

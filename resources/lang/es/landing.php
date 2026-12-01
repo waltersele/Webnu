@@ -2,8 +2,8 @@
 
 return [
     'meta' => [
-        'title' => 'Webnu.es — Carta digital para hostelería',
-        'description' => 'Webnu.es — Carta digital para restaurantes. Free, Pro y Plus. Escaneo IA, reels, QR al instante. TVPik en Plus.',
+        'title' => 'Carta digital QR para restaurantes y bares, gratis | Webnu',
+        'description' => 'Crea gratis la carta digital con QR de tu restaurante o bar: sube una foto de tu carta y la IA la digitaliza. Alérgenos, fotos, vídeos e idiomas. Sin tarjeta.',
     ],
 
     'nav' => [
