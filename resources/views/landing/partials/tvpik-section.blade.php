@@ -45,7 +45,7 @@
             </span>
             <div class="tv-feat-card__text">
                 <span class="tv-feat-card__label">{{ __('landing.tvpik.feat_mobile_label') }}</span>
-                <span class="tv-feat-card__value">{{ __('landing.tvpik.feat_ticket_value') }}</span>
+                <span class="tv-feat-card__value">{{ __('landing.tvpik.feat_sync_value') }}</span>
             </div>
         </div>
     </div>
