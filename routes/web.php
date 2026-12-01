@@ -385,6 +385,13 @@ Route::get('{locale}/blog/{slug}', 'BlogController@show')
     ->where('slug', '[a-z0-9][a-z0-9-]*')
     ->name('blog.show');
 
+// Landings por búsqueda (config/seo_landings.php). Antes que las rutas /{companySlug}.
+foreach (array_keys(config('seo_landings', [])) as $seoLandingSlug) {
+    Route::get($seoLandingSlug, 'SeoLandingController@show')
+        ->defaults('slug', $seoLandingSlug)
+        ->name('seo.landing.' . $seoLandingSlug);
+}
+
 // Hub público del owner: /@{ownerSlug}
 Route::get('@{ownerSlug}', 'PagesController@ownerHub')
     ->where('ownerSlug', '[a-z0-9][a-z0-9-]*')

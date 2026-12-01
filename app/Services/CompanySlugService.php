@@ -25,6 +25,8 @@ class CompanySlugService
         'pre-alta',
         'webnu',
         'www',
+        // Landings por búsqueda (config/seo_landings.php).
+        'traducir-carta-restaurante',
     ];
 
     public function normalize(string $value): string
