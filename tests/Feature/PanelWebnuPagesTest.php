@@ -17,10 +17,12 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Tests\Concerns\PassesTwoFactor;
 use Tests\TestCase;
 
 class PanelWebnuPagesTest extends TestCase
 {
+    use PassesTwoFactor;
     use RefreshDatabase;
 
     private User $admin;
@@ -29,10 +31,10 @@ class PanelWebnuPagesTest extends TestCase
     {
         parent::setUp();
         config(['platform.super_admin_emails' => ['super@test.com']]);
-        $this->admin = User::create([
+        $this->admin = $this->passTwoFactor(User::create([
             'name' => 'Super', 'email' => 'super@test.com', 'password' => Hash::make('password'),
             'onboarding_completed_at' => now(),
-        ]);
+        ]));
         Filament::setCurrentPanel(Filament::getPanel('saas'));
         $this->actingAs($this->admin);
     }
@@ -144,6 +146,8 @@ class PanelWebnuPagesTest extends TestCase
 
     public function test_ajustes_sin_2fa_no_guarda(): void
     {
+        $this->admin->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null])->save();
+
         Livewire::test(\Colorful\Saas\Filament\Pages\Ajustes::class)
             ->set('values.contact__leads_email', 'otro@webnu.es')
             ->call('save', 'contact')

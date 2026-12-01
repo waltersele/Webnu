@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Hash;
 use Mockery;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\Concerns\PassesTwoFactor;
 use Tests\TestCase;
 
 class PlatformGeminiSettingsTest extends TestCase
 {
+    use PassesTwoFactor;
     use RefreshDatabase;
 
     private function superAdmin(): User
@@ -22,12 +24,12 @@ class PlatformGeminiSettingsTest extends TestCase
         config(['platform.super_admin_emails' => ['super@test.com']]);
         Gate::define('platform.access', fn ($u) => $u->email === 'super@test.com');
 
-        return User::create([
+        return $this->passTwoFactor(User::create([
             'name' => 'Super Admin',
             'email' => 'super@test.com',
             'password' => Hash::make('password'),
             'onboarding_completed_at' => now(),
-        ]);
+        ]));
     }
 
     public function test_settings_muestra_aviso_sin_api_key_guardada(): void
