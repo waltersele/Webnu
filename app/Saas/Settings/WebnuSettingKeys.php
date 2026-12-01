@@ -69,6 +69,7 @@ final class WebnuSettingKeys
         'signage' => ['Cartelería digital', 'Clave de la app de cartelería que lee las cartas.', ['signage.app_key', 'signage.only_enabled']],
         'pre_alta' => ['Pre-alta comercial', 'Clave con la que el equipo comercial envía pre-altas de restaurantes.', ['pre_alta.ingest_key']],
         'content_connector' => ['Content connector (blog)', 'Secreto del conector que publica artículos en el blog de Webnu.', ['content_connector.secret']],
+        'dataforseo' => ['DataForSEO', 'Credenciales de la API de DataForSEO: «Tu carta en 1 minuto» busca el restaurante en Google Business y monta su carta.', ['dataforseo.login', 'dataforseo.password']],
         'measurement' => ['Medición propia', 'Analítica propia de Webnu y proxy de Plausible.', ['measurement.enabled', 'measurement.plausible_upstream_url']],
     ];
 
@@ -121,6 +122,8 @@ final class WebnuSettingKeys
             $d('signage.only_enabled', false, 'DIGITAL_SIGNAGE_ONLY_ENABLED', 'bool'),
             $d('pre_alta.ingest_key', true, 'PRE_ALTA_INGEST_KEY'),
             $d('content_connector.secret', true, 'CONTENT_CONNECTOR_SECRET'),
+            $d('dataforseo.login', false, 'DATAFORSEO_LOGIN'),
+            $d('dataforseo.password', true, 'DATAFORSEO_PASSWORD'),
             $d('measurement.enabled', false, null, 'bool'),
             $d('measurement.plausible_upstream_url', false, 'PLAUSIBLE_UPSTREAM_URL'),
         ];
