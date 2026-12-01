@@ -13,7 +13,8 @@
 
     <h2>Responsable del tratamiento</h2>
     <p>
-        Webnu.es — contacto: <a href="mailto:hello@webnu.es">hello@webnu.es</a>
+        {{ config('legal.owner') }}, NIF {{ config('legal.tax_id') }}, {{ config('legal.address') }}.
+        Contacto: <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a>
     </p>
 
     <h2>Datos que recogemos</h2>

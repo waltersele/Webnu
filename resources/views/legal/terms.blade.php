@@ -53,8 +53,14 @@
         El uso continuado del servicio tras un cambio implica la aceptación de los nuevos términos.
     </p>
 
+    <h2>Titular del servicio</h2>
+    <p>
+        Webnu es un servicio de {{ config('legal.owner') }}, NIF {{ config('legal.tax_id') }},
+        con domicilio en {{ config('legal.address') }}.
+    </p>
+
     <h2>Contacto</h2>
     <p>
-        Para cualquier consulta: <a href="mailto:hello@webnu.es">hello@webnu.es</a>
+        Para cualquier consulta: <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a>
     </p>
 @endsection
