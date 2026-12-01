@@ -6,22 +6,24 @@ use App\Company;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Tests\Concerns\PassesTwoFactor;
 use Tests\TestCase;
 
 class ChangeCompanyRedirectTest extends TestCase
 {
+    use PassesTwoFactor;
     use RefreshDatabase;
 
     public function test_superadmin_changecompany_redirects_to_sections_not_platform(): void
     {
         config(['platform.super_admin_emails' => ['super@test.com']]);
 
-        $user = User::create([
+        $user = $this->passTwoFactor(User::create([
             'name' => 'Super Admin',
             'email' => 'super@test.com',
             'password' => Hash::make('password'),
             'onboarding_completed_at' => now(),
-        ]);
+        ]));
 
         $first = Company::create([
             'name' => 'Carta A',

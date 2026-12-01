@@ -126,7 +126,13 @@ Route::get('tv/{companySlug}/sync.json', 'TvMenuController@sync')->name('tv.sync
 Route::get('tv/{companySlug}', 'TvMenuController@show')->name('tv.show');
 Route::get('tv/{companySlug}/{layout}', 'TvMenuController@show')->name('tv.show.layout');
 
-Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'not.suspended', 'subscribed', 'redirect.sales.from.admin', 'noindex']], function () {
+// El middleware 2FA del núcleo, fuera del panel, puede mandar a /admin/two-factor[/challenge]
+// (núcleo < 0.25). Las páginas reales están en el panel (/panel).
+Route::redirect('admin/two-factor/challenge', '/panel/two-factor/challenge')->name('webnu.two-factor.challenge.redirect');
+Route::redirect('admin/two-factor', '/panel/two-factor')->name('webnu.two-factor.redirect');
+
+// saas.2fa: un superadmin con 2FA tiene que haber dado el código en esta sesión (no afecta a los demás usuarios).
+Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'saas.2fa', 'not.suspended', 'subscribed', 'redirect.sales.from.admin', 'noindex']], function () {
     Route::get('check-public-path', 'PublicPathController@check')->name('admin.check-public-path');
 
     Route::get('onboarding', 'OnboardingController@show')->name('admin.onboarding');
@@ -239,7 +245,7 @@ Route::post('admin/stop-impersonating', 'Admin\\PlatformUsersController@stopImpe
     ->name('admin.platform.users.stop-impersonating')
     ->middleware(['auth', 'noindex']);
 
-Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'not.suspended', 'subscribed', 'onboarding.complete', 'selected.company', 'noindex']], function () {
+Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'saas.2fa', 'not.suspended', 'subscribed', 'onboarding.complete', 'selected.company', 'noindex']], function () {
     Route::get('/', 'AdminController@index')->name('admin.dashboard');
     Route::post('profile-wizard/dismiss', 'ProfileWizardController@dismiss')->name('admin.profile-wizard.dismiss');
     Route::get('companies', 'CompaniesController@index')->name('admin.companies.index');
@@ -335,7 +341,7 @@ Route::group(['prefix' => 'comercial', 'namespace' => 'Sales', 'middleware' => [
     Route::post('login', 'LoginController@login')->middleware('throttle:10,1');
     Route::post('logout', 'LoginController@logout')->name('sales.logout')->middleware('auth');
 
-    Route::group(['middleware' => ['auth', 'not.suspended', 'sales.rep']], function () {
+    Route::group(['middleware' => ['auth', 'saas.2fa', 'not.suspended', 'sales.rep']], function () {
         Route::get('/', 'DashboardController@index')->name('sales.dashboard');
         Route::post('visitas', 'VisitController@store')->name('sales.visit.store');
         Route::get('visitas/{company}', 'VisitController@show')->name('sales.visit.show')->where('company', '[0-9]+');

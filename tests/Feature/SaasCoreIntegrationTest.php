@@ -9,10 +9,12 @@ use Colorful\Saas\Contracts\HasSaasAccount;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Tests\Concerns\PassesTwoFactor;
 use Tests\TestCase;
 
 class SaasCoreIntegrationTest extends TestCase
 {
+    use PassesTwoFactor;
     use RefreshDatabase;
 
     private function superAdmin(): User
@@ -126,7 +128,7 @@ class SaasCoreIntegrationTest extends TestCase
 
     public function test_crear_seccion_redirige_al_listado(): void
     {
-        $user = $this->superAdmin();
+        $user = $this->passTwoFactor($this->superAdmin());
         Company::create([
             'name' => 'Carta', 'slug' => 'carta-' . $user->id, 'template' => 'pasion',
             'menu_type' => 1, 'enabled' => true, 'user_id' => $user->id,
