@@ -42,21 +42,14 @@
 </head>
 <body class="bg-background text-on-surface text-body-md">
 
-<nav class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-20 bg-surface-container-lowest border-b border-border-subtle">
-    <a href="{{ url('/') }}" class="inline-flex items-center shrink-0" title="Webnu">
-        @include('partials.brand-logo', ['brandKey' => 'logo', 'brandClass' => 'landing-brand-logo'])
-    </a>
-    <div class="flex items-center gap-3">
-        <a href="{{ route('login') }}" class="hidden md:inline-flex px-4 py-2 text-text-muted hover:text-primary text-label-md">Iniciar sesión</a>
-        <a href="#generador" class="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md hover:opacity-90 transition-opacity font-medium">Crear carta de alérgenos</a>
-    </div>
-</nav>
+@include('landing.partials.site-nav', ['registerUrl' => $registerUrl])
 
 <main class="max-w-container-max mx-auto px-margin-mobile md:px-gutter">
-    <section class="pt-8 pb-8 md:py-16 max-w-3xl">
+    <section class="pt-8 pb-12 md:py-16 max-w-3xl">
         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-label-sm font-bold uppercase tracking-wider text-primary">Gratis · Sin registro · PDF con QR</span>
         <h1 class="font-headline text-[2.25rem] sm:text-headline-xl text-on-surface leading-[1.1] mt-5">Carta de alérgenos gratis para tu bar o restaurante</h1>
         <p class="text-body-lg text-text-muted mt-5">Escribe tus platos, marca cuáles de los 14 alérgenos lleva cada uno y descarga tu tabla de alérgenos en PDF, lista para imprimir y con un código QR para verla en el móvil.</p>
+        <p class="text-label-md text-text-muted mt-4">¿Prefieres tener toda tu carta en el móvil de tus clientes? <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_alergenos_hero_register" class="text-primary font-semibold hover:opacity-90">Crea tu carta digital gratis →</a></p>
     </section>
 
     <section id="generador" class="pb-12 max-w-3xl" data-allergen-tool>
@@ -132,6 +125,14 @@
                     <p class="text-text-muted mt-2">{{ $item['a'] }}</p>
                 </div>
             @endforeach
+        </div>
+    </section>
+
+    <section class="py-12 md:py-16 mb-12">
+        <div class="bg-primary rounded-[2rem] p-8 md:p-16 text-center text-on-primary">
+            <h2 class="font-headline text-headline-xl mb-6">Y tu carta entera, en el móvil de tus clientes</h2>
+            <p class="text-body-lg mb-8 opacity-90 max-w-xl mx-auto">Haz una foto a tu carta y la tienes digital, con sus alérgenos, fotos y código QR. Cambia precios cuando quieras, sin reimprimir. Gratis y sin tarjeta.</p>
+            <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_alergenos_footer_register" class="inline-block px-10 py-4 bg-white text-primary font-bold rounded-xl hover:opacity-90 transition-opacity">Crear mi carta digital gratis</a>
         </div>
     </section>
 
