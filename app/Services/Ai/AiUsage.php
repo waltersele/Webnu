@@ -2,14 +2,17 @@
 
 namespace App\Services\Ai;
 
-use App\AiUsageLog;
 use App\PlatformSetting;
+use Colorful\Saas\Modules\AiUsage\AiUsageRecorder;
+use Colorful\Saas\Modules\AiUsage\Models\AiUsage as CoreAiUsage;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Contabilidad del gasto en IA: cada llamada a Gemini queda registrada con sus tokens y su
- * coste estimado, y las herramientas públicas tienen un tope de gasto diario.
+ * Contabilidad del gasto en IA: cada llamada a Gemini queda registrada en el módulo ai_usage del
+ * núcleo (tabla saas_ai_usage) con sus tokens y su coste, y las herramientas públicas tienen un
+ * tope de gasto diario. Webnu calcula el coste (incluida la búsqueda en Google, que se paga por
+ * petición) y se lo pasa al núcleo.
  *
  * La función que llama se indica con as(): AiUsage::as('carta_express_photo', fn () => …).
  */
@@ -56,16 +59,20 @@ class AiUsage
                 $cost += $this->price('grounded_per_request');
             }
 
-            AiUsageLog::create([
-                'feature' => mb_substr($this->feature, 0, 40),
-                'model' => mb_substr((string) ($body['modelVersion'] ?? $model ?? ''), 0, 80) ?: null,
-                'input_tokens' => $input,
-                'output_tokens' => $output,
-                'grounded' => $grounded,
-                'cost_usd' => round($cost, 6),
-                'ok' => $ok,
-                'ip_hash' => $this->ipHash(),
-            ]);
+            app(AiUsageRecorder::class)->record(
+                function: mb_substr($this->feature, 0, 64),
+                accountId: $this->accountId(),
+                provider: 'gemini',
+                model: mb_substr((string) ($body['modelVersion'] ?? $model ?? ''), 0, 96),
+                inputTokens: $input,
+                outputTokens: $output,
+                costUsd: round($cost, 6),
+                meta: array_filter([
+                    'grounded' => $grounded ?: null,
+                    'ok' => $ok ? null : false,
+                    'ip_hash' => $this->ipHash(),
+                ], fn ($v) => $v !== null),
+            );
         } catch (\Throwable $e) {
             Log::warning('ai-usage: no se pudo registrar el gasto', ['error' => $e->getMessage()]);
         }
@@ -77,8 +84,8 @@ class AiUsage
             return 0.0;
         }
 
-        return (float) AiUsageLog::where('created_at', '>=', now()->startOfDay())
-            ->where('feature', 'like', $featurePrefix . '%')
+        return (float) CoreAiUsage::where('created_at', '>=', now()->startOfDay())
+            ->where('function', 'like', $featurePrefix . '%')
             ->sum('cost_usd');
     }
 
@@ -112,7 +119,18 @@ class AiUsage
 
     private function groundedToday(): int
     {
-        return AiUsageLog::where('created_at', '>=', now()->startOfDay())->where('grounded', true)->count();
+        // meta se guarda como JSON compacto; LIKE funciona igual en SQLite y MariaDB.
+        return CoreAiUsage::where('created_at', '>=', now()->startOfDay())->where('meta', 'like', '%"grounded":true%')->count();
+    }
+
+    /** Cuenta del usuario que lo usa (vacío en las herramientas públicas). */
+    private function accountId(): string
+    {
+        try {
+            return (string) (auth()->id() ?? '');
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     private function ipHash(): ?string
@@ -125,7 +143,7 @@ class AiUsage
     private function ready(): bool
     {
         try {
-            return $this->ready ??= Schema::hasTable('ai_usage_logs');
+            return $this->ready ??= Schema::hasTable('saas_ai_usage');
         } catch (\Throwable) {
             return false;
         }

@@ -111,7 +111,8 @@ return [
         'mcp' => true,
         // Conector de Claude/ChatGPT (claude.ai → Conectores): cada usuario aprueba su asistente.
         'oauth' => env('SAAS_MODULE_OAUTH', true),
-        'ai_usage' => false,
+        // Registro de gasto de IA del núcleo (tabla saas_ai_usage). Webnu añade el tope en euros y el ROI.
+        'ai_usage' => true,
         'health' => true,
     ],
 
