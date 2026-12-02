@@ -49,6 +49,7 @@
             <div data-ce-done class="mt-8 text-center" hidden>
                 <h2 class="font-headline text-headline-lg">¡Tu carta ya está montada!</h2>
                 <p class="text-text-muted mt-2" data-ce-done-text></p>
+                <p class="text-label-sm text-text-muted mt-2"><span data-ce-from></span>¿No son tus platos? <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_express_wrong_menu" class="text-primary font-semibold">Sube una foto de tu carta</a> y la montamos con IA.</p>
                 <div class="mt-6 mx-auto rounded-[2rem] border border-border-subtle overflow-hidden bg-surface-container-lowest" style="max-width:380px;height:640px">
                     <iframe data-ce-frame title="Vista previa de tu carta" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
                 </div>
@@ -79,6 +80,21 @@
 </footer>
 
 @if($available)
+<style>
+    .ce-card { display: grid; grid-template-columns: 72px 1fr; gap: 12px 16px; align-items: center; padding: 16px; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; }
+    .ce-card__media { width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: #eef2ff; display: flex; align-items: center; justify-content: center; }
+    .ce-card__media img { width: 100%; height: 100%; object-fit: cover; }
+    .ce-card__media--initial { font-weight: 700; font-size: 28px; color: #4f46e5; }
+    .ce-card__name { font-weight: 700; font-size: 1.05rem; margin: 0; color: #0f172a; }
+    .ce-card__meta { margin: 2px 0 0; color: #64748b; font-size: .9rem; }
+    .ce-card__links { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; }
+    .ce-card__links a { color: #2563eb; font-weight: 600; }
+    .ce-card__nolink { color: #94a3b8; }
+    .ce-card__pick { grid-column: 1 / -1; padding: 12px; border-radius: 12px; border: 0; background: #1d4ed8; color: #fff; font-weight: 700; cursor: pointer; }
+    .ce-card__pick:hover { opacity: .9; }
+    .ce-none { width: 100%; padding: 12px; border-radius: 12px; border: 1px dashed #cbd5e1; background: transparent; color: #475569; font-weight: 600; cursor: pointer; }
+    @media (min-width: 640px) { .ce-card { grid-template-columns: 88px 1fr auto; } .ce-card__media { width: 88px; height: 88px; } .ce-card__pick { grid-column: auto; padding: 12px 18px; } }
+</style>
 <script>
 (function () {
     const root = document.querySelector('[data-carta-express]');
@@ -88,6 +104,7 @@
     const status = $('[data-ce-status]');
     const results = $('[data-ce-results]');
 
+    function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
     function say(text) { status.textContent = text; status.hidden = !text; }
     async function post(url, body) {
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify(body) });
@@ -109,15 +126,40 @@
             if (!data.results.length) { say('No lo encontramos. Revisa el nombre o la ciudad.'); return; }
             say('¿Cuál es tu restaurante?');
             data.results.forEach((r) => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'w-full text-left p-5 rounded-xl border border-border-subtle hover:bg-surface-container-low transition-colors';
-                b.innerHTML = '<span class="font-headline text-headline-sm block"></span><span class="text-text-muted text-sm block mt-1"></span>';
-                b.children[0].textContent = r.name;
-                b.children[1].textContent = [r.address, r.website_host || 'Sin web propia'].filter(Boolean).join(' · ');
-                b.addEventListener('click', () => build(r));
-                results.appendChild(b);
+                const card = el('div', 'ce-card');
+                const media = el('div', 'ce-card__media');
+                if (r.image) {
+                    const img = el('img');
+                    img.src = r.image; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+                    img.addEventListener('error', () => { media.textContent = (r.name || '?').charAt(0).toUpperCase(); media.classList.add('ce-card__media--initial'); img.remove(); });
+                    media.appendChild(img);
+                } else {
+                    media.textContent = (r.name || '?').charAt(0).toUpperCase();
+                    media.classList.add('ce-card__media--initial');
+                }
+                const body = el('div', 'ce-card__body');
+                body.appendChild(el('p', 'ce-card__name', r.name));
+                if (r.address) body.appendChild(el('p', 'ce-card__meta', r.address));
+                const links = el('p', 'ce-card__links');
+                if (r.website) {
+                    const web = el('a', '', r.website_host); web.href = r.website; web.target = '_blank'; web.rel = 'noopener nofollow';
+                    links.appendChild(web);
+                } else {
+                    links.appendChild(el('span', 'ce-card__nolink', 'Sin web propia'));
+                }
+                const maps = el('a', '', 'Ver en Google Maps'); maps.href = r.maps_url; maps.target = '_blank'; maps.rel = 'noopener nofollow';
+                links.appendChild(maps);
+                body.appendChild(links);
+                const pick = el('button', 'ce-card__pick', 'Es mi restaurante');
+                pick.type = 'button';
+                pick.addEventListener('click', () => build(r));
+                card.append(media, body, pick);
+                results.appendChild(card);
             });
+            const none = el('button', 'ce-none', 'No es ninguno de estos');
+            none.type = 'button';
+            none.addEventListener('click', () => { results.hidden = true; $('[data-ce-attribution]').hidden = true; say(''); $('[data-ce-nomenu]').hidden = false; });
+            results.appendChild(none);
             results.hidden = false;
             if (data.attribution_html) {
                 $('[data-ce-attribution-frame]').srcdoc = data.attribution_html;
@@ -136,6 +178,14 @@
             say('');
             if (data.status === 'no_menu') { $('[data-ce-nomenu]').hidden = false; return; }
             $('[data-ce-done-text]').textContent = data.products + ' platos de ' + data.name + ', listos con su QR.';
+            const from = $('[data-ce-from]');
+            from.textContent = '';
+            if (data.menu_url) {
+                from.append('Carta leída de ');
+                const a = el('a', '', data.menu_url.replace(/^https?:\/\//, '').slice(0, 70)); a.href = data.menu_url; a.target = '_blank'; a.rel = 'noopener nofollow';
+                from.appendChild(a);
+                from.append('. ');
+            }
             $('[data-ce-frame]').src = data.public_url;
             $('[data-ce-claim]').href = data.claim_url;
             $('[data-ce-open]').href = data.public_url;

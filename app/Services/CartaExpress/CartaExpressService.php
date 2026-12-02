@@ -37,7 +37,7 @@ class CartaExpressService
     }
 
     /**
-     * @return array{results: list<array{id: string, name: string, address: string, city: string, website: ?string, website_host: ?string}>, attribution_html: ?string}
+     * @return array{results: list<array{id: string, name: string, address: string, city: string, website: ?string, website_host: ?string, image: ?string, maps_url: string}>, attribution_html: ?string}
      */
     public function search(string $name, string $city = ''): array
     {
@@ -48,14 +48,19 @@ class CartaExpressService
         foreach ($found['results'] as $place) {
             $id = substr(sha1(Str::lower($place['name'] . '|' . $place['address'] . '|' . ($place['website'] ?? ''))), 0, 20);
             Cache::put('carta-express:place:' . $id, $place, now()->addMinutes(self::CACHE_MINUTES));
-            $results[] = $place + ['id' => $id, 'website_host' => $place['website'] ? parse_url($place['website'], PHP_URL_HOST) : null];
+            $results[] = $place + [
+                'id' => $id,
+                'website_host' => $place['website'] ? parse_url($place['website'], PHP_URL_HOST) : null,
+                'image' => $place['website'] ? $this->previewImage((string) $place['website']) : null,
+                'maps_url' => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(trim($place['name'] . ' ' . $place['address'])),
+            ];
         }
 
         return ['results' => $results, 'attribution_html' => $found['attribution_html'] ?? null];
     }
 
     /**
-     * @return array{status: 'ok', source: string, name: string, public_url: string, claim_url: string, products: int}|array{status: 'no_menu', name: string}
+     * @return array{status: 'ok', source: string, menu_url: ?string, name: string, public_url: string, claim_url: string, products: int}|array{status: 'no_menu', name: string}
      */
     public function build(string $id): array
     {
@@ -65,7 +70,7 @@ class CartaExpressService
         }
 
         $name = trim((string) ($place['name'] ?? '')) ?: 'Mi restaurante';
-        [$source, $sections] = ! empty($place['website']) ? $this->menuFromWebsite((string) $place['website']) : [null, []];
+        [$source, $sections, $menuUrl] = ! empty($place['website']) ? $this->menuFromWebsite((string) $place['website']) : [null, [], null];
 
         if ($sections === []) {
             return ['status' => 'no_menu', 'name' => $name];
@@ -77,6 +82,7 @@ class CartaExpressService
             'source_meta' => [
                 'source' => 'carta_express',
                 'menu_source' => $source,
+                'menu_url' => $menuUrl,
                 'website' => $place['website'] ?? null,
                 'address' => $place['address'] ?? null,
                 'found_with' => 'gemini_google_search',
@@ -86,6 +92,7 @@ class CartaExpressService
         return [
             'status' => 'ok',
             'source' => $source,
+            'menu_url' => $menuUrl,
             'name' => $name,
             'public_url' => $created['public_url'],
             'claim_url' => $created['claim_url'],
@@ -96,21 +103,21 @@ class CartaExpressService
     /**
      * Recorre la portada y hasta dos páginas de «carta/menú» y saca la carta.
      *
-     * @return array{0: ?string, 1: list<array<string, mixed>>}
+     * @return array{0: ?string, 1: list<array<string, mixed>>, 2: ?string} fuente, secciones y URL de la que sale la carta
      */
     public function menuFromWebsite(string $url): array
     {
         try {
             $pages = $this->fetchPages($url);
             if ($pages === []) {
-                return [null, []];
+                return [null, [], null];
             }
 
             // 1) PDF de la carta.
             foreach ($pages as $page) {
                 foreach ($page['links'] as $link) {
                     if (preg_match('/\.pdf(\?|#|$)/i', $link) && ($sections = $this->sectionsFromPdf($link)) !== []) {
-                        return ['website_pdf', $sections];
+                        return ['website_pdf', $sections, $link];
                     }
                 }
             }
@@ -120,7 +127,7 @@ class CartaExpressService
                 if ($this->looksLikeMenuText($page['text'])) {
                     $result = app(GeminiMenuScanProvider::class)->scanText($page['text']);
                     if ($result->isSuccess()) {
-                        return ['website_html', $result->sections];
+                        return ['website_html', $result->sections, $page['url']];
                     }
                 }
             }
@@ -130,15 +137,46 @@ class CartaExpressService
             foreach ($pages as $page) {
                 $images = array_merge($images, $page['menu_images']);
             }
-            $sections = $this->sectionsFromImages(array_slice(array_values(array_unique($images)), 0, self::MAX_IMAGES));
+            $images = array_slice(array_values(array_unique($images)), 0, self::MAX_IMAGES);
+            $sections = $this->sectionsFromImages($images);
             if ($sections !== []) {
-                return ['website_images', $sections];
+                return ['website_images', $sections, $images[0] ?? $url];
             }
         } catch (\Throwable $e) {
             Log::info('carta-express: no se pudo leer la carta de la web', ['url' => $url, 'error' => $e->getMessage()]);
         }
 
-        return [null, []];
+        return [null, [], null];
+    }
+
+    /**
+     * Foto del local para la ficha de resultados: la imagen que su propia web declara para
+     * compartir (og:image o twitter:image). Solo https y de direcciones públicas.
+     */
+    private function previewImage(string $website): ?string
+    {
+        return Cache::remember('carta-express:image:' . md5($website), now()->addMinutes(self::CACHE_MINUTES), function () use ($website) {
+            try {
+                [$response, $finalUrl] = $this->get($website, 5);
+                if ($response === null || ! $response->successful()) {
+                    return null;
+                }
+                $html = mb_substr($response->body(), 0, 300_000);
+                foreach (['og:image', 'og:image:url', 'twitter:image'] as $property) {
+                    if (preg_match('/<meta[^>]+(?:property|name)=["\']' . preg_quote($property, '/') . '["\'][^>]*content=["\']([^"\']+)["\']/i', $html, $m)
+                        || preg_match('/<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']' . preg_quote($property, '/') . '["\']/i', $html, $m)) {
+                        $image = $this->absolute($m[1], $finalUrl);
+                        if ($image && str_starts_with(strtolower($image), 'https://')) {
+                            return $image;
+                        }
+                    }
+                }
+            } catch (\Throwable) {
+                // Sin foto: la ficha usa la inicial del nombre.
+            }
+
+            return null;
+        });
     }
 
     /** @return list<array{url: string, text: string, links: list<string>, menu_images: list<string>}> */
