@@ -62,6 +62,8 @@ final class WebnuSettingKeys
         'ai_costs_grounded_per_request' => 'ai_costs.grounded_per_request',
         'ai_costs_grounded_free_per_day' => 'ai_costs.grounded_free_per_day',
         'ai_costs_usd_to_eur' => 'ai_costs.usd_to_eur',
+        'turnstile_site_key' => 'turnstile.site_key',
+        'turnstile_secret' => 'turnstile.secret',
         // Marca: las mismas claves que usa el núcleo (panel, API de marca).
         'brand_logo_path' => 'branding.logo_url',
         'brand_isotipo_path' => 'branding.isotype_url',
@@ -76,6 +78,7 @@ final class WebnuSettingKeys
         'pre_alta' => ['Pre-alta comercial', 'Clave con la que el equipo comercial envía pre-altas de restaurantes.', ['pre_alta.ingest_key']],
         'content_connector' => ['Content connector (blog)', 'Secreto del conector que publica artículos en el blog de Webnu.', ['content_connector.secret']],
         'ai_costs' => ['Gasto de IA', 'Tope diario (USD) de «Tu carta en 1 minuto» y precios de Gemini para calcular el gasto. Vacío = valores por defecto.', ['ai_costs.public_daily_budget_usd', 'ai_costs.input_per_million', 'ai_costs.output_per_million', 'ai_costs.grounded_per_request', 'ai_costs.grounded_free_per_day', 'ai_costs.usd_to_eur']],
+        'turnstile' => ['Captcha (Cloudflare Turnstile)', 'Protege «Tu carta en 1 minuto» de bots. Claves gratis en dash.cloudflare.com → Turnstile. Vacío = sin captcha.', ['turnstile.site_key', 'turnstile.secret']],
         'measurement' => ['Medición propia', 'Analítica propia de Webnu y proxy de Plausible.', ['measurement.enabled', 'measurement.plausible_upstream_url']],
     ];
 
@@ -135,6 +138,8 @@ final class WebnuSettingKeys
             $d('ai_costs.grounded_per_request', false),
             $d('ai_costs.grounded_free_per_day', false),
             $d('ai_costs.usd_to_eur', false),
+            $d('turnstile.site_key', false, 'TURNSTILE_SITE_KEY'),
+            $d('turnstile.secret', true, 'TURNSTILE_SECRET'),
             $d('measurement.plausible_upstream_url', false, 'PLAUSIBLE_UPSTREAM_URL'),
         ];
     }

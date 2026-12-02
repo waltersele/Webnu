@@ -36,6 +36,10 @@
                     <input id="ce-city" name="city" maxlength="80" autocomplete="address-level2" class="w-full px-4 py-3 rounded-lg border border-border-subtle focus:ring-2 focus:ring-primary focus:border-primary outline-none" placeholder="Ej. Málaga">
                 </div>
                 <button type="submit" data-wn-analytics-cta="carta_express_search" class="w-full py-4 rounded-xl bg-primary text-on-primary font-bold hover:opacity-90 transition-opacity">Buscar mi restaurante</button>
+                @if (!empty($captchaSiteKey))
+                    <div class="cf-turnstile" data-sitekey="{{ $captchaSiteKey }}" data-size="flexible" data-appearance="interaction-only" data-language="es"></div>
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                @endif
                 <p class="text-label-sm text-text-muted text-center">Buscamos tu local en Google y leemos la carta de tu web. Tu carta queda en borrador hasta que te la quedes.</p>
             </form>
 
@@ -129,6 +133,14 @@
         if (!res.ok) throw new Error(data.message || 'Algo ha fallado. Prueba otra vez.');
         return data;
     }
+    // Captcha (Turnstile, normalmente invisible): el token aparece en el formulario al cabo de un momento.
+    async function captchaToken() {
+        const field = () => root.querySelector('[name="cf-turnstile-response"]');
+        if (!root.querySelector('.cf-turnstile')) return '';
+        for (let i = 0; i < 25 && !(field() && field().value); i++) await new Promise((r) => setTimeout(r, 200));
+        return field() ? field().value : '';
+    }
+    function resetCaptcha() { try { window.turnstile && window.turnstile.reset(); } catch (e) {} }
     function track(name) { try { window.plausible && window.plausible(name); } catch (e) {} }
 
     // Fotos o PDF de la carta, hechas con el móvil o subidas.
@@ -199,7 +211,7 @@
         say('Buscando tu restaurante en Google…');
         track('carta_express_search');
         try {
-            const data = await post(@json(route('carta-express.search')), { name: form.name.value, city: form.city.value });
+            const data = await post(@json(route('carta-express.search')), { name: form.name.value, city: form.city.value, captcha: await captchaToken() });
             if (!data.results.length) { say('No lo encontramos. Revisa el nombre o la ciudad.'); return; }
             say('¿Cuál es tu restaurante?');
             data.results.forEach((r) => {
@@ -242,7 +254,7 @@
                 $('[data-ce-attribution-frame]').srcdoc = data.attribution_html;
                 $('[data-ce-attribution]').hidden = false;
             }
-        } catch (e) { say(e.message); }
+        } catch (e) { say(e.message); resetCaptcha(); }
     });
 
     async function build(r) {
