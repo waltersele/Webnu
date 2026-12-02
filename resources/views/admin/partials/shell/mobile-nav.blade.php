@@ -163,6 +163,16 @@
                 @endif
             </a>
 
+            {{-- Propuestas del asistente (solo si hay pendientes) --}}
+            @php($pendingProposalsMobile = auth()->user() ? \App\McpProposal::visibleTo(auth()->user())->pending()->count() : 0)
+            @if($pendingProposalsMobile > 0)
+                <a href="{{ route('admin.proposals.index') }}"
+                   class="wn-shell-offcanvas-link {{ request()->is('admin/propuestas*') ? 'is-active' : '' }}">
+                    <i class="ti ti-sparkles"></i>
+                    <span class="flex-grow-1">Propuestas ({{ $pendingProposalsMobile }})</span>
+                </a>
+            @endif
+
             {{-- Mi negocio --}}
             <a href="{{ $settingsUrl }}"
                class="wn-shell-offcanvas-link {{ request()->is('admin/companies*') ? 'is-active' : '' }}">

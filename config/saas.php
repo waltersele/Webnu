@@ -347,6 +347,14 @@ return [
             \App\Mcp\GrowthSummaryTool::class,
             \App\Mcp\AccountsSegmentTool::class,
             \App\Mcp\MyMenusTool::class,
+            \App\Mcp\MenuDetailTool::class,
+            \App\Mcp\ProposalsListTool::class,
+            // Escritura: solo crean borradores; una persona los acepta en Propuestas.
+            \App\Mcp\ProposeProductUpdateTool::class,
+            \App\Mcp\ProposeProductCreateTool::class,
+            \App\Mcp\ProposePriceChangesTool::class,
+            \App\Mcp\ProposeSectionTool::class,
+            \App\Mcp\ProposeMenuCreateTool::class,
         ],
     ],
 

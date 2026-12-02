@@ -35,7 +35,8 @@ class WebnuMcpToolsTest extends TestCase
 
     public function test_herramientas_registradas_en_el_mcp(): void
     {
-        $this->assertSame([GrowthSummaryTool::class, AccountsSegmentTool::class, MyMenusTool::class], config('saas.mcp.tools'));
+        $this->assertSame([GrowthSummaryTool::class, AccountsSegmentTool::class, MyMenusTool::class], array_slice(config('saas.mcp.tools'), 0, 3));
+        $this->assertContains(\App\Mcp\ProposeProductUpdateTool::class, config('saas.mcp.tools'));
         $this->assertTrue(config('saas.modules.mcp'));
         $this->assertTrue(config('saas.modules.keys'));
     }

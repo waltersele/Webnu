@@ -211,6 +211,26 @@
         </a>
     @endif
 
+    {{-- Propuestas del asistente (solo si hay pendientes) --}}
+    @php
+        $pendingProposals = $user ? \App\McpProposal::visibleTo($user)->pending()->count() : 0;
+        $proposalsActive = request()->is('admin/propuestas*');
+    @endphp
+    @if($pendingProposals > 0 || $proposalsActive)
+        <a href="{{ route('admin.proposals.index') }}"
+           class="wn-shell-nav {{ $proposalsActive ? 'is-active' : '' }}"
+           aria-label="Propuestas"
+           @if($proposalsActive) aria-current="page" @endif>
+            <span class="wn-shell-nav__icon">
+                <i class="ti ti-sparkles"></i>
+            </span>
+            <span class="wn-shell-nav__label">Propuestas</span>
+            @if($pendingProposals > 0)
+                <span class="wn-shell-nav__badge">{{ $pendingProposals }}</span>
+            @endif
+        </a>
+    @endif
+
     {{-- Mi negocio --}}
     <a href="{{ $businessUrl }}"
        class="wn-shell-nav {{ $companiesActive ? 'is-active' : '' }}"
