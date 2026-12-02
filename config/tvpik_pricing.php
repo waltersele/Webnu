@@ -3,7 +3,7 @@
 return [
 
     /*
-    | Tarifa TVPik Profesional (paridad con tvpik.es).
+    | Tarifa TVPik Profesional (la misma que cobra TVPik, app.tvpik.com).
     | Precio unitario según el total de pantallas en la suscripción (2–20).
     | Ejemplos: 3×8 € = 24 € · 5×7 € = 35 € · 10×6 € = 60 €
     */

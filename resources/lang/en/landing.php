@@ -456,7 +456,7 @@ return [
                 '<strong>1 TVPik screen</strong> included in the price',
                 'Automatic TV sync',
                 'Priority support',
-                'More screens via TVPik tiers (€8/7/6)',
+                'More screens, €6 to €8 each depending on how many',
             ],
         ],
         'franchise' => [
