@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->singleton(\App\Services\Ai\AiUsage::class);
         //Cashier::ignoreMigrations();
         //Cashier::useCurrency('eur', '€');
 

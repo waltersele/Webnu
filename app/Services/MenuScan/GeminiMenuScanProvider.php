@@ -4,6 +4,7 @@ namespace App\Services\MenuScan;
 
 use App\Contracts\MenuScanProvider;
 use App\PlatformSetting;
+use App\Services\Ai\AiUsage;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ConnectException;
@@ -179,6 +180,8 @@ class GeminiMenuScanProvider implements MenuScanProvider
                     'server_error'
                 );
             }
+
+            app(AiUsage::class)->record($body, PlatformSetting::geminiModel());
 
             $blockReason = $body['promptFeedback']['blockReason'] ?? null;
             if ($blockReason) {

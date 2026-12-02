@@ -3,6 +3,7 @@
 namespace App\Services\CartaExpress;
 
 use App\PlatformSetting;
+use App\Services\Ai\AiUsage;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -49,6 +50,7 @@ class GeminiPlaceSearch
 
             if ($response->successful()) {
                 $body = $response->json();
+                app(AiUsage::class)->record(is_array($body) ? $body : null, $model, true);
                 break;
             }
 

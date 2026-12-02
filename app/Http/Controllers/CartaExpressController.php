@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CartaExpress\BudgetReachedException;
 use App\Services\CartaExpress\CartaExpressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,8 @@ class CartaExpressController extends Controller
 
         try {
             return response()->json($this->service->search($data['name'], (string) ($data['city'] ?? '')));
+        } catch (BudgetReachedException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
         } catch (\Throwable $e) {
             Log::warning('carta-express: búsqueda fallida', ['error' => $e->getMessage()]);
 
@@ -49,6 +52,8 @@ class CartaExpressController extends Controller
 
         try {
             return response()->json($this->service->build($data['id']));
+        } catch (BudgetReachedException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
         } catch (\InvalidArgumentException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
@@ -56,5 +61,61 @@ class CartaExpressController extends Controller
 
             return response()->json(['message' => 'No hemos podido montar tu carta ahora mismo. Prueba en un momento.'], 503);
         }
+    }
+
+    /** Fotos (hasta 4, hechas con el móvil o subidas) o un PDF de la carta. */
+    public function upload(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => 'required|string|min:2|max:120',
+            'id' => ['nullable', 'string', 'regex:/^[a-f0-9]{20}$/'],
+            'files' => 'required|array|min:1|max:4',
+            'files.*' => 'required|file|max:10240|mimetypes:image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf',
+        ], [
+            'files.required' => 'Haz una foto a tu carta o sube el PDF.',
+            'files.max' => 'Sube como mucho 4 fotos.',
+            'files.*.max' => 'Cada archivo puede pesar como mucho 10 MB.',
+            'files.*.mimetypes' => 'Sube fotos (JPG, PNG, WEBP o HEIC) o un PDF.',
+        ]);
+
+        $files = $request->file('files');
+        $pdfs = array_filter($files, fn ($f) => $f->getMimeType() === 'application/pdf');
+        if ($pdfs !== [] && count($files) > 1) {
+            return response()->json(['message' => 'Sube un solo PDF, o hasta 4 fotos.'], 422);
+        }
+        $total = array_sum(array_map(fn ($f) => (int) $f->getSize(), $files));
+        if ($pdfs === [] && $total > 18 * 1024 * 1024) {
+            return response()->json(['message' => 'Las fotos pesan demasiado juntas. Prueba con menos fotos.'], 422);
+        }
+
+        $paths = [];
+        foreach ($files as $file) {
+            $path = tempnam(sys_get_temp_dir(), 'carta-up');
+            $file->move(dirname($path), basename($path));
+            $paths[] = $path;
+        }
+
+        try {
+            $result = $this->service->fromUpload($data['name'], $data['id'] ?? null, $paths);
+        } catch (BudgetReachedException $e) {
+            foreach ($paths as $path) {
+                @unlink($path);
+            }
+
+            return response()->json(['message' => $e->getMessage()], 503);
+        } catch (\Throwable $e) {
+            foreach ($paths as $path) {
+                @unlink($path);
+            }
+            Log::warning('carta-express: no se pudo leer la carta subida', ['error' => $e->getMessage()]);
+
+            return response()->json(['message' => 'No hemos podido montar tu carta ahora mismo. Prueba en un momento.'], 503);
+        }
+
+        if ($result['status'] === 'unreadable') {
+            return response()->json(['message' => 'No hemos podido leer la carta en la foto. Prueba con más luz, más cerca y la carta entera en la imagen.'], 422);
+        }
+
+        return response()->json($result);
     }
 }

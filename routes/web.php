@@ -411,6 +411,7 @@ foreach (array_keys(config('seo_landings', [])) as $seoLandingSlug) {
 Route::get('tu-carta-gratis', 'CartaExpressController@show')->name('carta-express');
 Route::post('tu-carta-gratis/buscar', 'CartaExpressController@search')->middleware('throttle:carta-express-search')->name('carta-express.search');
 Route::post('tu-carta-gratis/crear', 'CartaExpressController@build')->middleware('throttle:carta-express-build')->name('carta-express.build');
+Route::post('tu-carta-gratis/foto', 'CartaExpressController@upload')->middleware('throttle:carta-express-build')->name('carta-express.upload');
 
 // Hub público del owner: /@{ownerSlug}
 Route::get('@{ownerSlug}', 'PagesController@ownerHub')
