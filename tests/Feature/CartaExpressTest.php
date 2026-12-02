@@ -357,4 +357,16 @@ class CartaExpressTest extends TestCase
         $this->assertSame(['50,00', '55,00', '70,00'], array_column($json['menus'], 'price'));
         Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '_EN_'));
     }
+
+    public function test_too_many_searches_get_a_spanish_message(): void
+    {
+        $this->fake([$this->place()]);
+        for ($i = 0; $i < 20; $i++) {
+            $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza'])->assertOk();
+        }
+
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza'])
+            ->assertStatus(429)
+            ->assertJsonPath('message', 'Has hecho muchas búsquedas seguidas. Espera un minuto y vuelve a intentarlo.');
+    }
 }
