@@ -1,0 +1,124 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Company;
+use App\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class ShoowTableReservationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function company(array $extra = []): Company
+    {
+        $user = User::create(['name' => 'Dueño', 'email' => 'dueno'.uniqid().'@test.com', 'password' => Hash::make('password')]);
+
+        $company = Company::create([
+            'name' => 'La Brasa',
+            'slug' => 'la-brasa-'.$user->id,
+            'template' => 'pasion',
+            'menu_type' => 1,
+            'enabled' => true,
+            'reservation' => true,
+            'email' => 'reservas@labrasa.test',
+            'user_id' => $user->id,
+            ...$extra,
+        ]);
+
+        return $company;
+    }
+
+    /** @return array<string, mixed> */
+    private function form(Company $company, array $extra = []): array
+    {
+        return [
+            'company_id' => $company->id,
+            'name' => 'Pedro Sanz',
+            'phone' => '612345678',
+            'email' => 'pedro@example.com',
+            'date' => now()->addDays(2)->toDateString(),
+            'hour' => '21:00',
+            'party_size' => 4,
+            ...$extra,
+        ];
+    }
+
+    public function test_connected_company_sends_the_request_to_shoow(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'pending'], 201)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->post(route('table_reservation'), $this->form($company))
+            ->assertSessionHas('table-reservation-ok');
+
+        Http::assertSent(function (HttpRequest $request) {
+            return $request->url() === 'https://shoow.app/api/v1/shoow/booking-requests'
+                && $request->hasHeader('Authorization', 'Bearer sk_test_1234567890abc')
+                && $request['source'] === 'webnu'
+                && $request['time'] === '21:00'
+                && $request['party_size'] === 4
+                && str_starts_with((string) $request['external_id'], 'webnu-');
+        });
+        Mail::assertNothingSent();
+    }
+
+    public function test_shoow_failure_falls_back_to_the_email(): void
+    {
+        Http::fake(['shoow.app/*' => Http::response(['error' => 'x'], 500)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->post(route('table_reservation'), $this->form($company))->assertSessionHas('table-reservation-ok');
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_destination_email_comes_from_the_company_not_the_form(): void
+    {
+        Http::fake();
+        $company = $this->company();
+
+        $this->post(route('table_reservation'), $this->form($company, ['company_email' => 'victima@example.com']))
+            ->assertSessionHas('table-reservation-ok');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_company_without_reservations_is_refused(): void
+    {
+        $company = $this->company(['reservation' => false]);
+
+        $this->post(route('table_reservation'), $this->form($company))->assertSessionHas('table-reservation-failure');
+    }
+
+    public function test_past_date_and_missing_company_are_invalid(): void
+    {
+        $company = $this->company();
+
+        $this->post(route('table_reservation'), $this->form($company, ['date' => now()->subDay()->toDateString()]))->assertSessionHasErrors('date');
+        $this->post(route('table_reservation'), $this->form($company, ['company_id' => null]))->assertSessionHasErrors('company_id');
+    }
+
+    public function test_key_is_stored_encrypted_and_hidden(): void
+    {
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $raw = DB::table('companies')->where('id', $company->id)->value('shoow_api_key');
+        $this->assertNotSame('sk_test_1234567890abc', $raw);
+        $this->assertSame('sk_test_1234567890abc', $company->fresh()->shoow_api_key);
+        $this->assertArrayNotHasKey('shoow_api_key', $company->fresh()->toArray());
+    }
+}

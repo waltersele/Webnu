@@ -16,7 +16,10 @@ class Company extends Model
         'menu_favorites_enabled' => true,
     ];
 
+    protected $hidden = ['shoow_api_key'];
+
     protected $casts = [
+        'shoow_api_key' => 'encrypted',
         'theme_settings' => 'array',
         'enabled_locales' => 'array',
         'daily_highlights' => 'array',
