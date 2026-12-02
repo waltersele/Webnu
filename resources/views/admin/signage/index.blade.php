@@ -86,7 +86,7 @@
             ])
             <div class="card-body">
                 <p class="text-muted mb-1">Plus (19,90 €/mes) incluye carta + 1 pantalla. Pro + TV desde 2 pantallas (ej. 25,90 €/mes con 2 TVs).</p>
-                <p class="text-muted small mb-0">Más pantallas: tramos TVPik 8/7/6 € (misma tarifa que tvpik.es).</p>
+                <p class="text-muted small mb-0">Más pantallas: de 2 a 3, 8 € cada una; de 4 a 5, 7 €; de 6 a 20, 6 €.</p>
                 <div class="input-group mb-3">
                     <input type="text" class="form-control" readonly value="••••••••••••••••••••••••••••••••">
                     <button type="button" class="btn btn-outline-primary" disabled>Copiar</button>

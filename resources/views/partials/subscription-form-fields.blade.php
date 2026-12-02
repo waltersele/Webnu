@@ -65,7 +65,7 @@
         @endfor
     </select>
     <p class="form-text text-muted mb-1" id="tvpik-pricing-hint">
-        Tarifa TVPik: 2–3 pantallas 8 €/ud · 4–5 a 7 €/ud · 6–20 a 6 €/ud (misma que tvpik.es).
+        Pantallas TVPik: de 2 a 3 pantallas, 8 € cada una; de 4 a 5, 7 €; de 6 a 20, 6 €.
     </p>
     <p class="form-text mb-0"><strong id="tvpik-quote-line" class="text-primary"></strong></p>
 </div>

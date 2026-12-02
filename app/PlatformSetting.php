@@ -495,7 +495,7 @@ class PlatformSetting extends Model
             return rtrim(trim($fromDb), '/');
         }
 
-        return rtrim((string) static::envValue('TVPIK_WEB_URL', 'https://tvpik.es'), '/');
+        return rtrim((string) static::envValue('TVPIK_WEB_URL', 'https://app.tvpik.com'), '/');
     }
 
     public static function tvpikStubScreens(): bool

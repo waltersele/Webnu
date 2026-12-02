@@ -6,7 +6,7 @@ return [
 
     'app_key' => env('TVPIK_APP_KEY', env('DIGITAL_SIGNAGE_APP_KEY')),
 
-    'web_app_url' => rtrim(env('TVPIK_WEB_URL', 'https://tvpik.es'), '/'),
+    'web_app_url' => rtrim(env('TVPIK_WEB_URL', 'https://app.tvpik.com'), '/'),
 
     'timeout' => (int) env('TVPIK_API_TIMEOUT', 15),
 

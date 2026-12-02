@@ -457,7 +457,7 @@ return [
                 '<strong>1 pantalla TVPik</strong> incluida en el precio',
                 'Sync automático TV',
                 'Soporte prioritario',
-                'Más pantallas con tramos TVPik (8/7/6 €)',
+                'Más pantallas, de 6 a 8 € cada una según cuántas',
             ],
         ],
         'franchise' => [
