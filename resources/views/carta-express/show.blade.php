@@ -50,7 +50,7 @@
                 <h2 class="font-headline text-headline-lg">¡Tu carta ya está montada!</h2>
                 <p class="text-text-muted mt-2" data-ce-done-text></p>
                 <p class="mt-3 mx-auto max-w-md text-sm rounded-xl bg-surface-container-low px-4 py-3" data-ce-missing hidden></p>
-                <p class="text-label-sm text-text-muted mt-2"><span data-ce-from></span>¿No son tus platos? <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_express_wrong_menu" class="text-primary font-semibold">Sube una foto de tu carta</a> y la montamos con IA.</p>
+                <p class="text-label-sm text-text-muted mt-2"><span data-ce-from></span>¿No son tus platos? <button type="button" data-ce-show-upload data-wn-analytics-cta="carta_express_wrong_menu" class="text-primary font-semibold underline">Haz una foto a tu carta</button> y la montamos con IA.</p>
                 <div class="mt-6 mx-auto rounded-[2rem] border border-border-subtle overflow-hidden bg-surface-container-lowest" style="max-width:380px;height:640px">
                     <iframe data-ce-frame title="Vista previa de tu carta" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
                 </div>
@@ -62,9 +62,21 @@
             </div>
 
             <div data-ce-nomenu class="mt-8 p-6 rounded-2xl bg-surface-container-low text-center" hidden>
-                <h2 class="font-headline text-headline-md">No encontramos tu carta en tu web</h2>
-                <p class="text-text-muted mt-2"><span data-ce-nomenu-external></span>Haz una foto a tu carta o sube el PDF y nuestra IA la monta por ti en un momento.</p>
-                <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_express_upload" class="inline-block mt-6 px-10 py-4 bg-primary text-on-primary font-bold rounded-xl">Subir mi carta gratis</a>
+                <h2 class="font-headline text-headline-md" data-ce-nomenu-title>No encontramos tu carta en tu web</h2>
+                <p class="text-text-muted mt-2"><span data-ce-nomenu-external></span>Hazle una foto o sube el PDF y nuestra IA la monta ahora mismo. Si tiene varias páginas, añade hasta 4 fotos.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-3 mt-6">
+                    <label class="px-8 py-4 bg-primary text-on-primary font-bold rounded-xl cursor-pointer">
+                        Hacer foto a mi carta
+                        <input type="file" accept="image/*" capture="environment" data-ce-camera class="ce-file">
+                    </label>
+                    <label class="px-8 py-4 border border-border-subtle rounded-xl font-bold cursor-pointer hover:bg-surface-container-lowest">
+                        Subir fotos o PDF
+                        <input type="file" accept="image/*,application/pdf" multiple data-ce-files class="ce-file">
+                    </label>
+                </div>
+                <ul data-ce-picked class="ce-picked" hidden></ul>
+                <button type="button" data-ce-upload class="mt-4 px-10 py-4 bg-primary text-on-primary font-bold rounded-xl disabled:opacity-50" hidden>Montar mi carta</button>
+                <p class="text-label-sm text-text-muted mt-4">Usamos las fotos solo para leer tu carta y no las guardamos.</p>
             </div>
         </section>
     @endif
@@ -93,6 +105,10 @@
     .ce-card__nolink { color: #94a3b8; }
     .ce-card__pick { grid-column: 1 / -1; padding: 12px; border-radius: 12px; border: 0; background: #1d4ed8; color: #fff; font-weight: 700; cursor: pointer; }
     .ce-card__pick:hover { opacity: .9; }
+    .ce-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .ce-picked { list-style: none; padding: 0; margin: 16px auto 0; max-width: 420px; text-align: left; }
+    .ce-picked li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; margin-top: 6px; font-size: 14px; }
+    .ce-picked button { border: 0; background: transparent; color: #64748b; cursor: pointer; font-size: 18px; line-height: 1; }
     .ce-none { width: 100%; padding: 12px; border-radius: 12px; border: 1px dashed #cbd5e1; background: transparent; color: #475569; font-weight: 600; cursor: pointer; }
     @media (min-width: 640px) { .ce-card { grid-template-columns: 88px 1fr auto; } .ce-card__media { width: 88px; height: 88px; } .ce-card__pick { grid-column: auto; padding: 12px 18px; } }
 </style>
@@ -114,6 +130,66 @@
         return data;
     }
     function track(name) { try { window.plausible && window.plausible(name); } catch (e) {} }
+
+    // Fotos o PDF de la carta, hechas con el móvil o subidas.
+    let picked = [];
+    let lastPlace = null;
+    const pickedList = $('[data-ce-picked]');
+    const uploadBtn = $('[data-ce-upload]');
+    function renderPicked() {
+        pickedList.innerHTML = '';
+        picked.forEach((f, i) => {
+            const li = el('li');
+            li.appendChild(el('span', '', (f.type === 'application/pdf' ? 'PDF: ' : 'Foto ' + (i + 1) + ': ') + f.name.slice(0, 40)));
+            const rm = el('button', '', '×'); rm.type = 'button'; rm.setAttribute('aria-label', 'Quitar');
+            rm.addEventListener('click', () => { picked.splice(i, 1); renderPicked(); });
+            li.appendChild(rm);
+            pickedList.appendChild(li);
+        });
+        pickedList.hidden = uploadBtn.hidden = picked.length === 0;
+        $('[data-ce-camera]').closest('label').firstChild.textContent = picked.length ? 'Añadir otra foto ' : 'Hacer foto a mi carta ';
+    }
+    function addFiles(list) {
+        for (const f of list) {
+            if (f.type === 'application/pdf') { picked = [f]; break; }
+            if (picked.some((p) => p.type === 'application/pdf')) picked = [];
+            if (picked.length < 4) picked.push(f);
+        }
+        renderPicked();
+    }
+    $('[data-ce-camera]').addEventListener('change', (ev) => { addFiles(ev.target.files); ev.target.value = ''; });
+    $('[data-ce-files]').addEventListener('change', (ev) => { addFiles(ev.target.files); ev.target.value = ''; });
+    function showUpload(title) {
+        $('[data-ce-done]').hidden = true;
+        if (title) $('[data-ce-nomenu-title]').textContent = title;
+        $('[data-ce-nomenu]').hidden = false;
+        $('[data-ce-nomenu]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    root.querySelectorAll('[data-ce-show-upload]').forEach((b) => b.addEventListener('click', () => { $('[data-ce-nomenu-external]').textContent = ''; showUpload('Haz una foto a tu carta'); }));
+    uploadBtn.addEventListener('click', async () => {
+        if (!picked.length) return;
+        const fd = new FormData();
+        fd.append('name', (lastPlace && lastPlace.name) || $('#ce-name').value || 'Mi restaurante');
+        if (lastPlace && lastPlace.id) fd.append('id', lastPlace.id);
+        picked.forEach((f) => fd.append('files[]', f));
+        uploadBtn.disabled = true;
+        $('[data-ce-nomenu]').hidden = true;
+        say('Leyendo tu carta… (puede tardar hasta un minuto)');
+        track('carta_express_upload');
+        try {
+            const res = await fetch(@json(route('carta-express.upload')), { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token }, body: fd });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || (data.errors ? Object.values(data.errors)[0][0] : 'Algo ha fallado. Prueba otra vez.'));
+            say('');
+            picked = []; renderPicked();
+            showResult(data);
+        } catch (e) {
+            say(e.message);
+            $('[data-ce-nomenu]').hidden = false;
+        } finally {
+            uploadBtn.disabled = false;
+        }
+    });
 
     $('[data-ce-search]').addEventListener('submit', async (ev) => {
         ev.preventDefault();
@@ -159,7 +235,7 @@
             });
             const none = el('button', 'ce-none', 'No es ninguno de estos');
             none.type = 'button';
-            none.addEventListener('click', () => { results.hidden = true; $('[data-ce-attribution]').hidden = true; say(''); $('[data-ce-nomenu]').hidden = false; });
+            none.addEventListener('click', () => { lastPlace = null; results.hidden = true; $('[data-ce-attribution]').hidden = true; say(''); $('[data-ce-nomenu-external]').textContent = ''; showUpload('Haz una foto a tu carta'); });
             results.appendChild(none);
             results.hidden = false;
             if (data.attribution_html) {
@@ -170,6 +246,7 @@
     });
 
     async function build(r) {
+        lastPlace = r;
         results.hidden = true;
         $('[data-ce-attribution]').hidden = true;
         say('Montando la carta de ' + r.name + '… (puede tardar hasta un minuto)');
@@ -177,35 +254,39 @@
         try {
             const data = await post(@json(route('carta-express.build')), { id: r.id });
             say('');
-            const externalHost = data.external_menu_url ? data.external_menu_url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
-            if (data.status === 'no_menu') {
-                $('[data-ce-nomenu-external]').textContent = externalHost ? 'Tu carta está en otra aplicación (' + externalHost + ') que no podemos leer. ' : '';
-                $('[data-ce-nomenu]').hidden = false;
-                return;
-            }
-            const menusText = data.menus ? data.menus + (data.menus === 1 ? ' menú' : ' menús') : '';
-            $('[data-ce-done-text]').textContent = (data.carta_found === false
-                ? menusText
-                : data.products + ' platos' + (menusText ? ' y ' + menusText : '')) + ' de ' + data.name + ', listos con su QR.';
-            const missing = $('[data-ce-missing]');
-            missing.hidden = data.carta_found !== false;
-            missing.textContent = data.carta_found === false
-                ? 'Hemos montado tus menús, pero no tu carta' + (externalHost ? ': está en otra aplicación (' + externalHost + ') que no podemos leer' : '') + '. Al quedártela, sube una foto o el PDF de la carta y la IA la añade.'
-                : '';
-            const from = $('[data-ce-from]');
-            from.textContent = '';
-            if (data.menu_url) {
-                from.append((data.carta_found === false ? 'Menús leídos de ' : 'Carta leída de '));
-                const a = el('a', '', data.menu_url.replace(/^https?:\/\//, '').slice(0, 70)); a.href = data.menu_url; a.target = '_blank'; a.rel = 'noopener nofollow';
-                from.appendChild(a);
-                from.append('. ');
-            }
-            $('[data-ce-frame]').src = data.public_url;
-            $('[data-ce-claim]').href = data.claim_url;
-            $('[data-ce-open]').href = data.public_url;
-            $('[data-ce-done]').hidden = false;
-            track('carta_express_ready');
+            showResult(data);
         } catch (e) { say(e.message); }
+    }
+
+    function showResult(data) {
+        const externalHost = data.external_menu_url ? data.external_menu_url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
+        if (data.status === 'no_menu') {
+            $('[data-ce-nomenu-external]').textContent = externalHost ? 'Tu carta está en otra aplicación (' + externalHost + ') que no podemos leer. ' : '';
+            showUpload('No encontramos tu carta en tu web');
+            return;
+        }
+        const menusText = data.menus ? data.menus + (data.menus === 1 ? ' menú' : ' menús') : '';
+        $('[data-ce-done-text]').textContent = (data.carta_found === false
+            ? menusText
+            : data.products + ' platos' + (menusText ? ' y ' + menusText : '')) + ' de ' + data.name + ', listos con su QR.';
+        const missing = $('[data-ce-missing]');
+        missing.hidden = data.carta_found !== false;
+        missing.textContent = data.carta_found === false
+            ? 'Hemos montado tus menús, pero no tu carta' + (externalHost ? ': está en otra aplicación (' + externalHost + ') que no podemos leer' : '') + '. Al quedártela, sube una foto o el PDF de la carta y la IA la añade.'
+            : '';
+        const from = $('[data-ce-from]');
+        from.textContent = '';
+        if (data.menu_url) {
+            from.append((data.carta_found === false ? 'Menús leídos de ' : 'Carta leída de '));
+            const a = el('a', '', data.menu_url.replace(/^https?:\/\//, '').slice(0, 70)); a.href = data.menu_url; a.target = '_blank'; a.rel = 'noopener nofollow';
+            from.appendChild(a);
+            from.append('. ');
+        }
+        $('[data-ce-frame]').src = data.public_url;
+        $('[data-ce-claim]').href = data.claim_url;
+        $('[data-ce-open]').href = data.public_url;
+        $('[data-ce-done]').hidden = false;
+        track('carta_express_ready');
     }
 })();
 </script>

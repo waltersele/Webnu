@@ -2,6 +2,7 @@
 
 namespace App\Services\CartaExpress;
 
+use App\Services\Ai\AiUsage;
 use App\Services\MenuScan\GeminiMenuScanProvider;
 use App\Services\MenuScan\MenuScanResult;
 use App\Services\PreAlta\PreAltaIngestService;
@@ -37,7 +38,16 @@ class CartaExpressService
         private GeminiPlaceSearch $search,
         private PreAltaIngestService $preAlta,
         private PublicUrlGuard $urls,
+        private AiUsage $usage,
     ) {}
+
+    /** Tope de gasto diario alcanzado: no se hacen más llamadas a la IA hasta mañana. */
+    private function ensureBudget(): void
+    {
+        if ($this->usage->publicBudgetReached()) {
+            throw new BudgetReachedException('Hoy se han montado muchas cartas y hemos llegado al límite diario. Vuelve mañana o regístrate gratis y sube tu carta desde tu panel.');
+        }
+    }
 
     public function available(): bool
     {
@@ -50,7 +60,12 @@ class CartaExpressService
     public function search(string $name, string $city = ''): array
     {
         $key = 'carta-express:search:' . md5(Str::lower(trim($name)) . '|' . Str::lower(trim($city)));
-        $found = Cache::remember($key, now()->addMinutes(self::CACHE_MINUTES), fn () => $this->search->search($name, $city));
+        $found = Cache::get($key);
+        if (! is_array($found)) {
+            $this->ensureBudget();
+            $found = $this->usage->as('carta_express_search', fn () => $this->search->search($name, $city));
+            Cache::put($key, $found, now()->addMinutes(self::CACHE_MINUTES));
+        }
 
         $results = [];
         foreach ($found['results'] as $place) {
@@ -78,12 +93,52 @@ class CartaExpressService
         }
 
         $name = trim((string) ($place['name'] ?? '')) ?: 'Mi restaurante';
-        [$source, $sections, $menuUrl, $menus, $externalMenu] = ! empty($place['website']) ? $this->menuFromWebsite((string) $place['website']) : [null, [], null, [], null];
+        if (! empty($place['website'])) {
+            $this->ensureBudget();
+        }
+        [$source, $sections, $menuUrl, $menus, $externalMenu] = ! empty($place['website'])
+            ? $this->usage->as('carta_express_web', fn () => $this->menuFromWebsite((string) $place['website']))
+            : [null, [], null, [], null];
 
         if ($sections === [] && $menus === []) {
             return ['status' => 'no_menu', 'name' => $name, 'external_menu_url' => $externalMenu];
         }
 
+        return $this->createPreAlta($name, $place, $source, $sections, $menus, $menuUrl, $externalMenu);
+    }
+
+    /**
+     * Carta a partir de las fotos o el PDF que sube el propio restaurante (o hace con el móvil).
+     *
+     * @param  list<string>  $paths  archivos temporales (se borran al terminar)
+     * @return array<string, mixed>
+     */
+    public function fromUpload(string $name, ?string $placeId, array $paths): array
+    {
+        $this->ensureBudget();
+        $place = $placeId ? Cache::get('carta-express:place:' . $placeId) : null;
+        $place = is_array($place) ? $place : [];
+        $name = trim($name) ?: (trim((string) ($place['name'] ?? '')) ?: 'Mi restaurante');
+
+        $isPdf = $paths !== [] && mime_content_type($paths[0]) === 'application/pdf';
+        try {
+            $result = $this->usage->as('carta_express_photo', fn () => app(GeminiMenuScanProvider::class)->scan($paths));
+        } finally {
+            foreach ($paths as $path) {
+                @unlink($path);
+            }
+        }
+
+        if (! $result->hasContent()) {
+            return ['status' => 'unreadable', 'name' => $name];
+        }
+
+        return $this->createPreAlta($name, $place, $isPdf ? 'upload_pdf' : 'upload_photo', $result->sections, $result->menus, null, null);
+    }
+
+    /** @return array<string, mixed> */
+    private function createPreAlta(string $name, array $place, ?string $source, array $sections, array $menus, ?string $menuUrl, ?string $externalMenu): array
+    {
         $created = $this->preAlta->ingest([
             'restaurant_name' => $name,
             'sections' => $sections,
@@ -95,7 +150,7 @@ class CartaExpressService
                 'external_menu_url' => $externalMenu,
                 'website' => $place['website'] ?? null,
                 'address' => $place['address'] ?? null,
-                'found_with' => 'gemini_google_search',
+                'found_with' => $place !== [] ? 'gemini_google_search' : null,
             ],
         ]);
 
