@@ -155,7 +155,7 @@ class GeminiMenuScanProvider implements MenuScanProvider
         }
 
         return $this->scanParts([
-            ['text' => "Texto extraído de la web de un restaurante. Usa solo la carta que aparezca aquí:\n\n" . $text],
+            ['text' => "Texto extraído de la web de un restaurante (puede incluir varias páginas). Usa solo la carta y los menús que aparezcan aquí:\n\n" . $text],
             ['text' => $this->buildPrompt()],
         ], $apiKey);
     }
@@ -195,12 +195,12 @@ class GeminiMenuScanProvider implements MenuScanProvider
                 $decoded = json_decode($this->extractJsonFromText($text), true);
             }
 
-            if (! is_array($decoded) || ! isset($decoded['sections'])) {
+            if (! is_array($decoded) || (! isset($decoded['sections']) && ! isset($decoded['menus']))) {
                 return MenuScanResult::failed('La respuesta de Gemini no tiene el formato esperado. Prueba gemini-2.0-flash en Plataforma → Escaneo IA.', $this->name());
             }
 
-            $result = MenuScanResult::fromSections($decoded['sections'], $this->name());
-            if (! $result->isSuccess()) {
+            $result = MenuScanResult::fromSections($decoded['sections'] ?? [], $this->name(), false, $decoded['menus'] ?? []);
+            if (! $result->hasContent()) {
                 return MenuScanResult::failed('No se detectaron platos en la carta.', $this->name());
             }
 
@@ -434,7 +434,7 @@ class GeminiMenuScanProvider implements MenuScanProvider
 
     protected function extractJsonFromText(string $text): string
     {
-        if (preg_match('/\{[\s\S]*"sections"[\s\S]*\}/', $text, $m)) {
+        if (preg_match('/\{[\s\S]*"(sections|menus)"[\s\S]*\}/', $text, $m)) {
             return $m[0];
         }
 
@@ -445,10 +445,16 @@ class GeminiMenuScanProvider implements MenuScanProvider
     {
         return <<<'PROMPT'
 Eres un asistente que digitaliza cartas de restaurante en español.
-Devuelve SOLO un JSON válido con esta estructura: {"sections":[{"name":"Nombre sección","products":[{"name":"Plato","description":"","price_unit":"12,50","price_portion":"","allergens":[]}]}]}
-Extrae TODAS las secciones y platos visibles. Precios en formato español (12,50) sin €.
+Devuelve SOLO un JSON válido con esta estructura:
+{"sections":[{"name":"Nombre sección","products":[{"name":"Plato","description":"","price_unit":"12,50","price_portion":"","allergens":[]}]}],
+ "menus":[{"name":"Menú del día","price":"15,00","subtitle":"","includes":"Pan, bebida y postre","sections":[{"name":"Primeros","items":["Plato 1","Plato 2"]}]}]}
+Distingue dos cosas:
+- "sections" es la CARTA: platos y bebidas que se piden sueltos, cada uno con su propio precio.
+- "menus" son los MENÚS DE PRECIO CERRADO (menú del día, menú degustación, menú infantil, menús para grupos o eventos): un precio para todo el menú y una lista de platos sin precio propio. El precio va en "price" del menú; los platos van en "items" de sus secciones (Entrantes, Principales, Postres…). NUNCA pongas el precio de un menú en sus platos ni metas los platos de un menú en "sections".
+Si la información aparece en varios idiomas, usa solo la versión en español (si no hay español, usa la que haya).
+Extrae TODAS las secciones, platos y menús visibles. Precios en formato español (12,50) sin €.
 En "allergens" incluye solo alérgenos que aparezcan explícitos en la carta (iconos, leyenda o texto): Gluten, Crustáceos, Huevos, Pescados, Cacahuetes, Soja, Lácteos, Frutos secos, Apio, Mostaza, Sésamo, Sulfitos, Altramuz, Moluscos. Array vacío si no hay información.
-No inventes platos ni alérgenos. Si no hay precio claro, price_unit vacío.
+No inventes platos, precios ni alérgenos. Si no hay precio claro, price_unit vacío. Si no hay carta, "sections" vacío; si no hay menús, "menus" vacío.
 PROMPT;
     }
 
@@ -586,8 +592,32 @@ PROMPT;
                         'required' => ['name', 'products'],
                     ],
                 ],
+                'menus' => [
+                    'type' => 'array',
+                    'items' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'name' => ['type' => 'string'],
+                            'price' => ['type' => 'string'],
+                            'subtitle' => ['type' => 'string'],
+                            'includes' => ['type' => 'string'],
+                            'sections' => [
+                                'type' => 'array',
+                                'items' => [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'name' => ['type' => 'string'],
+                                        'items' => ['type' => 'array', 'items' => ['type' => 'string']],
+                                    ],
+                                    'required' => ['name', 'items'],
+                                ],
+                            ],
+                        ],
+                        'required' => ['name', 'price', 'sections'],
+                    ],
+                ],
             ],
-            'required' => ['sections'],
+            'required' => ['sections', 'menus'],
         ];
     }
 }

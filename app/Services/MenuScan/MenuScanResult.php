@@ -13,6 +13,14 @@ class MenuScanResult
     /** @var array<int, array{name: string, products: array<int, array<string, mixed>>}> */
     public $sections = [];
 
+    /**
+     * Menús de precio cerrado (menú del día, degustación, grupos…): su precio es del menú,
+     * no de cada plato.
+     *
+     * @var array<int, array{name: string, price: string, subtitle: ?string, includes: ?string, sections: array<int, array{name: string, items: array<int, string>}>}>
+     */
+    public $menus = [];
+
     /** @var string|null */
     public $errorMessage;
 
@@ -22,10 +30,11 @@ class MenuScanResult
     /** @var array<int, string> */
     public $warnings = [];
 
-    public static function fromSections(array $sections, string $provider, bool $fallbackUsed = false): self
+    public static function fromSections(array $sections, string $provider, bool $fallbackUsed = false, array $menus = []): self
     {
         $result = new self();
         $result->sections = self::normalizeSections($sections);
+        $result->menus = self::normalizeMenus($menus);
         $result->provider = $provider;
         $result->fallbackUsed = $fallbackUsed;
 
@@ -56,6 +65,12 @@ class MenuScanResult
     public function isSuccess(): bool
     {
         return $this->errorMessage === null && count($this->sections) > 0;
+    }
+
+    /** Hay carta o menús (para quien sabe importar ambos, como «Tu carta en 1 minuto»). */
+    public function hasContent(): bool
+    {
+        return $this->errorMessage === null && (count($this->sections) > 0 || count($this->menus) > 0);
     }
 
     public function toParsedMenu(): array
@@ -124,6 +139,82 @@ class MenuScanResult
         }
 
         return $normalized;
+    }
+
+    /**
+     * @param mixed $menus
+     * @return array<int, array{name: string, price: string, subtitle: ?string, includes: ?string, sections: array<int, array{name: string, items: array<int, string>}>}>
+     */
+    public static function normalizeMenus($menus): array
+    {
+        if (! is_array($menus)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($menus as $menu) {
+            if (! is_array($menu)) {
+                continue;
+            }
+            $name = trim((string) ($menu['name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+            $sections = [];
+            foreach ($menu['sections'] ?? [] as $section) {
+                if (! is_array($section)) {
+                    continue;
+                }
+                $items = [];
+                foreach ($section['items'] ?? [] as $item) {
+                    $label = trim((string) (is_array($item) ? ($item['name'] ?? $item['label'] ?? '') : $item));
+                    if ($label !== '') {
+                        $items[] = mb_substr($label, 0, 255);
+                    }
+                }
+                if ($items !== []) {
+                    $sections[] = [
+                        'name' => mb_substr(trim((string) ($section['name'] ?? '')) ?: 'Platos', 0, 255),
+                        'items' => $items,
+                    ];
+                }
+            }
+            if ($sections === []) {
+                continue;
+            }
+            $normalized[] = [
+                'name' => mb_substr($name, 0, 255),
+                'price' => self::normalizePrice($menu['price'] ?? ''),
+                'subtitle' => mb_substr(trim((string) ($menu['subtitle'] ?? '')), 0, 140) ?: null,
+                'includes' => mb_substr(trim((string) ($menu['includes'] ?? '')), 0, 200) ?: null,
+                'sections' => $sections,
+            ];
+        }
+
+        return $normalized;
+    }
+
+    /** Número de platos: los de la carta y los de cada menú. */
+    public static function countItems(array $sections, array $menus = []): int
+    {
+        $count = array_sum(array_map(fn ($s) => count($s['products'] ?? []), $sections));
+        foreach ($menus as $menu) {
+            $count += array_sum(array_map(fn ($s) => count($s['items'] ?? []), $menu['sections'] ?? []));
+        }
+
+        return $count;
+    }
+
+    /** «50,00» → 50.00 (para columnas decimales). */
+    public static function priceToDecimal(string $price): ?float
+    {
+        $price = self::normalizePrice($price);
+        if (preg_match('/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/', $price)) {
+            $price = str_replace('.', '', $price);
+        }
+        $price = str_replace(',', '.', $price);
+
+        return is_numeric($price) && (float) $price >= 0 ? round((float) $price, 2) : null;
     }
 
     public static function normalizePrice($value): string

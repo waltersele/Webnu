@@ -26,6 +26,7 @@ class PreAltaPreviewController extends Controller
         return view('pre-alta.preview', [
             'registration' => $registration,
             'sections' => $sections,
+            'menus' => $registration->menu_json['menus'] ?? [],
             'manifest' => $manifest,
             'mediaBaseUrl' => url('/pre-alta/media/' . $registration->id),
         ]);

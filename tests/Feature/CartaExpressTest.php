@@ -242,4 +242,119 @@ class CartaExpressTest extends TestCase
         $this->assertFalse($guard->allows('http://localhost/carta.pdf'));
         $this->assertTrue($guard->allows('https://8.8.8.8/'));
     }
+
+    private function cartaAndMenus(): MenuScanResult
+    {
+        return MenuScanResult::fromSections([
+            ['name' => 'Tapas', 'products' => [['name' => 'Croquetas', 'price_unit' => '7,90', 'allergens' => []]]],
+        ], 'gemini', false, [
+            ['name' => 'Menú Pimpi', 'price' => '50', 'includes' => 'Bebida', 'sections' => [
+                ['name' => 'Entrantes', 'items' => ['Ensaladilla', 'Berenjenas']],
+                ['name' => 'Principal', 'items' => ['Rabo de toro']],
+            ]],
+        ]);
+    }
+
+    public function test_build_reads_carta_and_group_menus_from_several_pages_and_keeps_them_apart(): void
+    {
+        $prices = fn (string $dish, string $price) => str_repeat("<p>{$dish} {$price} €</p>", 4) . str_repeat('<p>Elaborado al momento con producto de temporada</p>', 5);
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html lang="es"><body><a href="/carta">Carta</a><a href="/menus-grupos">Menús para grupos</a></body></html>', 'text/html'],
+            self::SITE . '/carta' => ['<html lang="es"><body>' . $prices('Croquetas', '7,90') . '</body></html>', 'text/html'],
+            self::SITE . '/menus-grupos' => ['<html lang="es"><body><h2>Menú Pimpi 50 €</h2>' . $prices('Menú', '50') . '</body></html>', 'text/html'],
+        ]);
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) {
+            // Una sola lectura con las dos páginas juntas.
+            $mock->shouldReceive('scanText')->once()
+                ->withArgs(fn ($text) => str_contains($text, 'Croquetas 7,90 €') && str_contains($text, 'Menú Pimpi 50 €'))
+                ->andReturn($this->cartaAndMenus());
+        });
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('products', 4)
+            ->assertJsonPath('menus', 1);
+
+        $json = MenuPreRegistration::firstOrFail()->menu_json;
+        $this->assertSame('7,90', $json['sections'][0]['products'][0]['price_unit']);
+        $this->assertSame('50,00', $json['menus'][0]['price']);
+        $this->assertSame(['Ensaladilla', 'Berenjenas'], $json['menus'][0]['sections'][0]['items']);
+
+        $this->get('/pre-alta/' . MenuPreRegistration::firstOrFail()->public_slug)
+            ->assertOk()
+            ->assertSeeInOrder(['Carta', 'Croquetas', '7,90 €', 'Menús', 'Menú Pimpi', '50,00 €', 'Entrantes', 'Ensaladilla']);
+    }
+
+    public function test_build_works_with_only_set_price_menus(): void
+    {
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html><body><a href="/menu-del-dia">Menú del día</a></body></html>', 'text/html'],
+            self::SITE . '/menu-del-dia' => ['<html><body>' . str_repeat('<p>Menú del día 15,00 €</p>', 4) . str_repeat('<p>Primeros y segundos a elegir</p>', 6) . '</body></html>', 'text/html'],
+        ]);
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) {
+            $mock->shouldReceive('scanText')->once()->andReturn(MenuScanResult::fromSections([], 'gemini', false, [
+                ['name' => 'Menú del día', 'price' => '15,00', 'sections' => [['name' => 'Primeros', 'items' => ['Salmorejo']]]],
+            ]));
+        });
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('products', 1)
+            ->assertJsonPath('menus', 1);
+    }
+
+    public function test_reads_the_spanish_version_and_skips_other_languages(): void
+    {
+        $this->fake([$this->place(['website' => self::SITE . '/en/'])], [
+            self::SITE . '/en/' => ['<html lang="en"><head><link rel="alternate" hreflang="es" href="https://bar-la-plaza.es/es/"></head><body><a href="/en/menu">Our menu</a></body></html>', 'text/html'],
+            self::SITE . '/es/' => ['<html lang="es"><body><a href="/es/carta">Carta</a><a href="/en/menu" hreflang="en">English menu</a><a href="/docs/carta-en.pdf">Menu (English PDF)</a></body></html>', 'text/html'],
+            self::SITE . '/es/carta' => ['<html lang="es"><body>' . str_repeat('<p>Croquetas 7,90 €</p>', 4) . str_repeat('<p>Plato de la casa elaborado al momento</p>', 6) . '</body></html>', 'text/html'],
+        ]);
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) {
+            $mock->shouldNotReceive('scan');
+            $mock->shouldReceive('scanText')->once()->andReturn($this->sections());
+        });
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('menu_url', self::SITE . '/es/carta');
+
+        Http::assertSent(fn (Request $r) => $r->url() === self::SITE . '/es/' && str_starts_with($r->header('Accept-Language')[0] ?? '', 'es-ES'));
+        Http::assertNotSent(fn (Request $r) => $r->url() === self::SITE . '/en/menu');
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'carta-en.pdf'));
+    }
+
+    public function test_group_menu_pdfs_become_menus_and_an_external_carta_app_is_reported(): void
+    {
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html lang="es"><body><a href="https://www.app-de-cartas.example/wal/B107/" title="Ver carta">Ver Carta</a><a href="/cartas/">Cartas</a></body></html>', 'text/html'],
+            self::SITE . '/cartas/' => ['<html lang="es"><body>'
+                . '<a href="/docs/MENUS-GRUPOS_2026_ES.pdf">Menús de grupo</a><a href="/docs/MENUS-GRUPOS_2026_EN_compressed.pdf">Group menus</a>'
+                . '<a href="/docs/MENUS-NAVIDAD_2026_ES.pdf">Menús de Navidad</a></body></html>', 'text/html'],
+            self::SITE . '/docs/MENUS-GRUPOS_2026_ES.pdf' => ['%PDF-1.4 grupos', 'application/pdf'],
+            self::SITE . '/docs/MENUS-NAVIDAD_2026_ES.pdf' => ['%PDF-1.4 navidad', 'application/pdf'],
+        ]);
+        $menu = fn (string $name, string $price) => ['name' => $name, 'price' => $price, 'sections' => [['name' => 'Entrantes', 'items' => ['Ensaladilla']]]];
+        $this->mock(GeminiMenuScanProvider::class, function ($mock) use ($menu) {
+            $mock->shouldReceive('scan')->twice()->andReturn(
+                MenuScanResult::fromSections([], 'gemini', false, [$menu('Menú Pimpi', '50'), $menu('Menú Málaga', '55')]),
+                MenuScanResult::fromSections([], 'gemini', false, [$menu('Menú Navidad', '70')]),
+            );
+            $mock->shouldNotReceive('scanText');
+        });
+
+        $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('menus', 3)
+            ->assertJsonPath('carta_found', false)
+            ->assertJsonPath('external_menu_url', 'https://www.app-de-cartas.example/wal/B107/');
+
+        $json = MenuPreRegistration::firstOrFail()->menu_json;
+        $this->assertSame([], $json['sections']);
+        $this->assertSame(['50,00', '55,00', '70,00'], array_column($json['menus'], 'price'));
+        Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '_EN_'));
+    }
 }
