@@ -109,7 +109,8 @@ return [
         'seo' => false,
         'blog' => false,
         'mcp' => true,
-        'oauth' => false,
+        // Conector de Claude/ChatGPT (claude.ai → Conectores): cada usuario aprueba su asistente.
+        'oauth' => env('SAAS_MODULE_OAUTH', true),
         'ai_usage' => false,
         'health' => true,
     ],
@@ -379,7 +380,8 @@ return [
         'registration_loopback' => true,
         'path' => 'oauth',
         'guard' => 'web',
-        'login_url' => env('SAAS_OAUTH_LOGIN_URL'),
+        // Login de Webnu (con el modal de 2FA); vuelve a «Permitir acceso» al entrar.
+        'login_url' => env('SAAS_OAUTH_LOGIN_URL', '/login'),
         'access_token_minutes' => 60,
         'refresh_token_days' => 30,
     ],

@@ -30,6 +30,8 @@ class CompanySlugService
         // Landings por búsqueda (config/seo_landings.php).
         'traducir-carta-restaurante',
         'tu-carta-gratis',
+        // Conector de Claude (OAuth del MCP).
+        'oauth',
     ];
 
     public function normalize(string $value): string
