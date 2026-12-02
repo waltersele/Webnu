@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\CartaExpress\BudgetReachedException;
 use App\Services\Platform\PlatformAnalyticsRecorder;
 use App\Services\CartaExpress\CartaExpressService;
+use App\Services\CartaExpress\HumanCheck;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -14,12 +15,18 @@ use Illuminate\Support\Facades\Log;
  */
 class CartaExpressController extends Controller
 {
-    public function __construct(private CartaExpressService $service) {}
+    public function __construct(private CartaExpressService $service, private HumanCheck $human) {}
+
+    private function captchaFailed(): JsonResponse
+    {
+        return response()->json(['message' => 'Confirma que no eres un robot y vuelve a intentarlo.', 'captcha' => true], 422);
+    }
 
     public function show(Request $request)
     {
         return view('carta-express.show', [
             'available' => $this->service->available(),
+            'captchaSiteKey' => $this->human->enabled() ? $this->human->siteKey() : null,
             'pageTitle' => 'Tu carta digital en 1 minuto, gratis | Webnu',
             'metaDescription' => 'Escribe el nombre de tu restaurante: lo buscamos en Google y te montamos tu carta digital con QR a partir de tu web. Gratis y sin tarjeta.',
             'canonicalUrl' => url('/tu-carta-gratis'),
@@ -35,6 +42,9 @@ class CartaExpressController extends Controller
             'name' => 'required|string|min:2|max:120',
             'city' => 'nullable|string|max:80',
         ]);
+        if (! $this->human->passes($request)) {
+            return $this->captchaFailed();
+        }
 
         try {
             $this->track('search');
@@ -52,6 +62,9 @@ class CartaExpressController extends Controller
     public function build(Request $request): JsonResponse
     {
         $data = $request->validate(['id' => 'required|string|regex:/^[a-f0-9]{20}$/']);
+        if (! $this->human->passes($request)) {
+            return $this->captchaFailed();
+        }
 
         try {
             $result = $this->service->build($data['id']);
@@ -83,6 +96,10 @@ class CartaExpressController extends Controller
             'files.*.max' => 'Cada archivo puede pesar como mucho 10 MB.',
             'files.*.mimetypes' => 'Sube fotos (JPG, PNG, WEBP o HEIC) o un PDF.',
         ]);
+
+        if (! $this->human->passes($request)) {
+            return $this->captchaFailed();
+        }
 
         $files = $request->file('files');
         $pdfs = array_filter($files, fn ($f) => $f->getMimeType() === 'application/pdf');

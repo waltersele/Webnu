@@ -369,4 +369,35 @@ class CartaExpressTest extends TestCase
             ->assertStatus(429)
             ->assertJsonPath('message', 'Has hecho muchas búsquedas seguidas. Espera un minuto y vuelve a intentarlo.');
     }
+
+    public function test_captcha_is_required_once_when_turnstile_is_configured(): void
+    {
+        \App\PlatformSetting::setValue('turnstile_site_key', '0x4AAAAtest');
+        \App\PlatformSetting::setValue('turnstile_secret', '0x4AAAAsecret');
+        Http::fake(function (Request $request) {
+            if (str_contains($request->url(), 'challenges.cloudflare.com')) {
+                return Http::response(['success' => $request->data()['response'] === 'token-bueno']);
+            }
+
+            return Http::response($this->geminiSearchResponse([$this->place()]));
+        });
+
+        $this->get('/tu-carta-gratis')->assertSee('data-sitekey="0x4AAAAtest"', false);
+
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza'])
+            ->assertStatus(422)->assertJsonPath('captcha', true);
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'captcha' => 'token-malo'])
+            ->assertStatus(422);
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'captcha' => 'token-bueno'])
+            ->assertOk();
+        // Ya verificado: en la misma sesión no se vuelve a pedir.
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'city' => 'Málaga'])->assertOk();
+    }
+
+    public function test_without_turnstile_keys_no_captcha_is_asked(): void
+    {
+        $this->fake([$this->place()]);
+        $this->get('/tu-carta-gratis')->assertDontSee('challenges.cloudflare.com/turnstile', false);
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza'])->assertOk();
+    }
 }
