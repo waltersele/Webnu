@@ -134,6 +134,8 @@ class DeployCheckCommand extends Command
             $this->info('Sitemap: ruta /sitemap.xml registrada');
         }
 
+        $this->ensureOauthKeys();
+
         if ($ok) {
             $this->info('Deploy check completado.');
 
@@ -143,5 +145,35 @@ class DeployCheckCommand extends Command
         $this->error('Deploy check falló con errores críticos.');
 
         return self::FAILURE;
+    }
+
+    /**
+     * Conector de Claude (OAuth del MCP): las claves de firma de Passport viven en storage/
+     * (fuera de git y del despliegue). Si faltan, se generan una vez; nunca se sobrescriben.
+     */
+    private function ensureOauthKeys(): void
+    {
+        if (config('saas.modules.oauth') !== true) {
+            return;
+        }
+        if (filled(env('PASSPORT_PRIVATE_KEY')) && filled(env('PASSPORT_PUBLIC_KEY'))) {
+            $this->info('OAuth (Passport): claves en el entorno');
+
+            return;
+        }
+        $private = \Laravel\Passport\Passport::keyPath('oauth-private.key');
+        $public = \Laravel\Passport\Passport::keyPath('oauth-public.key');
+        if (is_file($private) && is_file($public)) {
+            $this->info('OAuth (Passport): claves OK');
+
+            return;
+        }
+        if (is_file($private) || is_file($public)) {
+            $this->warn('OAuth (Passport): falta una de las dos claves en storage/. No se regeneran solas para no invalidar conexiones: revísalo a mano.');
+
+            return;
+        }
+        $this->call('passport:keys', ['--no-interaction' => true]);
+        $this->info('OAuth (Passport): claves generadas en storage/');
     }
 }

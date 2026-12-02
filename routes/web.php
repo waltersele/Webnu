@@ -420,11 +420,12 @@ Route::get('@{ownerSlug}', 'PagesController@ownerHub')
 
 // Nueva URL pública canónica: /{companySlug}/{menuSlug}
 Route::get('{companySlug}/{menuSlug}', 'PagesController@publicCompanyMenu')
-    ->where('companySlug', '[a-z0-9][a-z0-9-]*')
+    // /oauth/* es del conector de Claude (OAuth del núcleo), no una carta.
+    ->where('companySlug', '(?!oauth\b)[a-z0-9][a-z0-9-]*')
     ->where('menuSlug', '[a-z0-9][a-z0-9-]*')
     ->name('public.company.menu');
 
 // Nueva URL pública canónica: /{companySlug}
 Route::get('{companySlug}', 'PagesController@publicCompanyHub')
-    ->where('companySlug', '[a-z0-9][a-z0-9-]*')
+    ->where('companySlug', '(?!oauth\b)[a-z0-9][a-z0-9-]*')
     ->name('public.company');
