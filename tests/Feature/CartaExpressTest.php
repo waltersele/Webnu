@@ -115,6 +115,18 @@ class CartaExpressTest extends TestCase
             && isset($r->data()['tools'][0]['google_search']));
     }
 
+    public function test_search_cards_have_the_photo_from_the_website_and_a_maps_link(): void
+    {
+        $this->fake([$this->place()], [
+            self::SITE . '/' => ['<html><head><meta property="og:image" content="/img/fachada.jpg"></head><body>Bar</body></html>', 'text/html'],
+        ]);
+
+        $this->postJson('/tu-carta-gratis/buscar', ['name' => 'Bar La Plaza', 'city' => 'Málaga'])
+            ->assertOk()
+            ->assertJsonPath('results.0.image', self::SITE . '/img/fachada.jpg')
+            ->assertJsonPath('results.0.maps_url', 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode('Bar La Plaza Plaza Mayor 1, Málaga'));
+    }
+
     public function test_build_reads_menu_page_text_from_the_website(): void
     {
         $this->fake([$this->place()], [
@@ -129,6 +141,7 @@ class CartaExpressTest extends TestCase
             ->assertOk()
             ->assertJsonPath('status', 'ok')
             ->assertJsonPath('source', 'website_html')
+            ->assertJsonPath('menu_url', self::SITE . '/carta')
             ->assertJsonPath('products', 2);
 
         $this->assertStringContainsString('/pre-alta/', $response->json('public_url'));
@@ -151,7 +164,8 @@ class CartaExpressTest extends TestCase
 
         $this->postJson('/tu-carta-gratis/crear', ['id' => $this->searchAndGetId()])
             ->assertOk()
-            ->assertJsonPath('source', 'website_pdf');
+            ->assertJsonPath('source', 'website_pdf')
+            ->assertJsonPath('menu_url', self::SITE . '/docs/carta.pdf');
     }
 
     public function test_build_reads_menu_photos_when_there_is_no_text_or_pdf(): void
