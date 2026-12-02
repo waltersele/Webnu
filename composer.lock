@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a3be8a725202ad4e5ff90741f1840302",
+    "content-hash": "31b2fb4e7683b85f05060b6e3a088170",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -574,16 +574,16 @@
         },
         {
             "name": "colorful/saas-core",
-            "version": "v0.24.2",
+            "version": "dev-main",
             "source": {
                 "type": "git",
                 "url": "https://github.com/waltersele/colorboilerplate",
-                "reference": "3b9b6fa4c1fbb9687e7ac2b43e4545190069d48a"
+                "reference": "2afda91"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/waltersele/colorboilerplate/zipball/3b9b6fa4c1fbb9687e7ac2b43e4545190069d48a",
-                "reference": "3b9b6fa4c1fbb9687e7ac2b43e4545190069d48a",
+                "url": "https://api.github.com/repos/waltersele/colorboilerplate/zipball/2afda91",
+                "reference": "2afda91",
                 "shasum": ""
             },
             "require": {
@@ -613,6 +613,7 @@
                 "league/flysystem-aws-s3-v3": "Enviar las copias a un almacenamiento S3 como Cloudflare R2.",
                 "spatie/laravel-backup": "Copias propias con verificación (driver de copias \"spatie\")."
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -637,7 +638,7 @@
                 "proprietary"
             ],
             "description": "Núcleo SaaS compartido por los productos de Colorful.",
-            "time": "2026-11-30T20:06:50+00:00"
+            "time": "2026-12-02T16:01:43+00:00"
         },
         {
             "name": "composer/class-map-generator",
@@ -13176,9 +13177,18 @@
             "time": "2025-12-08T11:19:18+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "colorful/saas-core",
+            "version": "dev-main",
+            "alias": "0.26.0",
+            "alias_normalized": "0.26.0.0"
+        }
+    ],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "colorful/saas-core": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
