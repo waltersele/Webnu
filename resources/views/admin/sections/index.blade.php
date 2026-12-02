@@ -563,13 +563,13 @@ $( document ).ready(function() {
     //let sectionCollapseId = $(this).attr('collapse-section-id');
     var full_url = window.location.href;
     var parts = full_url.split("#");
-    if (parts.length > 1){
-        var trgt = parts[1];
-        $('[collapse-section-id='+trgt+']').CardWidget('toggle');
-        //get the top offset of the target anchor
-        var target_offset = $('[collapse-section-id='+trgt+']').offset();
-        //var target_offset = $("#"+trgt).offset();
-        $('html,body').animate({scrollTop: target_offset.top},'slow');
+    if (parts.length > 1 && /^[A-Za-z0-9_-]+$/.test(parts[1])) {
+        // Tras guardar, volver a la sección del ancla (#section-ID).
+        var sectionId = parts[1].replace(/^section-/, '');
+        var $target = $(document.getElementById(sectionId));
+        if ($target.length) {
+            $('html,body').animate({scrollTop: Math.max(0, $target.offset().top - 80)}, 'slow');
+        }
     }
 });
 function togglePortionPriceGroup(prefix, checked) {

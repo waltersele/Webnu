@@ -48,7 +48,7 @@
                 <p class="wn-onb-lead">Vamos a dejar lista la carta de <strong>{{ $company->name }}</strong>. Son {{ $maxStep }} pasos rápidos: diseño, idiomas y QR.</p>
                 <ul class="wn-onb-checklist">
                     @if(!empty($planPresentation['trial_active']))
-                        <li><i class="ri-check-line"></i> <strong>30 días de Pro gratis</strong> — vídeos, traducciones e IA</li>
+                        <li><i class="ri-check-line"></i> <strong>{{ (int) config('plans.trial_days', 14) }} días de Pro gratis</strong> — vídeos, traducciones e IA</li>
                     @else
                         <li><i class="ri-check-line"></i> Sin tarjeta · Plan {{ $plan['label'] ?? 'Gratis' }}</li>
                     @endif
@@ -259,7 +259,7 @@
                         <h3>Escaneo con IA</h3>
                         <p>Foto o PDF de tu carta actual. Detectamos platos y precios automáticamente.</p>
                         @if($scanLimit !== null)
-                            <span class="wn-onb-choice__badge">{{ $scansRemaining }} de {{ $scanLimit }} escaneos correctos
+                            <span class="wn-onb-choice__badge">Te quedan {{ $scansRemaining }} de {{ $scanLimit }} escaneos
                                 @if(($scanPeriod ?? null) === 'monthly') este mes @endif
                             </span>
                         @else

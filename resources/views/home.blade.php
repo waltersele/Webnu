@@ -6,18 +6,18 @@
         <div class="row">
             <div class="col-lg-7">
                 <div class="hero-area-content">
-                    <h1>Totalmente GRATIS durante 30 días. <br>Tu carta digital, en un click. Pruébalo.</h1>
+                    <h1>Totalmente GRATIS durante {{ (int) config('plans.trial_days', 14) }} días. <br>Tu carta digital, en un click. Pruébalo.</h1>
                     <p>Sin costes ocultos, con cambios ilimitados, sin permanencia, y tu código disponible de forma inmediata ¿ A qué esperas ? Tus clientes lo necesitan</p>
                     <a href="#pricing" class="appao-btn">Ver planes</a>
                 </div>
             </div>
             <div class="col-lg-5">
-                <div class="header-form"><i class="icofont icofont-qr-code"></i> Pruébanos GRATIS durante 30 días, sin permanencia.</div>
+                <div class="header-form"><i class="icofont icofont-qr-code"></i> Pruébanos GRATIS durante {{ (int) config('plans.trial_days', 14) }} días, sin permanencia.</div>
                 <form role="form" class="buyMeForm" id="subscription-form" action="{{ route('process_subscription') }}" method="POST">
                     @csrf
 
                     @include('partials.subscription-form-fields')
-                    <button type="submit" class="appao-btn2">Contratar | 30 días GRATIS</button>
+                    <button type="submit" class="appao-btn2">Contratar | {{ (int) config('plans.trial_days', 14) }} días GRATIS</button>
                   </form>
             </div>
         </div>

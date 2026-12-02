@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Company;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
+use App\Services\Auth\TwoFactorLoginGate;
+use App\Support\SelectedCompanyCookie;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Facades\View;
 
 class LoginController extends Controller
 {
@@ -41,20 +41,16 @@ class LoginController extends Controller
             return redirect()->route('account.suspended');
         }
 
-        $ownedCompanies = Company::where('user_id', $user->id)->orderBy('name')->get();
-        $selectedId = Cookie::get('selected_company');
+        // 2FA activado: la contraseña sola no inicia sesión; el login muestra el modal del código.
+        $gate = app(TwoFactorLoginGate::class);
+        if ($gate->requiresCode($user)) {
+            $remember = $request->boolean('remember');
+            Auth::logout();
+            $gate->begin($request, $user, $remember);
 
-        if ($selectedId && $ownedCompanies->contains('id', (int) $selectedId)) {
-            $value = $selectedId;
-        } elseif ($ownedCompanies->isNotEmpty()) {
-            $value = $ownedCompanies->first()->id;
-            Cookie::queue(Cookie::forever('selected_company', $value));
-        } else {
-            $value = null;
-            Cookie::queue(Cookie::forget('selected_company'));
+            return redirect()->route('login');
         }
 
-        View::share('selected_company', $value);
-        View::share('available_companies', $ownedCompanies);
+        SelectedCompanyCookie::rememberFor($user);
     }
 }

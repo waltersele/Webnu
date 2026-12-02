@@ -116,7 +116,7 @@ trait PreparesLandingPage
             }
 
             if ($tierId === 'franchise') {
-                $email = config('landing.franchise_contact_email', 'hola@webnu.es');
+                $email = \App\PlatformSetting::contactPublicEmail();
                 $ctaUrl = 'mailto:' . $email . '?subject=' . rawurlencode('Webnu Franquicias');
             } else {
                 $ctaUrl = route('register');
@@ -152,7 +152,7 @@ trait PreparesLandingPage
         }
 
         $langKey = 'landing.pricing.franchise';
-        $email = config('landing.franchise_contact_email', 'hola@webnu.es');
+        $email = \App\PlatformSetting::contactPublicEmail();
 
         return [
             'id' => 'franchise',
@@ -290,7 +290,6 @@ trait PreparesLandingPage
             'demoShowcases' => $demoShowcases,
             'tvpikSlides' => $tvpikSlides,
             'landingFeatures' => __('landing.features.items'),
-            'landingTestimonials' => __('landing.testimonials.items'),
             'landingSteps' => __('landing.process.steps'),
             'landingFaq' => $landingFaq,
             'landingPricingPlans' => $this->buildLandingPricingPlans(),

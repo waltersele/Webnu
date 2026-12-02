@@ -1,7 +1,12 @@
 <script src="https://js.stripe.com/v3/"></script>
 <script>
 (function () {
-    var stripe = Stripe('{{ config('services.stripe.key') }}');
+    var stripeKey = @json((string) config('services.stripe.key'));
+    if (!stripeKey || typeof Stripe === 'undefined') {
+        // Sin clave pública (entornos de prueba) no se inicializa Stripe: evita el error JS.
+        return;
+    }
+    var stripe = Stripe(stripeKey);
     var elements = stripe.elements();
     var cardElement = elements.create('card', {
         style: {

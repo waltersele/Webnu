@@ -4,6 +4,7 @@
     @include('landing.partials.head')
     @include('blog.partials.styles')
     @stack('head')
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-background text-on-surface text-body-md min-h-screen overflow-x-hidden">
     @include('marketing.partials.nav')

@@ -3,6 +3,7 @@
 <head>
     @include('landing.partials.head')
     <title>Crear cuenta — Webnu.es</title>
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-background text-on-surface text-body-md min-h-screen flex flex-col">
 @php
@@ -21,7 +22,12 @@
     <div class="w-full max-w-md bg-surface-container-lowest border border-border-subtle p-8 rounded-xl shadow-sm">
         <div class="mb-6 text-center">
             <h1 class="font-headline text-headline-md text-on-surface">Completa tu cuenta</h1>
-            <p class="mt-2 text-label-md text-text-muted">Plan gratis · <strong>30 días de Plus gratis</strong> · Sin tarjeta</p>
+            @php
+                $trialTierKey = (string) config('plans.trial_tier', 'pro');
+                $trialTierLabel = config('plans.tiers.' . $trialTierKey . '.label', ucfirst($trialTierKey));
+                $trialDays = (int) config('plans.trial_days', 14);
+            @endphp
+            <p class="mt-2 text-label-md text-text-muted">Plan gratis · <strong>{{ $trialDays }} días de {{ $trialTierLabel }} gratis</strong> · Sin tarjeta</p>
         </div>
 
         <form method="POST" action="{{ route('register') }}" class="space-y-4"
@@ -103,6 +109,13 @@
                 <input type="checkbox" name="privacy_policy" value="1" required class="mt-1 rounded border-border-subtle"/>
                 Acepto la <a href="{{ route('legal.privacy') }}" class="text-primary hover:underline" target="_blank" rel="noopener">política de privacidad</a>
             </label>
+
+            @if (config('saas.modules.marketing') === true)
+            <label class="flex items-start gap-2 text-label-md text-text-muted cursor-pointer">
+                <input type="checkbox" name="marketing_opt_in" value="1" @checked(old('marketing_opt_in')) class="mt-1 rounded border-border-subtle"/>
+                Quiero recibir por email consejos para sacar partido a mi carta y novedades de Webnu. Puedo darme de baja cuando quiera.
+            </label>
+            @endif
 
             <button type="submit" data-wn-analytics-cta="auth_register_submit" class="w-full py-4 bg-primary text-on-primary text-label-md rounded-lg hover:opacity-90 font-semibold">
                 Crear mi carta gratis

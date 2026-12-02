@@ -18,7 +18,7 @@
     $activeTab = request('tab', 'comerciales');
 @endphp
 
-<ul class="nav nav-tabs mb-4">
+<ul class="nav nav-tabs mb-4 flex-nowrap text-nowrap" style="overflow-x:auto;overflow-y:hidden;">
     <li class="nav-item">
         <a class="nav-link {{ $activeTab === 'comerciales' ? 'active' : '' }}" data-bs-toggle="tab" href="#tab-comerciales">Comerciales ({{ $reps->count() }})</a>
     </li>
@@ -174,7 +174,7 @@
         <div class="card">
             <div class="card-header"><h6 class="mb-0">Cierres por comercial</h6></div>
             <div class="card-body p-0">
-                <table class="table table-sm mb-0">
+                <div class="table-responsive"><table class="table table-sm mb-0">
                     <thead>
                         <tr>
                             <th>Comercial</th>
@@ -189,7 +189,7 @@
                             </tr>
                         @endforeach
                     </tbody>
-                </table>
+                </table></div>
             </div>
         </div>
         @endif

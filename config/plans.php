@@ -4,7 +4,8 @@ return [
 
     'default' => 'free',
 
-    'trial_days' => 30,
+    // Días de Pro al registrarse; al acabar, la cuenta baja a Free sin bloquearse (webnu:expire-trials).
+    'trial_days' => (int) env('PLANS_TRIAL_DAYS', 14),
     'trial_tier' => 'pro',
 
     /*

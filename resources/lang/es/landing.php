@@ -2,8 +2,8 @@
 
 return [
     'meta' => [
-        'title' => 'Webnu.es — Carta digital para hostelería',
-        'description' => 'Webnu.es — Carta digital para restaurantes. Free, Pro y Plus. Escaneo IA, reels, QR al instante. TVPik en Plus.',
+        'title' => 'Carta digital QR para restaurantes y bares, gratis | Webnu',
+        'description' => 'Crea gratis la carta digital con QR de tu restaurante o bar: sube una foto de tu carta y la IA la digitaliza. Alérgenos, fotos, vídeos e idiomas. Sin tarjeta.',
     ],
 
     'nav' => [
@@ -58,7 +58,6 @@ return [
         'cta_main_short' => 'Empezar ahora — Es gratis',
         'cta_demos_short' => 'Ver demostraciones',
         'cta_demos' => 'Ver ejemplos de carta',
-        'social_proof' => '+500 hosteleros confían en Webnu.es',
         'logged_title' => 'Ya tienes cuenta',
         'logged_desc' => 'Continúa en tu panel para editar la carta, el QR o conectar las TVs.',
         'logged_cta' => 'Ir a mi panel',
@@ -70,24 +69,14 @@ return [
         'phone_chip_translation' => 'Traducción Automática',
         'phone_chip_scan' => 'Escaneo IA',
         'phone_chips' => [
-            ['type' => 'metric', 'id' => 'ticket', 'icon' => 'trending_up', 'label' => 'TICKET MEDIO', 'value' => '+18%'],
             ['type' => 'pill', 'id' => 'scan', 'icon' => 'bolt', 'text' => 'Escaneo IA'],
             ['type' => 'pill', 'id' => 'translation', 'icon' => 'translate', 'text' => 'Traducción Automática'],
         ],
-        'phone_ticket_label' => 'TICKET MEDIO',
-        'phone_ticket_value' => '+18%',
         'phone_item1_name' => 'Classic Negroni',
         'phone_item1_desc' => 'Gin, Campari, sweet vermouth, orange peel. Aged in oak.',
         'phone_item2_name' => 'Espresso Martini',
-        'phone_item2_price' => '€14.00',
+        'phone_item2_price' => '14,00 €',
         'phone_item2_desc' => 'Vodka, espresso, coffee liqueur.',
-    ],
-
-    'stats' => [
-        ['value' => '542+', 'label' => 'Restaurantes activos'],
-        ['value' => '12k', 'label' => 'Escaneos al mes'],
-        ['value' => '20+', 'label' => 'Plantillas incluidas'],
-        ['value' => '8 min', 'label' => 'Setup medio'],
     ],
 
     'user_menu' => [
@@ -221,7 +210,7 @@ return [
         'nav_dots' => 'Selector de función',
         'items' => [
             ['icon' => 'psychology', 't' => 'Escaneo IA', 'd' => 'Fotografía tu carta o sube un PDF: la IA ordena secciones, platos y precios automáticamente.', 'plan' => 'pro', 'free_note' => '1 escaneo gratis en Free', 'highlight' => true],
-            ['icon' => 'language', 't' => 'Idioma del comensal', 'd' => 'El cliente ve la carta en el idioma de su móvil — inglés, francés, alemán e italiano. Sin barreras.', 'plan' => 'pro'],
+            ['icon' => 'language', 't' => 'Idioma del comensal', 'd' => 'El cliente ve la carta en el idioma de su móvil. Pro incluye 2 idiomas además del tuyo; Plus, todos los que quieras.', 'plan' => 'pro'],
             ['icon' => 'videocam', 't' => 'Reels que venden', 'd' => 'Vídeo corto en cada plato: sube el ticket medio frente a una foto estática.', 'plan' => 'pro'],
             ['icon' => 'tv', 't' => 'Carta en TV', 'd' => 'TVPik publica la carta en pantallas del local con plantillas pensadas para mirar de lejos.', 'plan' => 'plus'],
             ['icon' => 'bolt', 't' => 'Cambios al instante', 'd' => 'Actualiza precios o marca platos agotados desde el móvil. El QR refleja el cambio al momento.', 'plan' => null],
@@ -262,8 +251,6 @@ return [
         'subtitle' => 'Distintas posibilidades en pantalla — plato del día, tapas, menú del día, vídeos, carta completa y más formatos que seguimos ampliando — sincronizados desde Webnu y controlados con TVPik desde el móvil.',
         'stats_sales_label' => 'Más ventas en sala',
         'stats_sales_value' => 'Carta visual',
-        'stats_ticket_label' => 'Ticket medio',
-        'stats_ticket_value' => '+18%',
         'benefit_sales_title' => 'Más ticket y más pedidos',
         'benefit_sales_desc' => 'La carta en TV y en móvil vende mejor: platos en vídeo, destacados y precios siempre al día impulsan el ticket medio.',
         'benefit1_title' => 'Sincroniza desde el móvil',
@@ -277,8 +264,6 @@ return [
         'feat_sync_value' => 'Sincronizado',
         'feat_price_label' => 'Actualización',
         'feat_mobile_label' => 'Control móvil',
-        'feat_ticket_label' => 'Ticket medio',
-        'feat_ticket_value' => '+18%',
         'live' => 'EN VIVO',
         'updated' => 'Actualizado',
         'nav_prev' => 'Plantilla anterior',
@@ -378,26 +363,17 @@ return [
         ],
     ],
 
-    'testimonials' => [
-        'title' => 'Lo que dicen los hosteleros',
-        'items' => [
-            ['q' => 'Poder actualizar un precio en mitad del servicio es un alivio. Ya no dependemos de la imprenta.', 'n' => 'Marc R.', 'r' => 'GastroBarna'],
-            ['q' => 'El escáner de IA es magia: subimos un PDF y en minutos teníamos la carta categorizada.', 'n' => 'Laura M.', 'r' => 'Grupo Marea'],
-            ['q' => 'Los reels han disparado la venta de postres. Ver el chocolate fundido convence a cualquiera.', 'n' => 'Andrés S.', 'r' => 'Terraza Azul'],
-        ],
-    ],
-
     'process' => [
         'badge' => 'Exclusivo Webnu',
         'title' => 'Tu carta digital en 3 pasos',
         'subtitle' => 'Sin reescribir nada a mano. Foto o PDF, y la IA ordena platos, precios y alérgenos.',
-        'plus_note' => 'Escaneo ilimitado desde el plan Pro.',
+        'plus_note' => '1 escaneo gratis en Free, 5 al mes en Pro e ilimitados en Plus.',
         'paths_title' => 'Empieza por donde quieras',
         'paths_subtitle' => 'Fotografía la carta con el móvil o sube un PDF: la IA hace el resto.',
         'cta_scan' => 'Escanear con el móvil',
         'cta_upload' => 'Subir PDF o fotos',
         'cta_main' => 'Escanea tu carta y empieza gratis',
-        'cta_main_note' => 'Sin tarjeta · 30 días de Pro de regalo al registrarte',
+        'cta_main_note' => 'Sin tarjeta · 14 días de Pro de regalo al registrarte',
         'aside_title' => '¿Qué hace la IA?',
         'aside_bullets' => [
             'Detecta platos, precios y secciones',
@@ -430,10 +406,10 @@ return [
     'pricing' => [
         'title' => 'Planes que crecen contigo',
         'subtitle' => 'Empieza gratis y sube cuando lo necesites. Sin permanencia. Precios sin IVA.',
-        'footnote' => 'Free es 100% operativo para empezar sin tarjeta. Al registrarte tienes 30 días de Pro de regalo. Cancela cuando quieras.',
+        'footnote' => 'Free es 100% operativo para empezar sin tarjeta. Al registrarte tienes 14 días de Pro de regalo. Cancela cuando quieras.',
         'free' => [
             'name' => 'Free',
-            'tagline' => 'El gancho. 100 % operativo para entrar sin fricción.',
+            'tagline' => 'Todo lo básico para tener tu carta digital hoy, gratis y sin tarjeta.',
             'price' => '0',
             'period' => '€ · siempre gratis',
             'cta' => 'Empezar gratis',
@@ -445,12 +421,12 @@ return [
                 '<strong>5 plantillas</strong> básicas',
                 '<strong>1 importación IA</strong> de prueba',
                 'Sin traducciones, vídeos, PDF ni TVPik',
-                'Badge «by Webnu»',
+                'Marca «by Webnu» en la carta',
             ],
         ],
         'pro' => [
             'name' => 'Pro',
-            'tagline' => 'Carta digital completa. TVPik opcional desde 2 pantallas (misma tarifa que tvpik.es).',
+            'tagline' => 'Tu carta completa: vídeos, idiomas, PDF para imprimir y sin la marca Webnu.',
             'price' => '9,90',
             'period' => '€ / mes · sin IVA',
             'cta' => 'Contratar Pro',
@@ -461,14 +437,15 @@ return [
                 '<strong>3 idiomas</strong> con traducción automática',
                 'Plantillas premium',
                 'Sugerencias del chef',
+                '<strong>PDF</strong> de la carta para imprimir',
                 '<strong>5 importaciones IA</strong> al mes',
-                'Sin badge Webnu',
+                'Tu carta <strong>sin la marca Webnu</strong>',
                 'TVPik desde <strong>2 pantallas</strong> (add-on)',
             ],
         ],
         'plus' => [
             'name' => 'Plus',
-            'tagline' => '19,90 € — carta ilimitada + 1 pantalla TV incluida.',
+            'tagline' => 'Sin límites y con tu carta en la TV del local.',
             'price' => '19,90',
             'period' => '€ / mes · sin IVA',
             'badge' => 'Carta + 1 pantalla',
@@ -480,7 +457,7 @@ return [
                 '<strong>1 pantalla TVPik</strong> incluida en el precio',
                 'Sync automático TV',
                 'Soporte prioritario',
-                'Más pantallas con tramos TVPik (8/7/6 €)',
+                'Más pantallas, de 6 a 8 € cada una según cuántas',
             ],
         ],
         'franchise' => [
@@ -510,7 +487,7 @@ return [
                 'translation' => 'Idiomas',
                 'pdf' => 'PDF de carta',
                 'tvpik' => 'TVPik',
-                'badge' => 'Badge by Webnu',
+                'badge' => 'Marca Webnu en la carta',
             ],
             'yes' => 'Sí',
             'no' => 'No',
@@ -535,7 +512,7 @@ return [
         'title' => 'Preguntas frecuentes',
         'items' => [
             ['q' => '¿Cómo funciona el escáner IA?', 'a' => 'Subes foto o PDF de tu carta. Un modelo especializado en gastronomía detecta platos, precios, secciones y alérgenos. Revisas en el panel y publicas.'],
-            ['q' => '¿Qué incluye el plan Free?', 'a' => '1 carta y 1 menú, platos y categorías ilimitados, fotos de platos, 5 plantillas básicas, alérgenos, QR descargable y 1 escaneo IA de prueba. Sin vídeos, traducciones, PDF ni TVPik. Badge «by Webnu». Al registrarte tienes 30 días de Pro de regalo (más cartas y menús, vídeos, 3 idiomas, plantillas premium y PDF). Después vuelves a Free si no suscribes.'],
+            ['q' => '¿Qué incluye el plan Free?', 'a' => '1 carta y 1 menú, platos y categorías ilimitados, fotos de platos, 5 plantillas básicas, alérgenos, QR descargable y 1 escaneo IA de prueba. Sin vídeos, traducciones, PDF ni TVPik. Marca «by Webnu» en la carta. Al registrarte tienes 14 días de Pro de regalo (más cartas y menús, vídeos, 3 idiomas, plantillas premium y PDF). Después vuelves a Free si no te suscribes.'],
             ['q' => '¿Puedo cambiar precios desde el móvil?', 'a' => 'Sí. Los cambios son instantáneos para quien escanee el QR. Ideal para productos agotados o menú del día.'],
             ['q' => '¿Qué son los reels en la carta?', 'a' => 'Son vídeos cortos en cada plato de la carta QR: el cliente ve el movimiento sin salir del menú, con una presentación visual y moderna que ayuda a despertar el apetito y vender más.'],
             ['q' => '¿Necesito WiFi en el local para el cliente?', 'a' => 'No. El comensal usa su 4G/5G. La carta está optimizada para señal débil y los vídeos cargan de forma progresiva.'],

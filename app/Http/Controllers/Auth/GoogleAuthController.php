@@ -58,7 +58,7 @@ class GoogleAuthController extends Controller
                 'password' => Hash::make(Str::random(48)),
                 'plan' => 'free',
                 'onboarding_step' => 1,
-                'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 30)),
+                'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 14)),
                 'trial_plan_key' => config('plans.trial_tier', 'pro'),
                 'email_verified_at' => now(),
             ]);
@@ -87,6 +87,14 @@ class GoogleAuthController extends Controller
                 $user->google_id = $googleUser->getId();
                 $user->save();
             }
+        }
+
+        // 2FA activado: Google tampoco basta; el login muestra el modal del código.
+        $gate = app(\App\Services\Auth\TwoFactorLoginGate::class);
+        if ($gate->requiresCode($user)) {
+            $gate->begin($request, $user, true);
+
+            return redirect()->route('login');
         }
 
         Auth::login($user, true);

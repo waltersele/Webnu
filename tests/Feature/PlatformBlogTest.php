@@ -9,22 +9,24 @@ use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Tests\Concerns\PassesTwoFactor;
 use Tests\TestCase;
 
 class PlatformBlogTest extends TestCase
 {
+    use PassesTwoFactor;
     use RefreshDatabase;
 
     private function superAdmin(): User
     {
         config(['platform.super_admin_emails' => ['super@test.com']]);
 
-        return User::create([
+        return $this->passTwoFactor(User::create([
             'name' => 'Super Admin',
             'email' => 'super@test.com',
             'password' => Hash::make('password'),
             'onboarding_completed_at' => now(),
-        ]);
+        ]));
     }
 
     public function test_superadmin_can_create_blog_post_with_category_and_faq(): void

@@ -264,7 +264,7 @@
                         <div class="col-md-6">
                             <label for="tvpik_api_url" class="form-label">URL API TVPik</label>
                             <input type="url" name="tvpik_api_url" id="tvpik_api_url" class="form-control"
-                                   value="{{ old('tvpik_api_url', $integrations['tvpik_api_url']) }}" placeholder="https://api.tvpik.es">
+                                   value="{{ old('tvpik_api_url', $integrations['tvpik_api_url']) }}" placeholder="https://api.tvpik.com/api/v1">
                         </div>
                         <div class="col-md-6">
                             <label for="tvpik_web_url" class="form-label">URL app TVPik</label>

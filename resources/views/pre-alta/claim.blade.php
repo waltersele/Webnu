@@ -3,6 +3,7 @@
 <head>
     @include('landing.partials.head')
     <title>Activar carta — Webnu</title>
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-background text-on-surface text-body-md min-h-screen flex flex-col">
 @php
@@ -25,7 +26,7 @@
                 <h1 class="font-headline text-headline-md text-on-surface">Activa tu carta</h1>
                 <p class="mt-2 text-label-md text-text-muted">
                     <strong>{{ $registration->restaurant_name }}</strong><br>
-                    30 días de prueba · Sin tarjeta
+                    {{ (int) config('plans.trial_days', 14) }} días de prueba · Sin tarjeta
                 </p>
             </div>
 

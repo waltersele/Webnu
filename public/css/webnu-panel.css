@@ -1,0 +1,17 @@
+/* Estilos de las páginas propias de Webnu dentro del panel Filament del núcleo (/panel). */
+.wn-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.wn-grid--2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.wn-kpi { padding: .25rem 0; }
+.wn-kpi__label { font-size: .8rem; color: rgb(107 114 128); }
+.wn-kpi__value { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.wn-kpi__hint { font-size: .75rem; color: rgb(107 114 128); }
+.wn-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.wn-table th { text-align: left; font-weight: 600; color: rgb(107 114 128); font-size: .75rem; text-transform: uppercase; padding: .5rem .25rem; border-bottom: 1px solid rgb(229 231 235); }
+.wn-table td { padding: .5rem .25rem; border-bottom: 1px solid rgb(243 244 246); vertical-align: top; }
+.wn-table td.wn-num, .wn-table th.wn-num { text-align: right; white-space: nowrap; }
+.wn-scroll { overflow-x: auto; }
+.wn-muted { color: rgb(107 114 128); font-size: .85rem; }
+.wn-bar { height: .5rem; border-radius: 9999px; background: #004ac6; opacity: .85; }
+.wn-filter { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.wn-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; word-break: break-all; }
+.dark .wn-table th, .dark .wn-table td { border-color: rgb(55 65 81); }

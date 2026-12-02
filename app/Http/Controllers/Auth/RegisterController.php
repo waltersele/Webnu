@@ -71,6 +71,7 @@ class RegisterController extends Controller
             'business_name' => ['required', 'string', 'max:255'],
             'company_name' => ['nullable', 'string', 'max:255'],
             'company_slug' => ['nullable', 'string', 'max:64'],
+            'marketing_opt_in' => ['nullable', 'boolean'],
         ]);
     }
 
@@ -112,7 +113,7 @@ class RegisterController extends Controller
             'password' => Hash::make($data['password']),
             'plan' => 'free',
             'onboarding_step' => 1,
-            'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 30)),
+            'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 14)),
             'trial_plan_key' => config('plans.trial_tier', 'pro'),
         ]);
 
@@ -134,6 +135,15 @@ class RegisterController extends Controller
             app(\App\Services\Platform\PlatformAnalyticsRecorder::class)->recordSignup('email');
         } catch (\Throwable $e) {
             // no bloquear registro
+        }
+
+        if (! empty($data['marketing_opt_in'])) {
+            \App\Services\Marketing\MarketingConsent::set($user, true);
+        }
+
+        \App\Services\Analytics\FunnelEvents::record('signed_up', $user, ['source' => 'email']);
+        if ($user->trial_ends_at) {
+            \App\Services\Analytics\FunnelEvents::record('trial_started', $user, ['plan' => (string) $user->trial_plan_key]);
         }
 
         return $user;

@@ -9,5 +9,5 @@
     <div class="actions">
         <a class="btn" href="{{ $ctaUrl }}">{{ $ctaLabel }}</a>
     </div>
-    <p>Tienes <strong>30 días de prueba Plus</strong> sin tarjeta. Si necesitas ayuda, responde a este correo.</p>
+    <p>Tienes <strong>{{ (int) config('plans.trial_days', 14) }} días de prueba Pro</strong> sin tarjeta. Si necesitas ayuda, responde a este correo.</p>
 @endsection

@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 
+// La antigua «Configuración» de Webnu en el panel: ahora todo está en Ajustes del núcleo.
+Route::get('panel/configuracion', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/ajustes')->defaults('status', 301);
+// Precios: catálogo del núcleo (Planes, Cupones, Promociones).
+Route::get('panel/precios-stripe', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/plans')->defaults('status', 301);
+
 Route::get('/', 'PagesController@index')->name('home');
 Route::get('/up', function () {
     return response('ok', 200, ['Content-Type' => 'text/plain']);
@@ -11,7 +16,10 @@ Route::get('sitemap.xml', 'SitemapController')->name('sitemap');
 Route::get('legal/privacidad', 'LegalController@privacy')->name('legal.privacy');
 Route::get('legal/terminos', 'LegalController@terms')->name('legal.terms');
 Route::get('/landing-preview', 'PagesController@landingPreview')->name('landing.preview');
-Route::view('/welcome', 'welcome')->name('welcome');
+// El checkout antiguo de /welcome está desactivado (410): se contrata en Ajustes → Plan (Stripe Checkout).
+Route::get('/welcome', fn () => auth()->check()
+    ? redirect()->to(route('admin.settings') . '#plan')
+    : redirect()->route('register'))->name('welcome');
 Route::post('/pay_product', 'PaymentController@pay_product')->name('pay_product');
 Route::post('/process_subscription', 'PaymentController@process_subscription')->name('process_subscription');
 Route::get('/api/tvpik/pricing/quote', 'TvpikPricingController@quote')->name('tvpik.pricing.quote');
@@ -26,10 +34,7 @@ Route::post('analytics/beacon', 'AnalyticsBeaconController@store')
     ->middleware('throttle:120,1')
     ->name('analytics.beacon');
 
-Route::post(
-    'stripe/webhook',
-    '\Laravel\Cashier\Http\Controllers\WebhookController@handleWebhook'
-);
+// Webhook de Stripe: el del núcleo, POST /api/v1/billing/webhook (Cashier ya no recibe eventos).
 
 Route::get('pre-alta/{slug}', 'PreAltaPreviewController@show')->name('pre-alta.preview')->middleware('noindex');
 Route::get('pre-alta/media/{id}', 'PreAltaPreviewController@media')->name('pre-alta.media')->where('id', '[0-9]+')->middleware('noindex');
@@ -121,7 +126,13 @@ Route::get('tv/{companySlug}/sync.json', 'TvMenuController@sync')->name('tv.sync
 Route::get('tv/{companySlug}', 'TvMenuController@show')->name('tv.show');
 Route::get('tv/{companySlug}/{layout}', 'TvMenuController@show')->name('tv.show.layout');
 
-Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'not.suspended', 'subscribed', 'redirect.sales.from.admin', 'noindex']], function () {
+// El middleware 2FA del núcleo, fuera del panel, puede mandar a /admin/two-factor[/challenge]
+// (núcleo < 0.25). Las páginas reales están en el panel (/panel).
+Route::redirect('admin/two-factor/challenge', '/panel/two-factor/challenge')->name('webnu.two-factor.challenge.redirect');
+Route::redirect('admin/two-factor', '/panel/two-factor')->name('webnu.two-factor.redirect');
+
+// saas.2fa: un superadmin con 2FA tiene que haber dado el código en esta sesión (no afecta a los demás usuarios).
+Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'saas.2fa', 'not.suspended', 'subscribed', 'redirect.sales.from.admin', 'noindex']], function () {
     Route::get('check-public-path', 'PublicPathController@check')->name('admin.check-public-path');
 
     Route::get('onboarding', 'OnboardingController@show')->name('admin.onboarding');
@@ -131,17 +142,21 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('settings', 'AccountSettingsController@index')->name('admin.settings');
     Route::put('settings/profile', 'AccountSettingsController@updateProfile')->name('admin.settings.profile');
     Route::put('settings/billing-info', 'AccountSettingsController@updateBillingInfo')->name('admin.settings.billing-info');
+    Route::put('settings/marketing', 'AccountSettingsController@updateMarketing')->name('admin.settings.marketing');
     Route::delete('settings/account', 'AccountSettingsController@destroyAccount')
         ->name('admin.settings.account')
         ->middleware('throttle:5,1');
     Route::post('billing/portal', 'BillingController@portal')->name('admin.billing.portal');
+    Route::post('billing/checkout', 'BillingController@checkout')->name('admin.billing.checkout')->middleware('throttle:10,1');
 
     Route::get('billing', 'BillingController@index')->name('admin.billing');
 
+    // Panel único: las páginas de Plataforma viven en /panel (Filament del núcleo). Aquí quedan
+    // redirecciones y los endpoints POST/PUT/DELETE que aún usan formularios y tests.
     Route::group(['prefix' => 'platform', 'middleware' => ['super.admin']], function () {
-        Route::get('/', 'PlatformDashboardController@index')->name('admin.platform.dashboard');
-        Route::get('analytics', 'PlatformAnalyticsController@index')->name('admin.platform.analytics');
-        Route::get('settings', 'PlatformSettingsController@edit')->name('admin.platform.settings');
+        Route::get('/', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel')->defaults('status', 302)->name('admin.platform.dashboard');
+        Route::get('analytics', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/analitica')->defaults('status', 302)->name('admin.platform.analytics');
+        Route::get('settings', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/ajustes')->defaults('status', 302)->name('admin.platform.settings');
         Route::put('settings', 'PlatformSettingsController@update')->name('admin.platform.settings.update');
         Route::match(['post', 'put'], 'settings/test-gemini', 'PlatformSettingsController@testGemini')->name('admin.platform.settings.test-gemini');
         Route::match(['post', 'put'], 'settings/test-mail', 'PlatformSettingsController@testMail')->name('admin.platform.settings.test-mail');
@@ -154,15 +169,9 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->name('admin.platform.settings.brand.delete')
             ->where('key', 'logo|isotipo|favicon|og')
             ->middleware('throttle:30,1');
-        Route::get('billing', 'PlatformBillingController@index')->name('admin.platform.billing.index');
-        Route::post('billing/create-price', 'PlatformBillingController@createPrice')->name('admin.platform.billing.create-price');
-        Route::post('billing/recreate-price', 'PlatformBillingController@recreatePrice')->name('admin.platform.billing.recreate-price');
-        Route::post('billing/save-amount', 'PlatformBillingController@saveAmount')->name('admin.platform.billing.save-amount');
-        Route::post('billing/create-all', 'PlatformBillingController@createAllPrices')->name('admin.platform.billing.create-all');
-        Route::post('billing/clear-catalog', 'PlatformBillingController@clearCatalog')->name('admin.platform.billing.clear-catalog');
-        Route::post('billing/save-price-id', 'PlatformBillingController@savePriceId')->name('admin.platform.billing.save-price-id');
-        Route::get('users', 'PlatformUsersController@index')->name('admin.platform.users.index');
-        Route::get('users/{user}', 'PlatformUsersController@show')->name('admin.platform.users.show')->where('user', '[0-9]+');
+        Route::get('billing', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/plans')->defaults('status', 302)->name('admin.platform.billing.index');
+        Route::get('users', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/users')->defaults('status', 302)->name('admin.platform.users.index');
+        Route::get('users/{user}', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/users/{user}/edit')->defaults('status', 302)->name('admin.platform.users.show')->where('user', '[0-9]+');
         Route::post('users/{user}/grant-super-admin', 'PlatformUsersController@grantSuperAdmin')
             ->name('admin.platform.users.grant-super-admin')
             ->middleware('throttle:30,1')
@@ -179,7 +188,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->name('admin.platform.users.update-billing')
             ->middleware('throttle:20,1')
             ->where('user', '[0-9]+');
-        Route::get('comercial', 'PlatformSalesController@index')->name('admin.platform.sales.index');
+        Route::get('comercial', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/comercial')->defaults('status', 302)->name('admin.platform.sales.index');
         Route::put('comercial', 'PlatformSalesController@update')->name('admin.platform.sales.update');
         Route::get('comercial/export', 'PlatformSalesController@export')->name('admin.platform.sales.export');
         Route::post('comercial/comerciales', 'PlatformSalesController@storeRep')->name('admin.platform.sales.reps.store')->middleware('throttle:20,1');
@@ -213,18 +222,18 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
             ->middleware('throttle:60,1')
             ->where(['user' => '[0-9]+', 'platformCompany' => '[0-9]+']);
 
-        Route::get('blog/categories', 'PlatformBlogCategoryController@index')->name('admin.platform.blog.categories.index');
-        Route::get('blog/categories/create', 'PlatformBlogCategoryController@create')->name('admin.platform.blog.categories.create');
+        Route::get('blog/categories', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog-categorias')->defaults('status', 302)->name('admin.platform.blog.categories.index');
+        Route::get('blog/categories/create', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog-categorias')->defaults('status', 302)->name('admin.platform.blog.categories.create');
         Route::post('blog/categories', 'PlatformBlogCategoryController@store')->name('admin.platform.blog.categories.store');
-        Route::get('blog/categories/{category}/edit', 'PlatformBlogCategoryController@edit')->name('admin.platform.blog.categories.edit');
+        Route::get('blog/categories/{category}/edit', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog-categorias')->defaults('status', 302)->name('admin.platform.blog.categories.edit');
         Route::put('blog/categories/{category}', 'PlatformBlogCategoryController@update')->name('admin.platform.blog.categories.update');
         Route::delete('blog/categories/{category}', 'PlatformBlogCategoryController@destroy')->name('admin.platform.blog.categories.destroy');
 
-        Route::get('blog/create', 'PlatformBlogController@create')->name('admin.platform.blog.create');
+        Route::get('blog/create', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog/create')->defaults('status', 302)->name('admin.platform.blog.create');
         Route::post('blog', 'PlatformBlogController@store')->name('admin.platform.blog.store');
         Route::get('blog/{post}/preview/{locale}', 'PlatformBlogController@preview')->name('admin.platform.blog.preview');
-        Route::get('blog', 'PlatformBlogController@index')->name('admin.platform.blog.index');
-        Route::get('blog/{post}/edit', 'PlatformBlogController@edit')->name('admin.platform.blog.edit');
+        Route::get('blog', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog')->defaults('status', 302)->name('admin.platform.blog.index');
+        Route::get('blog/{post}/edit', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/blog/{post}/edit')->defaults('status', 302)->name('admin.platform.blog.edit');
         Route::put('blog/{post}', 'PlatformBlogController@update')->name('admin.platform.blog.update');
         Route::delete('blog/{post}', 'PlatformBlogController@destroy')->name('admin.platform.blog.destroy');
         Route::post('blog/{post}/publish', 'PlatformBlogController@publish')->name('admin.platform.blog.publish');
@@ -236,7 +245,7 @@ Route::post('admin/stop-impersonating', 'Admin\\PlatformUsersController@stopImpe
     ->name('admin.platform.users.stop-impersonating')
     ->middleware(['auth', 'noindex']);
 
-Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'not.suspended', 'subscribed', 'onboarding.complete', 'selected.company', 'noindex']], function () {
+Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'saas.2fa', 'not.suspended', 'subscribed', 'onboarding.complete', 'selected.company', 'noindex']], function () {
     Route::get('/', 'AdminController@index')->name('admin.dashboard');
     Route::post('profile-wizard/dismiss', 'ProfileWizardController@dismiss')->name('admin.profile-wizard.dismiss');
     Route::get('companies', 'CompaniesController@index')->name('admin.companies.index');
@@ -274,6 +283,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('qrgenerator-hub/print', 'QrController@hubPrint')->name('admin.qr.hub.print');
     Route::post('qrgenerator-hub/email', 'QrController@hubEmail')->name('admin.qr.hub.email');
     Route::get('menu-print/{company}', 'MenuPrintController@printPdf')->name('admin.menu-print');
+    Route::get('menu-allergens/{company}', 'MenuPrintController@allergensPdf')->name('admin.menu-allergens');
 
     Route::redirect('integrations', '/admin/tvpik', 301)->name('admin.integrations.index');
     Route::redirect('signage', '/admin/tvpik', 301)->name('admin.signage.index');
@@ -292,6 +302,10 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('tvpik/preview', 'TvpikController@preview')->name('admin.tvpik.preview');
     Route::get('tvpik/player', 'TvpikController@player')->name('admin.tvpik.player');
 
+    // Borradores del asistente (MCP): se aplican solo al aceptarlos.
+    Route::get('propuestas', 'ProposalsController@index')->name('admin.proposals.index');
+    Route::post('propuestas/{proposal}/aceptar', 'ProposalsController@approve')->name('admin.proposals.approve');
+    Route::post('propuestas/{proposal}/descartar', 'ProposalsController@reject')->name('admin.proposals.reject');
     Route::get('menus', 'MenusController@index')->name('admin.menus.index');
     Route::post('menus', 'MenusController@store')->name('admin.menus.store');
     Route::post('menus/combine', 'MenusController@updateCombine')->name('admin.menus.combine');
@@ -331,7 +345,7 @@ Route::group(['prefix' => 'comercial', 'namespace' => 'Sales', 'middleware' => [
     Route::post('login', 'LoginController@login')->middleware('throttle:10,1');
     Route::post('logout', 'LoginController@logout')->name('sales.logout')->middleware('auth');
 
-    Route::group(['middleware' => ['auth', 'not.suspended', 'sales.rep']], function () {
+    Route::group(['middleware' => ['auth', 'saas.2fa', 'not.suspended', 'sales.rep']], function () {
         Route::get('/', 'DashboardController@index')->name('sales.dashboard');
         Route::post('visitas', 'VisitController@store')->name('sales.visit.store');
         Route::get('visitas/{company}', 'VisitController@show')->name('sales.visit.show')->where('company', '[0-9]+');
@@ -356,6 +370,9 @@ Route::group(['prefix' => 'comercial', 'namespace' => 'Sales', 'middleware' => [
 Route::group(['middleware' => ['noindex']], function () {
     Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
     Route::post('login', 'Auth\LoginController@login');
+    // Código 2FA en el login (modal): ver TwoFactorLoginGate.
+    Route::post('login/two-factor', 'Auth\TwoFactorLoginController@store')->name('login.two-factor');
+    Route::post('login/two-factor/cancel', 'Auth\TwoFactorLoginController@cancel')->name('login.two-factor.cancel');
     Route::get('auth/google', 'Auth\GoogleAuthController@redirect')->name('auth.google.redirect');
     Route::get('auth/google/callback', 'Auth\GoogleAuthController@callback')->name('auth.google.callback');
     Route::post('logout', 'Auth\LoginController@logout')->name('logout');
@@ -382,6 +399,24 @@ Route::get('{locale}/blog/{slug}', 'BlogController@show')
     ->where('slug', '[a-z0-9][a-z0-9-]*')
     ->name('blog.show');
 
+// Generador de carta de alérgenos (URL dueña de «carta/tabla/plantilla de alérgenos»).
+Route::get('carta-alergenos', 'AllergenMenuController@show')->name('carta-alergenos.show');
+Route::post('carta-alergenos/crear', 'AllergenMenuController@create')->name('carta-alergenos.create')->middleware('throttle:10,1');
+Route::get('carta-alergenos/pdf/{registration}', 'AllergenMenuController@pdf')->name('carta-alergenos.pdf')->where('registration', '[0-9]+')->middleware(['signed', 'noindex']);
+
+// Landings por búsqueda (config/seo_landings.php). Antes que las rutas /{companySlug}.
+foreach (array_keys(config('seo_landings', [])) as $seoLandingSlug) {
+    Route::get($seoLandingSlug, 'SeoLandingController@show')
+        ->defaults('slug', $seoLandingSlug)
+        ->name('seo.landing.' . $seoLandingSlug);
+}
+
+// «Tu carta en 1 minuto»: buscar el restaurante en Google Business y montar su carta (pre-alta).
+Route::get('tu-carta-gratis', 'CartaExpressController@show')->name('carta-express');
+Route::post('tu-carta-gratis/buscar', 'CartaExpressController@search')->middleware('throttle:carta-express-search')->name('carta-express.search');
+Route::post('tu-carta-gratis/crear', 'CartaExpressController@build')->middleware('throttle:carta-express-build')->name('carta-express.build');
+Route::post('tu-carta-gratis/foto', 'CartaExpressController@upload')->middleware('throttle:carta-express-build')->name('carta-express.upload');
+
 // Hub público del owner: /@{ownerSlug}
 Route::get('@{ownerSlug}', 'PagesController@ownerHub')
     ->where('ownerSlug', '[a-z0-9][a-z0-9-]*')
@@ -389,11 +424,12 @@ Route::get('@{ownerSlug}', 'PagesController@ownerHub')
 
 // Nueva URL pública canónica: /{companySlug}/{menuSlug}
 Route::get('{companySlug}/{menuSlug}', 'PagesController@publicCompanyMenu')
-    ->where('companySlug', '[a-z0-9][a-z0-9-]*')
+    // /oauth/* es del conector de Claude (OAuth del núcleo), no una carta.
+    ->where('companySlug', '(?!oauth\b)[a-z0-9][a-z0-9-]*')
     ->where('menuSlug', '[a-z0-9][a-z0-9-]*')
     ->name('public.company.menu');
 
 // Nueva URL pública canónica: /{companySlug}
 Route::get('{companySlug}', 'PagesController@publicCompanyHub')
-    ->where('companySlug', '[a-z0-9][a-z0-9-]*')
+    ->where('companySlug', '(?!oauth\b)[a-z0-9][a-z0-9-]*')
     ->name('public.company');

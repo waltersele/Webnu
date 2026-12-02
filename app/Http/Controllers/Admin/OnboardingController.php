@@ -50,7 +50,7 @@ class OnboardingController extends Controller
             : (string) $company->slug;
 
         $publicUrl = $company->publicUrl();
-        $qrImageUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=12&data=' . urlencode($publicUrl);
+        $qrImageUrl = \App\Support\QrSvg::dataUri($publicUrl);
         $planPresentation = $plans->planPresentation($user);
 
         $stepAnimationMap = [
@@ -251,6 +251,7 @@ class OnboardingController extends Controller
                 $user->onboarding_completed_at = now();
                 $user->onboarding_step = self::MAX_STEP;
                 $user->save();
+                \App\Services\Analytics\FunnelEvents::record('activated', $user, ['via' => 'onboarding']);
 
                 return redirect()
                     ->route('admin.sections.index')
@@ -284,6 +285,7 @@ class OnboardingController extends Controller
         $user->onboarding_completed_at = now();
         $user->onboarding_step = self::MAX_STEP;
         $user->save();
+        \App\Services\Analytics\FunnelEvents::record('activated', $user, ['via' => 'onboarding_skip']);
 
         return redirect()
             ->route('admin.sections.index')

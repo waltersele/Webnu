@@ -6,10 +6,12 @@ use App\Services\Platform\PlatformAnalyticsRecorder;
 use App\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Tests\Concerns\PassesTwoFactor;
 use Tests\TestCase;
 
 class PlatformAnalyticsTest extends TestCase
 {
+    use PassesTwoFactor;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -53,18 +55,24 @@ class PlatformAnalyticsTest extends TestCase
 
     public function test_superadmin_can_view_analytics_panel(): void
     {
-        $user = User::factory()->create([
+        $user = $this->passTwoFactor(User::factory()->create([
             'email' => 'super@test.com',
-        ]);
+        ]));
 
         Gate::define('platform.access', function ($u) {
             return $u->isSuperAdmin();
         });
 
+        // Panel único: la página antigua redirige a la del panel (/panel/analitica).
         $this->actingAs($user)
             ->get('/admin/platform/analytics')
+            ->assertRedirect('/panel/analitica');
+
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('saas'));
+        \Livewire\Livewire::actingAs($user)
+            ->test(\App\Filament\Pages\Analytics::class)
             ->assertOk()
-            ->assertSee('Analítica')
+            ->assertSee('Indicadores del periodo')
             ->assertSee('Visitas landing');
     }
 }

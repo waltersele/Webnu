@@ -36,6 +36,7 @@
         ];
     @endphp
     <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
+    @include('landing.partials.tailwind-css')
 </head>
 <body class="bg-background text-on-surface text-body-md">
 @php
@@ -60,12 +61,6 @@
     $tvpikSlides = $tvpikSlides ?? [];
     $templateCount = $templateCount ?? 14;
     $landingReelVideo = $landingReelVideo ?? asset('img/demo/reel-grill-chicken.mp4');
-    $landingStats = __('landing.stats');
-    // Garantizamos siempre 20+ plantillas para no parecer escasos
-    // aunque el catálogo real tenga menos en un momento dado.
-    if (isset($landingStats[2])) {
-        $landingStats[2]['value'] = max(20, (int) $templateCount) . '+';
-    }
 @endphp
 
 <nav data-landing-nav class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-20 bg-surface-container-lowest border-b border-border-subtle transition-shadow">
@@ -148,14 +143,6 @@
                     {{ __('landing.hero.cta_demos_short') }}
                 </a>
             </div>
-            <div class="flex items-center gap-4 pt-2">
-                <div class="flex -space-x-3">
-                    <span class="w-10 h-10 rounded-full border-2 border-surface bg-primary-container flex items-center justify-center text-on-primary text-label-sm font-bold">QR</span>
-                    <span class="w-10 h-10 rounded-full border-2 border-surface bg-surface-container flex items-center justify-center text-primary text-label-sm font-bold">IA</span>
-                    <span class="w-10 h-10 rounded-full border-2 border-surface bg-surface-container-high flex items-center justify-center text-primary text-label-sm font-bold">+</span>
-                </div>
-                <span class="text-label-md text-text-muted">{{ __('landing.hero.social_proof') }}</span>
-            </div>
         </div>
 
         {{-- Mockup móvil con cocktail Negroni + chips flotantes --}}
@@ -212,7 +199,8 @@
                 $allChips = collect(__('landing.hero.phone_chips') ?: []);
                 $chipA = $allChips->where('id', 'translation')->first() ?? $allChips->get(2) ?? [];
                 $chipB = $allChips->where('id', 'scan')->first()        ?? $allChips->get(1) ?? [];
-                $chipC = $allChips->where('id', 'ticket')->first()      ?? $allChips->get(0) ?? [];
+                // Sin cifras: solo funciones que el producto tiene (no hay datos propios de ticket ni satisfacción).
+                $chipC = ['icon' => 'health_and_safety', 'label' => 'ALÉRGENOS', 'value' => '14 por plato'];
 
                 $chipAVariants = json_encode([
                     ['icon' => $chipA['icon'] ?? 'translate',    'text' => $chipA['text'] ?? __('landing.hero.phone_chip_translation')],
@@ -222,14 +210,14 @@
 
                 $chipBVariants = json_encode([
                     ['icon' => $chipB['icon'] ?? 'bolt',         'text' => $chipB['text'] ?? __('landing.hero.phone_chip_scan')],
-                    ['icon' => 'psychology',                     'text' => 'IA en 8 minutos'],
+                    ['icon' => 'psychology',                     'text' => 'Desde una foto o PDF'],
                     ['icon' => 'auto_awesome',                   'text' => 'Escaneo preciso'],
                 ], JSON_HEX_QUOT | JSON_HEX_APOS);
 
                 $chipCVariants = json_encode([
-                    ['icon' => $chipC['icon'] ?? 'trending_up',  'label' => $chipC['label'] ?? 'TICKET MEDIO', 'value' => $chipC['value'] ?? '+18%', 'metric' => true],
-                    ['icon' => 'storefront',                     'label' => 'VENTAS EN SALA',                  'value' => '↑ impulso',               'metric' => true],
-                    ['icon' => 'star',                           'label' => 'SATISFACCIÓN',                    'value' => '4,9 / 5',                  'metric' => true],
+                    ['icon' => 'health_and_safety',              'label' => 'ALÉRGENOS',                       'value' => '14 por plato',            'metric' => true],
+                    ['icon' => 'bolt',                           'label' => 'CAMBIOS',                         'value' => 'Al momento',              'metric' => true],
+                    ['icon' => 'savings',                        'label' => 'PLAN FREE',                       'value' => '0 €',                     'metric' => true],
                 ], JSON_HEX_QUOT | JSON_HEX_APOS);
             @endphp
             <div class="hero-chips-row" aria-hidden="true">
@@ -264,10 +252,10 @@
                  data-hero-chip-interval="6500"
                  data-hero-chip-offset="3200"
                  data-hero-chip-variants='{{ $chipCVariants }}'>
-                <span class="hero-chip__icon"><span class="material-symbols-outlined">{{ $chipC['icon'] ?? 'trending_up' }}</span></span>
+                <span class="hero-chip__icon"><span class="material-symbols-outlined">{{ $chipC['icon'] }}</span></span>
                 <span class="hero-chip__body">
-                    <span class="hero-chip__label">{{ $chipC['label'] ?? 'TICKET MEDIO' }}</span>
-                    <span class="hero-chip__value">{{ $chipC['value'] ?? '+18%' }}</span>
+                    <span class="hero-chip__label">{{ $chipC['label'] }}</span>
+                    <span class="hero-chip__value">{{ $chipC['value'] }}</span>
                 </span>
             </div>
             @endif
@@ -549,36 +537,6 @@
     </section>
 
     @include('landing.partials.tvpik-section', ['tvpikSlides' => $tvpikSlides])
-
-    {{-- Reseñas + métricas unificadas --}}
-    <section class="py-12 md:py-16 mb-4 md:mb-8">
-        <div class="text-center mb-10 md:mb-12">
-            <h2 class="font-headline text-headline-xl">{{ __('landing.testimonials.title') }}</h2>
-            @if(! empty($landingStats))
-                <ul class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-6 max-w-4xl mx-auto" aria-label="Métricas">
-                    @foreach($landingStats as $stat)
-                        <li class="flex flex-col items-center gap-1">
-                            <span class="font-headline text-headline-lg text-primary leading-none">{{ $stat['value'] }}</span>
-                            <span class="text-label-md text-text-muted">{{ $stat['label'] }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            @foreach($landingTestimonials ?? [] as $t)
-                <div class="bg-surface-container-lowest p-8 rounded-xl border border-border-subtle">
-                    <div class="flex gap-1 text-primary mb-4">
-                        @for($i = 0; $i < 5; $i++)<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1">star</span>@endfor
-                    </div>
-                    <p class="text-body-md text-on-surface-variant italic mb-6">"{{ $t['q'] }}"</p>
-                    <p class="font-label-md text-on-surface">{{ $t['n'] }}</p>
-                    <p class="text-label-sm text-text-muted">{{ $t['r'] }}</p>
-                </div>
-            @endforeach
-        </div>
-    </section>
 
     {{-- Escaneo IA — unificado en 3 pasos reales --}}
     @php

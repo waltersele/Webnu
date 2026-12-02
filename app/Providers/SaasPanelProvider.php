@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Providers;
+
+use App\Http\Middleware\VerifyCsrfToken;
+use Colorful\Saas\Filament\SaasPanelPlugin;
+use Colorful\Saas\Modules\Admin\Http\Middleware\EnsureTwoFactorConfirmed;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * Panel Filament del núcleo SaaS (CRM, audit, ajustes, salud) en /panel.
+ * El panel propio de Webnu sigue en /admin; solo superadmins entran aquí (User::canAccessPanel)
+ * y con 2FA confirmado (EnsureTwoFactorConfirmed).
+ */
+class SaasPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->id('saas')
+            ->path('panel')
+            ->login()
+            ->plugin(SaasPanelPlugin::make())
+            // Funciones propias de Webnu en el mismo panel (las comunes las registra el plugin del núcleo).
+            ->pages([\App\Filament\Pages\Dashboard::class])
+            // El orden de los grupos lo decide el núcleo (AdminNavigation) con saas.panel.navigation.
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="stylesheet" href="' . e(asset('css/webnu-panel.css')) . '?v=' . (is_file(public_path('css/webnu-panel.css')) ? filemtime(public_path('css/webnu-panel.css')) : 1) . '">'
+            )
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                ShareErrorsFromSession::class,
+                VerifyCsrfToken::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+                EnsureTwoFactorConfirmed::class,
+            ]);
+    }
+}
