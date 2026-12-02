@@ -89,12 +89,9 @@ class GoogleAuthController extends Controller
             }
         }
 
-        // 2FA activado: Google tampoco basta; el login muestra el modal del código.
-        $gate = app(\App\Services\Auth\TwoFactorLoginGate::class);
-        if ($gate->requiresCode($user)) {
-            $gate->begin($request, $user, true);
-
-            return redirect()->route('login');
+        // 2FA activado: Google tampoco basta; el login muestra el modal del código (núcleo).
+        if ($redirect = app(\Colorful\Saas\Modules\Admin\Support\TwoFactorLogin::class)->intercept($request, $user, true)) {
+            return $redirect;
         }
 
         Auth::login($user, true);

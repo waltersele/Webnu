@@ -11,7 +11,7 @@ use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
 /**
- * Login de Webnu con 2FA: la contraseña sola no inicia sesión; un modal pide el código.
+ * Login de Webnu con el 2FA del núcleo: la contraseña sola no inicia sesión; un modal pide el código.
  */
 class TwoFactorLoginModalTest extends TestCase
 {
@@ -60,7 +60,7 @@ class TwoFactorLoginModalTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Verificación en dos pasos')
-            ->assertSee(route('login.two-factor'), false);
+            ->assertSee(url('two-factor/login'), false);
     }
 
     public function test_wrong_code_keeps_the_user_out(): void
@@ -68,7 +68,7 @@ class TwoFactorLoginModalTest extends TestCase
         $this->user();
         $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
 
-        $this->post('/login/two-factor', ['code' => '000000'])
+        $this->post('/two-factor/login', ['code' => '000000'])
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors('two_factor_code');
 
@@ -81,7 +81,7 @@ class TwoFactorLoginModalTest extends TestCase
         $user = $this->user();
         $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
 
-        $this->post('/login/two-factor', ['code' => $this->code()])->assertRedirect();
+        $this->post('/two-factor/login', ['code' => $this->code()])->assertRedirect('/admin');
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame((string) $user->id, session(TwoFactorSession::SESSION_KEY));
@@ -94,7 +94,7 @@ class TwoFactorLoginModalTest extends TestCase
         $this->assertNotEmpty($this->recoveryCodes);
         $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
 
-        $this->post('/login/two-factor', ['code' => $this->recoveryCodes[0]])->assertRedirect();
+        $this->post('/two-factor/login', ['code' => $this->recoveryCodes[0]])->assertRedirect();
 
         $this->assertAuthenticatedAs($user);
     }
@@ -104,7 +104,7 @@ class TwoFactorLoginModalTest extends TestCase
         config(['platform.super_admin_emails' => ['root@webnu.test']]);
         $this->user('root@webnu.test');
         $this->post('/login', ['email' => 'root@webnu.test', 'password' => 'Secreto-1234!']);
-        $this->post('/login/two-factor', ['code' => $this->code()]);
+        $this->post('/two-factor/login', ['code' => $this->code()]);
 
         $this->get('/admin/settings')->assertOk();
     }
@@ -125,10 +125,10 @@ class TwoFactorLoginModalTest extends TestCase
         $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/login/two-factor', ['code' => '000000'])->assertRedirect(route('login'));
+            $this->post('/two-factor/login', ['code' => '000000'])->assertRedirect(route('login'));
         }
 
-        $this->post('/login/two-factor', ['code' => $this->code()])
+        $this->post('/two-factor/login', ['code' => $this->code()])
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors('two_factor_code');
         $this->assertGuest();
@@ -140,15 +140,33 @@ class TwoFactorLoginModalTest extends TestCase
         $this->user();
         $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
 
-        $this->post('/login/two-factor/cancel')->assertRedirect(route('login'));
+        $this->post('/two-factor/login/cancel')->assertRedirect(route('login'));
         $this->get('/login')->assertDontSee('Verificación en dos pasos');
 
         $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
         $this->travel(6)->minutes();
 
-        $this->post('/login/two-factor', ['code' => $this->code()])
+        $this->post('/two-factor/login', ['code' => $this->code()])
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    public function test_the_code_step_selects_the_active_company(): void
+    {
+        $user = $this->user();
+        $company = \App\Company::create([
+            'name' => 'Bar 2FA',
+            'slug' => '2fa-' . uniqid(),
+            'template' => 'pasion',
+            'menu_type' => 1,
+            'enabled' => true,
+            'user_id' => $user->id,
+            'default_locale' => 'es',
+        ]);
+        $this->post('/login', ['email' => 'dueno@webnu.test', 'password' => 'Secreto-1234!']);
+
+        $this->post('/two-factor/login', ['code' => $this->code()])
+            ->assertCookie('selected_company', (string) $company->id);
     }
 }
