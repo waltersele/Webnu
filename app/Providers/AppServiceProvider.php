@@ -12,6 +12,9 @@ use App\Services\Platform\PlatformGoogleConfigurator;
 use App\Services\Platform\PlatformIntegrationsConfigurator;
 use App\Services\Platform\PlatformMailConfigurator;
 use App\Services\Platform\PlatformStripeConfigurator;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Cashier\Cashier;
 
@@ -49,6 +52,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // «Tu carta en 1 minuto»: límites por IP con mensaje en español (la búsqueda va cacheada).
+        $tooMany = fn () => response()->json(['message' => 'Has hecho muchas búsquedas seguidas. Espera un minuto y vuelve a intentarlo.'], 429);
+        RateLimiter::for('carta-express-search', fn (Request $request) => [
+            Limit::perMinute(20)->by('ce-s:' . $request->ip())->response($tooMany),
+            Limit::perDay(150)->by('ce-sd:' . $request->ip())->response($tooMany),
+        ]);
+        RateLimiter::for('carta-express-build', fn (Request $request) => [
+            Limit::perMinute(10)->by('ce-b:' . $request->ip())->response($tooMany),
+            Limit::perDay(60)->by('ce-bd:' . $request->ip())->response($tooMany),
+        ]);
+
         // El modelo de usuario es App\User (no App\Models\User, el valor por defecto de Cashier).
         // Sin esto, Cashier::findBillable() (webhooks de Stripe) y otras utilidades fallan.
         if (method_exists(Cashier::class, 'useCustomerModel')) {

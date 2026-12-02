@@ -409,8 +409,8 @@ foreach (array_keys(config('seo_landings', [])) as $seoLandingSlug) {
 
 // «Tu carta en 1 minuto»: buscar el restaurante en Google Business y montar su carta (pre-alta).
 Route::get('tu-carta-gratis', 'CartaExpressController@show')->name('carta-express');
-Route::post('tu-carta-gratis/buscar', 'CartaExpressController@search')->middleware('throttle:10,1')->name('carta-express.search');
-Route::post('tu-carta-gratis/crear', 'CartaExpressController@build')->middleware('throttle:5,1')->name('carta-express.build');
+Route::post('tu-carta-gratis/buscar', 'CartaExpressController@search')->middleware('throttle:carta-express-search')->name('carta-express.search');
+Route::post('tu-carta-gratis/crear', 'CartaExpressController@build')->middleware('throttle:carta-express-build')->name('carta-express.build');
 
 // Hub público del owner: /@{ownerSlug}
 Route::get('@{ownerSlug}', 'PagesController@ownerHub')
