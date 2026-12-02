@@ -137,4 +137,31 @@ class AiUsageTest extends TestCase
         $this->assertTrue($log->grounded);
         $this->assertSame(300, $log->input_tokens);
     }
+
+    public function test_roi_counts_the_funnel_and_the_monthly_fee_of_those_accounts(): void
+    {
+        \App\PlatformAnalyticsDaily::create(['day' => now()->format('Y-m-d'), 'metric' => 'landing_pageview', 'dimension' => '/tu-carta-gratis', 'count' => 200]);
+        $this->mock(GeminiMenuScanProvider::class, fn ($mock) => $mock->shouldReceive('scan')->andReturn($this->carta()));
+        $this->post('/tu-carta-gratis/foto', ['name' => 'Bar Uno', 'files' => [UploadedFile::fake()->image('c.jpg')]], ['Accept' => 'application/json'])->assertOk();
+        AiUsageLog::create(['feature' => 'carta_express_photo', 'cost_usd' => 1.0]);
+
+        $owner = User::factory()->create();
+        MenuPreRegistration::first()->update(['claimed_user_id' => $owner->id, 'claimed_at' => now(), 'status' => MenuPreRegistration::STATUS_CLAIMED]);
+        $planId = \DB::table('saas_plans')->insertGetId(['key' => 'roi-pro', 'name' => 'Pro', 'features' => '[]', 'limits' => '[]', 'created_at' => now(), 'updated_at' => now()]);
+        \DB::table('saas_plan_prices')->insert(['plan_id' => $planId, 'interval' => 'month', 'amount_cents' => 1500, 'currency' => 'eur', 'created_at' => now(), 'updated_at' => now()]);
+        \DB::table('saas_subscriptions')->insert([
+            'billable_type' => $owner->getMorphClass(), 'billable_id' => $owner->id, 'plan_key' => 'roi-pro', 'interval' => 'month',
+            'status' => 'active', 'quantity' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $roi = app(\App\Services\Ai\AiUsageReport::class)->build(30)['roi'];
+
+        $this->assertSame(200, $roi['visits']);
+        $this->assertSame(1, $roi['menus']);
+        $this->assertSame(1, $roi['claimed']);
+        $this->assertSame(1, $roi['paying']);
+        $this->assertEqualsWithDelta(15.0, $roi['mrr_eur'], 0.001);
+        $this->assertEqualsWithDelta(0.9, $roi['cost_eur'], 0.001);
+        $this->assertEqualsWithDelta((180 - 0.9) / 0.9 * 100, $roi['roi_year_pct'], 0.01);
+    }
 }

@@ -12,6 +12,9 @@ return [
     'grounded_per_request' => 0.035,
     'grounded_free_per_day' => 1500,
 
+    // Tipo de cambio aproximado para comparar el gasto (USD) con lo facturado (EUR). Actualizable en Ajustes.
+    'usd_to_eur' => 0.90,
+
     // Tope diario de gasto de las herramientas públicas («Tu carta en 1 minuto»).
     'public_daily_budget_usd' => 3.0,
 ];

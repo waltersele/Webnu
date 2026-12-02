@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CartaExpress\BudgetReachedException;
+use App\Services\Platform\PlatformAnalyticsRecorder;
 use App\Services\CartaExpress\CartaExpressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,8 @@ class CartaExpressController extends Controller
         ]);
 
         try {
+            $this->track('search');
+
             return response()->json($this->service->search($data['name'], (string) ($data['city'] ?? '')));
         } catch (BudgetReachedException $e) {
             return response()->json(['message' => $e->getMessage()], 503);
@@ -51,7 +54,10 @@ class CartaExpressController extends Controller
         $data = $request->validate(['id' => 'required|string|regex:/^[a-f0-9]{20}$/']);
 
         try {
-            return response()->json($this->service->build($data['id']));
+            $result = $this->service->build($data['id']);
+            $this->track($result['status'] === 'ok' ? 'menu_ready' : 'no_menu');
+
+            return response()->json($result);
         } catch (BudgetReachedException $e) {
             return response()->json(['message' => $e->getMessage()], 503);
         } catch (\InvalidArgumentException $e) {
@@ -112,10 +118,24 @@ class CartaExpressController extends Controller
             return response()->json(['message' => 'No hemos podido montar tu carta ahora mismo. Prueba en un momento.'], 503);
         }
 
+        $this->track('upload');
+        if ($result['status'] === 'ok') {
+            $this->track('menu_ready');
+        }
         if ($result['status'] === 'unreadable') {
             return response()->json(['message' => 'No hemos podido leer la carta en la foto. Prueba con más luz, más cerca y la carta entera en la imagen.'], 422);
         }
 
         return response()->json($result);
+    }
+
+    /** Embudo en la analítica propia (Panel → Gasto de IA → ROI). */
+    private function track(string $step): void
+    {
+        try {
+            app(PlatformAnalyticsRecorder::class)->increment('carta_express', $step);
+        } catch (\Throwable) {
+            // La analítica nunca rompe el flujo.
+        }
     }
 }

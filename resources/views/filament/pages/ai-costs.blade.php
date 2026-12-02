@@ -18,6 +18,38 @@
         </x-filament::callout>
     @endunless
 
+    @php($r = $a['roi'])
+    @php($eur = fn ($v, $dec = 2) => $v === null ? '—' : number_format((float) $v, $dec, ',', '.') . ' €')
+    @php($pct = fn ($n, $d) => $d ? round($n / $d * 100, 1) . ' %' : '—')
+    <x-filament::section heading="ROI de «Tu carta en 1 minuto»" description="Cartas montadas en el periodo y lo que pagan hoy al mes esas cuentas (precio de su plan). La prueba gratis dura {{ (int) config('plans.trial_days', 14) }} días: los pagos llegan después.">
+        <table class="wn-table">
+            <thead><tr><th>Paso</th><th class="wn-num">Personas</th><th class="wn-num">Del paso anterior</th><th class="wn-num">De las visitas</th></tr></thead>
+            @php($steps = [['Visitas a la página', $r['visits']], ['Buscan su restaurante', $r['searches']], ['Ven su carta montada', $r['menus']], ['Se la quedan (cuenta)', $r['claimed']], ['Pagan', $r['paying']]])
+            @foreach ($steps as $i => [$label, $value])
+                <tr>
+                    <td>{{ $label }}</td>
+                    <td class="wn-num">{{ number_format($value, 0, ',', '.') }}</td>
+                    <td class="wn-num">{{ $i ? $pct($value, $steps[$i - 1][1]) : '' }}</td>
+                    <td class="wn-num">{{ $i ? $pct($value, $r['visits']) : '' }}</td>
+                </tr>
+            @endforeach
+        </table>
+        <div class="wn-grid" style="margin-top: 1rem">
+            @foreach ([
+                ['Cuota mensual de estas cuentas', $eur($r['mrr_eur']), $r['paying'] . ' cuentas de pago'],
+                ['Gasto de IA del periodo', $eur($r['cost_eur']), $usd($f['cost']) . ' · 1 $ ≈ ' . number_format($r['usd_to_eur'], 2, ',', '.') . ' € (Ajustes)'],
+                ['ROI a 12 meses', $r['roi_year_pct'] === null ? '—' : number_format($r['roi_year_pct'], 0, ',', '.') . ' %', '(12 cuotas − gasto) / gasto, si siguen pagando'],
+                ['Se recupera en', $r['months_to_recover'] === null ? '—' : number_format($r['months_to_recover'] * 30, 0, ',', '.') . ' días', 'Coste por cliente de pago: ' . $eur($r['cost_per_paying_eur'])],
+            ] as [$label, $value, $hint])
+                <div class="wn-kpi">
+                    <div class="wn-kpi__label">{{ $label }}</div>
+                    <div class="wn-kpi__value">{{ $value }}</div>
+                    @if ($hint)<div class="wn-kpi__hint">{{ $hint }}</div>@endif
+                </div>
+            @endforeach
+        </div>
+    </x-filament::section>
+
     <x-filament::section heading="Resumen">
         <div class="wn-grid">
             @foreach ([
