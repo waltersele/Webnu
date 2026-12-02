@@ -929,6 +929,21 @@ return [
     'super_admin' => \App\Saas\ChecksWebnuSuperAdmin::class,
 
     /*
+    | Código 2FA en el login web (núcleo): LoginController y GoogleAuthController llaman a
+    | TwoFactorLogin::intercept() y el login pinta <x-saas::two-factor-login />.
+    */
+    'two_factor_login' => [
+        'enabled' => true,
+        'path' => 'two-factor/login',
+        'login_route' => 'login',
+        'redirect' => '/admin',
+        'guard' => 'web',
+        'ttl_seconds' => 300,
+        'max_attempts_per_user' => 5,
+        'max_attempts_per_ip' => 20,
+    ],
+
+    /*
     | Claves de platform settings registradas por el producto o módulos.
     | Cada entrada: key, type (string|bool), is_secret, config_path, env_key, required.
     */

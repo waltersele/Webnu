@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
-use App\Services\Auth\TwoFactorLoginGate;
-use App\Support\SelectedCompanyCookie;
+use Colorful\Saas\Modules\Admin\Support\TwoFactorLogin;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,16 +40,8 @@ class LoginController extends Controller
             return redirect()->route('account.suspended');
         }
 
-        // 2FA activado: la contraseña sola no inicia sesión; el login muestra el modal del código.
-        $gate = app(TwoFactorLoginGate::class);
-        if ($gate->requiresCode($user)) {
-            $remember = $request->boolean('remember');
-            Auth::logout();
-            $gate->begin($request, $user, $remember);
-
-            return redirect()->route('login');
-        }
-
-        SelectedCompanyCookie::rememberFor($user);
+        // 2FA activado: la contraseña sola no inicia sesión; el login muestra el modal del código (núcleo).
+        // El negocio activo se elige al entrar: App\Listeners\SelectCompanyOnLogin.
+        return app(TwoFactorLogin::class)->intercept($request, $user, $request->boolean('remember'));
     }
 }

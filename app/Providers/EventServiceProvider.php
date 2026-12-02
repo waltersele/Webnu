@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Listeners\SendWelcomeEmail;
 use App\Listeners\StripeWebhookSubscriptionListener;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
@@ -23,6 +24,9 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendWelcomeEmail::class,
             \App\Listeners\DispatchSaasUserRegistered::class,
+        ],
+        Login::class => [
+            \App\Listeners\SelectCompanyOnLogin::class,
         ],
 
     ];

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a3be8a725202ad4e5ff90741f1840302",
+    "content-hash": "bdd0ae13cb81227440534e5b86807349",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -574,16 +574,16 @@
         },
         {
             "name": "colorful/saas-core",
-            "version": "v0.24.2",
+            "version": "v0.26.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/waltersele/colorboilerplate",
-                "reference": "3b9b6fa4c1fbb9687e7ac2b43e4545190069d48a"
+                "reference": "2afda91b0921226e316bcb75018d41a892050d5f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/waltersele/colorboilerplate/zipball/3b9b6fa4c1fbb9687e7ac2b43e4545190069d48a",
-                "reference": "3b9b6fa4c1fbb9687e7ac2b43e4545190069d48a",
+                "url": "https://api.github.com/repos/waltersele/colorboilerplate/zipball/2afda91b0921226e316bcb75018d41a892050d5f",
+                "reference": "2afda91b0921226e316bcb75018d41a892050d5f",
                 "shasum": ""
             },
             "require": {
@@ -637,7 +637,7 @@
                 "proprietary"
             ],
             "description": "Núcleo SaaS compartido por los productos de Colorful.",
-            "time": "2026-11-30T20:06:50+00:00"
+            "time": "2026-12-02T16:01:43+00:00"
         },
         {
             "name": "composer/class-map-generator",
