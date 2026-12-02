@@ -49,6 +49,7 @@
             <div data-ce-done class="mt-8 text-center" hidden>
                 <h2 class="font-headline text-headline-lg">¡Tu carta ya está montada!</h2>
                 <p class="text-text-muted mt-2" data-ce-done-text></p>
+                <p class="mt-3 mx-auto max-w-md text-sm rounded-xl bg-surface-container-low px-4 py-3" data-ce-missing hidden></p>
                 <p class="text-label-sm text-text-muted mt-2"><span data-ce-from></span>¿No son tus platos? <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_express_wrong_menu" class="text-primary font-semibold">Sube una foto de tu carta</a> y la montamos con IA.</p>
                 <div class="mt-6 mx-auto rounded-[2rem] border border-border-subtle overflow-hidden bg-surface-container-lowest" style="max-width:380px;height:640px">
                     <iframe data-ce-frame title="Vista previa de tu carta" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
@@ -62,7 +63,7 @@
 
             <div data-ce-nomenu class="mt-8 p-6 rounded-2xl bg-surface-container-low text-center" hidden>
                 <h2 class="font-headline text-headline-md">No encontramos tu carta en tu web</h2>
-                <p class="text-text-muted mt-2">Haz una foto a tu carta o sube el PDF y nuestra IA la monta por ti en un momento.</p>
+                <p class="text-text-muted mt-2"><span data-ce-nomenu-external></span>Haz una foto a tu carta o sube el PDF y nuestra IA la monta por ti en un momento.</p>
                 <a href="{{ $registerUrl }}" data-wn-analytics-cta="carta_express_upload" class="inline-block mt-6 px-10 py-4 bg-primary text-on-primary font-bold rounded-xl">Subir mi carta gratis</a>
             </div>
         </section>
@@ -176,12 +177,25 @@
         try {
             const data = await post(@json(route('carta-express.build')), { id: r.id });
             say('');
-            if (data.status === 'no_menu') { $('[data-ce-nomenu]').hidden = false; return; }
-            $('[data-ce-done-text]').textContent = data.products + ' platos de ' + data.name + ', listos con su QR.';
+            const externalHost = data.external_menu_url ? data.external_menu_url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
+            if (data.status === 'no_menu') {
+                $('[data-ce-nomenu-external]').textContent = externalHost ? 'Tu carta está en otra aplicación (' + externalHost + ') que no podemos leer. ' : '';
+                $('[data-ce-nomenu]').hidden = false;
+                return;
+            }
+            const menusText = data.menus ? data.menus + (data.menus === 1 ? ' menú' : ' menús') : '';
+            $('[data-ce-done-text]').textContent = (data.carta_found === false
+                ? menusText
+                : data.products + ' platos' + (menusText ? ' y ' + menusText : '')) + ' de ' + data.name + ', listos con su QR.';
+            const missing = $('[data-ce-missing]');
+            missing.hidden = data.carta_found !== false;
+            missing.textContent = data.carta_found === false
+                ? 'Hemos montado tus menús, pero no tu carta' + (externalHost ? ': está en otra aplicación (' + externalHost + ') que no podemos leer' : '') + '. Al quedártela, sube una foto o el PDF de la carta y la IA la añade.'
+                : '';
             const from = $('[data-ce-from]');
             from.textContent = '';
             if (data.menu_url) {
-                from.append('Carta leída de ');
+                from.append((data.carta_found === false ? 'Menús leídos de ' : 'Carta leída de '));
                 const a = el('a', '', data.menu_url.replace(/^https?:\/\//, '').slice(0, 70)); a.href = data.menu_url; a.target = '_blank'; a.rel = 'noopener nofollow';
                 from.appendChild(a);
                 from.append('. ');

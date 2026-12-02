@@ -28,7 +28,8 @@ class PreAltaIngestService
     {
         $rawSections = $payload['sections'] ?? [];
         $sections = MenuScanResult::normalizeSections($rawSections);
-        if (count($sections) === 0) {
+        $menus = MenuScanResult::normalizeMenus($payload['menus'] ?? []);
+        if (count($sections) === 0 && count($menus) === 0) {
             throw new \InvalidArgumentException('No hay secciones válidas en el menú.');
         }
 
@@ -36,10 +37,10 @@ class PreAltaIngestService
         $slug = $this->identity->generatePublicSlug();
         $retentionDays = (int) config('pre_alta.retention_days', 20);
 
-        return DB::transaction(function () use ($payload, $rawSections, $sections, $token, $slug, $retentionDays) {
+        return DB::transaction(function () use ($payload, $rawSections, $sections, $menus, $token, $slug, $retentionDays) {
             $registration = MenuPreRegistration::create([
                 'restaurant_name' => trim((string) $payload['restaurant_name']),
-                'menu_json' => ['sections' => []],
+                'menu_json' => ['sections' => [], 'menus' => []],
                 'public_slug' => $slug,
                 'claim_token_hash' => $token['hash'],
                 'status' => MenuPreRegistration::STATUS_PENDING,
@@ -64,7 +65,7 @@ class PreAltaIngestService
                 }
             }
 
-            $registration->menu_json = ['sections' => $sections];
+            $registration->menu_json = ['sections' => $sections, 'menus' => $menus];
             $registration->media_manifest = $manifest;
             $registration->save();
 
