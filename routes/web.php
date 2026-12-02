@@ -302,6 +302,10 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('tvpik/preview', 'TvpikController@preview')->name('admin.tvpik.preview');
     Route::get('tvpik/player', 'TvpikController@player')->name('admin.tvpik.player');
 
+    // Borradores del asistente (MCP): se aplican solo al aceptarlos.
+    Route::get('propuestas', 'ProposalsController@index')->name('admin.proposals.index');
+    Route::post('propuestas/{proposal}/aceptar', 'ProposalsController@approve')->name('admin.proposals.approve');
+    Route::post('propuestas/{proposal}/descartar', 'ProposalsController@reject')->name('admin.proposals.reject');
     Route::get('menus', 'MenusController@index')->name('admin.menus.index');
     Route::post('menus', 'MenusController@store')->name('admin.menus.store');
     Route::post('menus/combine', 'MenusController@updateCombine')->name('admin.menus.combine');

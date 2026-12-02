@@ -58,6 +58,7 @@ class MyMenusTool implements McpTool
         }
 
         $menus = $query->limit((int) config('saas.mcp.max_rows', 50))->get()->map(fn (Company $c) => [
+            'company_id' => $c->id,
             'account_id' => (string) $c->user_id,
             'name' => $c->name,
             'public_url' => $c->publicUrl(),
