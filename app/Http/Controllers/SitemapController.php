@@ -15,6 +15,11 @@ class SitemapController extends Controller
 
         $urls = [
             ['loc' => $baseUrl . '/', 'priority' => '1.0', 'changefreq' => 'weekly', 'lastmod' => $lastmod],
+        ];
+        foreach (\App\Support\LandingLocale::prefixed() as $homeLocale) {
+            $urls[] = ['loc' => $baseUrl . '/' . $homeLocale, 'priority' => '0.9', 'changefreq' => 'weekly', 'lastmod' => $lastmod];
+        }
+        $urls = [...$urls,
             ['loc' => $baseUrl . '/register', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $lastmod],
             ['loc' => $baseUrl . '/legal/privacidad', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => $lastmod],
             ['loc' => $baseUrl . '/legal/terminos', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => $lastmod],

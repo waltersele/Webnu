@@ -1,7 +1,6 @@
 @if(!empty($landingLocales))
     @php
         $currentLocale = $locale ?? 'es';
-        $homeUrl = url('/');
         $currentMeta = $landingLocales[$currentLocale] ?? reset($landingLocales);
         $currentFlag = $currentMeta['flag'] ?? $currentLocale;
         $currentNative = $currentMeta['native'] ?? $currentLocale;
@@ -24,7 +23,7 @@
                     $isActive = $currentLocale === $code;
                 @endphp
                 <li role="option" @if($isActive) aria-selected="true" @endif>
-                    <a href="{{ $homeUrl }}?lang={{ $code }}"
+                    <a href="{{ \App\Support\LandingLocale::switchUrl($code) }}"
                        class="landing-lang-select__option {{ $isActive ? 'is-active' : '' }}"
                        hreflang="{{ $meta['hreflang'] ?? $code }}"
                        lang="{{ $code }}">

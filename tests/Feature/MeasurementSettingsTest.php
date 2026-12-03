@@ -58,7 +58,7 @@ class MeasurementSettingsTest extends TestCase
             'measurement.gtm_container_id' => null,
         ]);
 
-        $this->get(route('home'))
+        $this->withHeader('Accept-Language', 'es-ES')->get(route('home'))
             ->assertOk()
             ->assertSee('webnu-measurement-config', false)
             ->assertSee('measurement.js', false)

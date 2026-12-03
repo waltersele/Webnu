@@ -93,7 +93,7 @@ class AiAssistantPagesTest extends TestCase
     public function test_la_portada_enlaza_al_asistente(): void
     {
         foreach (array_keys(AiAssistantController::LOCALE_PATHS) as $locale) {
-            $this->get('/?lang=' . $locale)->assertOk()->assertSee(url(AiAssistantController::LOCALE_PATHS[$locale]));
+            $this->withHeader('Accept-Language', 'es-ES')->get(\App\Support\LandingLocale::homeUrl($locale))->assertOk()->assertSee(url(AiAssistantController::LOCALE_PATHS[$locale]));
         }
     }
 

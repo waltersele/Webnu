@@ -8,6 +8,11 @@ Route::get('panel/configuracion', '\\Illuminate\\Routing\\RedirectController')->
 Route::get('panel/precios-stripe', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/panel/plans')->defaults('status', 301);
 
 Route::get('/', 'PagesController@index')->name('home');
+// Portada en otros idiomas (/en, /fr, /de, /it, /ca). El español vive en «/».
+Route::get('{landingLocale}', 'PagesController@localizedHome')
+    ->where('landingLocale', implode('|', \App\Support\LandingLocale::prefixed()))
+    ->name('home.locale');
+Route::get('es', '\\Illuminate\\Routing\\RedirectController')->defaults('destination', '/')->defaults('status', 301);
 Route::get('/up', function () {
     return response('ok', 200, ['Content-Type' => 'text/plain']);
 });

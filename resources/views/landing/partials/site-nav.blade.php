@@ -5,7 +5,7 @@
     Parámetros: $registerUrl (con UTM de la página) y, opcional, $navCta (texto del botón).
 --}}
 @php
-    $home = url('/');
+    $home = \App\Support\LandingLocale::homeUrl(app()->getLocale());
     $navCta = $navCta ?? 'Crear mi carta gratis';
 @endphp
 <nav class="sticky top-0 z-50 flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-20 bg-surface-container-lowest border-b border-border-subtle">
