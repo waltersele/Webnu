@@ -46,13 +46,14 @@
 <form id="wn-res-form" class="wn-res-form" action="{{ route('table_reservation') }}" method="POST">
     @csrf
     <input type="hidden" name="company_id" value="{{ $company->id }}">
+    <input type="hidden" name="form_id" value="{{ \Illuminate\Support\Str::uuid() }}">
     <input type="hidden" name="locale" value="{{ $wnResLocale }}">
     <div class="wn-res-grid">
         <label>{{ $wnRes('date') }}
             <input type="date" name="date" min="{{ now()->toDateString() }}" required data-wn-res-date>
         </label>
         <label>{{ $wnRes('people') }}
-            <input type="number" name="party_size" min="1" max="500" value="2" inputmode="numeric" data-wn-res-party>
+            <input type="number" name="party_size" min="1" max="500" value="2" inputmode="numeric" required data-wn-res-party>
         </label>
     </div>
     <label data-wn-res-manual>{{ $wnRes('time') }}
