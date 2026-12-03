@@ -57,7 +57,8 @@
     @include('themes.partials.language-switcher')
 
     @if($usesTopHeader)
-        @include('themes.partials.modern-header')
+        {{-- En catálogo el título de abajo ya enseña el nombre: la barra no lo repite. --}}
+        @include('themes.partials.modern-header', ['hideBarName' => $variant === 'catalogo' && blank($company->chef_name)])
     @endif
 
     @if($variant === 'catalogo' && $usesTopHeader)

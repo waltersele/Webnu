@@ -51,6 +51,26 @@ class CompactHeaderAndLogoTrimTest extends TestCase
         $this->assertStringContainsString('wn-modern-header__logo--fit', $html);
     }
 
+    public function test_catalogo_shows_the_name_only_once(): void
+    {
+        foreach ([['logo' => 'negocios/logo.png', 'background_header' => 'negocios/fondo.jpg'], []] as $extra) {
+            $company = $this->company(['name' => 'Go Kalean Unico', ...$extra]);
+            $html = $this->get('/'.$company->slug)->assertOk()->getContent();
+
+            $this->assertStringNotContainsString('wn-modern-header__name', $html);
+            $this->assertMatchesRegularExpression('/wn-hero-catalogo__title">Go Kalean Unico</', $html);
+        }
+    }
+
+    public function test_catalogo_with_chef_name_keeps_the_name_in_the_bar(): void
+    {
+        $company = $this->company(['name' => 'Go Kalean Unico', 'chef_name' => 'Arepas fusión', 'background_header' => 'negocios/fondo.jpg']);
+        $html = $this->get('/'.$company->slug)->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/wn-modern-header__name">Go Kalean Unico</', $html);
+        $this->assertMatchesRegularExpression('/wn-hero-catalogo__title">Arepas fusión</', $html);
+    }
+
     public function test_trimmer_removes_a_solid_border_and_keeps_air(): void
     {
         $path = $this->png(600, 400, function ($im) {

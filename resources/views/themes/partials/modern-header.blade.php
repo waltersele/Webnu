@@ -18,7 +18,7 @@
     <div class="wn-modern-header__brand">
         @if ($wnHeaderLogo && ! $wnHeaderBg)
             <img src="{{ $wnHeaderLogo }}" alt="{{ $company->name }}" class="wn-modern-header__logo wn-modern-header__logo--fit">
-        @else
+        @elseif (! ($hideBarName ?? false))
             <span class="wn-modern-header__name">{{ $company->name }}</span>
         @endif
     </div>
