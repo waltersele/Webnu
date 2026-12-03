@@ -25,8 +25,8 @@
   <rect x="14" y="14" width="60" height="14" rx="7" fill="#ffffff" opacity="0.18"/>
   <text x="20" y="24" fill="#ffffff" font-family="system-ui,sans-serif" font-size="7" font-weight="700">WEBNU</text>
   <rect x="232" y="14" width="74" height="14" rx="7" fill="#000" opacity="0.55"/>
-  <text x="240" y="24" fill="#f3eee3" font-family="system-ui,sans-serif" font-size="6" font-weight="600"> GALERÕA</text>
+  <text x="240" y="24" fill="#f3eee3" font-family="system-ui,sans-serif" font-size="6" font-weight="600">GALER√çA</text>
   <rect x="14" y="136" width="48" height="2" fill="#e9a233"/>
-  <text x="14" y="150" fill="#f3eee3" font-family="system-ui,sans-serif" font-size="5" font-weight="700" letter-spacing="1.5">HORNO DE LE—A</text>
+  <text x="14" y="150" fill="#f3eee3" font-family="system-ui,sans-serif" font-size="5" font-weight="700" letter-spacing="1.5">HORNO DE LE√ëA</text>
   <text x="14" y="170" fill="#ffffff" font-family="system-ui,sans-serif" font-size="16" font-weight="800">Pizza Margherita</text>
 </svg>

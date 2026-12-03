@@ -30,6 +30,7 @@ Route::post('/process_subscription', 'PaymentController@process_subscription')->
 Route::get('/api/tvpik/pricing/quote', 'TvpikPricingController@quote')->name('tvpik.pricing.quote');
 Route::post('/te_llamamos', 'PagesController@te_llamamos')->middleware('throttle:10,1')->name('te_llamamos');
 Route::post('/sugerencia', 'PagesController@suggestion')->middleware('throttle:10,1')->name('suggestion');
+Route::post('/tvpik/avisame', 'PagesController@tvpikWaitlist')->middleware('throttle:10,1')->name('tvpik.waitlist');
 Route::post('/table_reservation', 'PagesController@table_reservation')->middleware('throttle:10,1')->name('table_reservation');
 Route::get('/table_reservation/availability', 'PagesController@table_availability')->middleware('throttle:60,1')->name('table_reservation.availability');
 

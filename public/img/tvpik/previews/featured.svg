@@ -4,7 +4,7 @@
   <rect x="24" y="20" width="200" height="140" rx="8" fill="#2a3544"/>
   <rect x="40" y="36" width="168" height="80" rx="6" fill="#3d4a5c"/>
   <text x="40" y="134" fill="#fff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">Tarta de queso</text>
-  <text x="40" y="150" fill="#7eb8ff" font-family="system-ui,sans-serif" font-size="10">6,50 ¬</text>
+  <text x="40" y="150" fill="#7eb8ff" font-family="system-ui,sans-serif" font-size="10">6,50 Â¬</text>
   <rect x="236" y="48" width="60" height="84" rx="6" fill="#1a2332" opacity="0.6"/>
   <rect x="248" y="60" width="36" height="48" rx="4" fill="#3d4a5c"/>
   <circle cx="160" cy="168" r="3" fill="#004ac6"/>

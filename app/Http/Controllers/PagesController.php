@@ -6,12 +6,15 @@ use App\Company;
 use App\Http\Controllers\Concerns\PreparesLandingPage;
 use App\Http\Controllers\Concerns\ShowsSuspendedPublicPage;
 use App\PlatformSetting;
+use App\Services\CartaExpress\HumanCheck;
 use App\Services\MenuService;
 use App\Services\PublicUrlRedirectService;
 use App\Services\MenuLocaleService;
 use App\Services\ShoowBookingClient;
 use App\Services\UserPlanService;
 use App\Support\LandingLocale;
+use Colorful\Saas\Modules\Analytics\LeadCapture;
+use Colorful\Saas\Modules\Analytics\LeadForm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -507,6 +510,55 @@ class PagesController extends Controller
         return redirect()
             ->to(url('/#funciones'))
             ->with('suggestion-ok', '¡Gracias! Hemos recibido tu sugerencia.');
+    }
+
+    /**
+     * Lista de espera de TVPik («Avísame cuando esté»). Guarda el email como lead `waitlist`
+     * del núcleo (se ve en /panel/leads); el mismo email no se duplica. Con campo trampa y el
+     * mismo captcha que «Tu carta en 1 minuto».
+     */
+    public function tvpikWaitlist(Request $request, HumanCheck $human, LeadCapture $leads)
+    {
+        $locale = (string) $request->input('locale', '');
+        $locale = LandingLocale::isSupported($locale) ? $locale : LandingLocale::default();
+        app()->setLocale($locale);
+
+        $back = fn (string $state, string $message) => $request->expectsJson()
+            ? response()->json(['message' => $message], $state === 'ok' ? 200 : 422)
+            : redirect()->to(LandingLocale::homeUrl($locale) . '#tvpik')
+                ->with('tvpik-waitlist', ['state' => $state, 'message' => $message]);
+
+        // Un bot rellena el campo oculto: se le responde como a todos y no se guarda nada.
+        if (trim((string) $request->input('company_website', '')) !== '') {
+            return $back('ok', __('landing.tvpik.waitlist_ok'));
+        }
+
+        $email = trim((string) $request->input('email', ''));
+        if (Validator::make(['email' => $email], ['email' => 'required|email|max:255'])->fails()) {
+            return $back('error', __('landing.tvpik.waitlist_invalid'));
+        }
+
+        if (! $human->passes($request)) {
+            return $back('error', __('landing.tvpik.waitlist_captcha'));
+        }
+
+        try {
+            $leads->capture([
+                'form' => LeadForm::WAITLIST,
+                'email' => $email,
+                'message' => 'TVPik',
+                'landing' => LandingLocale::homeUrl($locale) . '#tvpik',
+                'referrer' => $request->headers->get('referer'),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $request->expectsJson()
+                ? response()->json(['message' => __('landing.tvpik.waitlist_error')], 500)
+                : $back('error', __('landing.tvpik.waitlist_error'));
+        }
+
+        return $back('ok', __('landing.tvpik.waitlist_ok'));
     }
 
     /**
