@@ -3,6 +3,10 @@
 # - backup-img: copia public/img en storage/backups/img-<fecha>.tar.gz (antes de cambios de esquema).
 # - trim-logos-dry-run: lista qué logos se recortarían, sin tocar nada.
 # - trim-logos: recorta el borde liso de los logos (guarda antes el original en negocios/originales/).
+# - disk-usage: solo lectura. Cuota de la cuenta y qué ocupa espacio (home, webs, copias).
+# - prune-backups-dry-run: lista qué copias antiguas de storage/backups se borrarían, sin tocar nada.
+# - prune-backups: borra copias antiguas de storage/backups del destino. Conserva las 2 últimas
+#   de imágenes (img-*.tar.gz) y las 5 últimas de base de datos (db-*.sql.gz). No toca nada más.
 name: Server task
 
 on:
@@ -16,7 +20,7 @@ on:
       task:
         description: Tarea
         type: choice
-        options: [backup-img, trim-logos-dry-run, trim-logos]
+        options: [backup-img, trim-logos-dry-run, trim-logos, disk-usage, prune-backups-dry-run, prune-backups]
         required: true
 
 concurrency:
@@ -88,6 +92,42 @@ jobs:
           HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
         run: |
           ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "cd $SITE && php artisan webnu:trim-logos"
+
+      - name: Espacio en disco (solo lectura)
+        if: ${{ inputs.task == 'disk-usage' }}
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" 'cd ~
+            echo "== Cuota de la cuenta"; (quota -s 2>/dev/null || echo "quota no disponible")
+            echo "== Home (lo más grande)"; du -sh ~/* ~/.[!.]* 2>/dev/null | sort -rh | head -20
+            for S in public_html/webnu.es public_html/staging.webnu.es; do
+              [ -d "$S" ] || continue
+              echo "== $S"; du -sh "$S"/storage/* "$S"/public/img "$S"/vendor 2>/dev/null | sort -rh | head -12
+              echo "-- $S/storage/backups"; ls -lht "$S"/storage/backups 2>/dev/null | head -30
+            done'
+
+      - name: Copias antiguas (ensayo o borrado)
+        if: ${{ inputs.task == 'prune-backups-dry-run' || inputs.task == 'prune-backups' }}
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+          MODE: ${{ inputs.task == 'prune-backups' && 'delete' || 'dry-run' }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" 'set -euo pipefail
+            cd '"$SITE"'/storage/backups
+            prune() { # patrón, cuántas conservar
+              find . -maxdepth 1 -type f -name "$1" -printf "%T@ %f\n" | sort -rn | tail -n +$(( $2 + 1 )) | cut -d" " -f2-
+            }
+            LIST=$( { prune "img-*.tar.gz" 2; prune "db-*.sql.gz" 5; } )
+            echo "Se conservan las 2 últimas img-*.tar.gz y las 5 últimas db-*.sql.gz."
+            if [ -z "$LIST" ]; then echo "No hay copias antiguas que borrar."; exit 0; fi
+            echo "Copias antiguas:"; for F in $LIST; do ls -lh "$F"; done
+            if [ "'"$MODE"'" = delete ]; then
+              for F in $LIST; do rm -f -- "$F"; done
+              echo "Borradas."; ls -lht | head -20
+            else
+              echo "Ensayo: no se ha borrado nada."
+            fi'
 
       - name: Borrar la clave
         if: always()
