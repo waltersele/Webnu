@@ -359,7 +359,7 @@ class UserPlanService
 
         if (! $this->canUseTvpik($user)) {
             throw ValidationException::withMessages([
-                'template_key' => 'Las pantallas TV requieren plan Plus o un add-on de pantalla en Pro.',
+                'template_key' => 'Las pantallas TV requieren el plan Plus.',
             ]);
         }
 
@@ -516,7 +516,7 @@ class UserPlanService
             $key = $this->planKey($user);
             if ($key === 'free') {
                 throw ValidationException::withMessages([
-                    'files' => 'Has usado tu escaneo IA del plan Free. Pásate a Pro (' . $this->proPriceLabel() . ') para escaneos ilimitados.',
+                    'files' => 'Has usado tu escaneo IA del plan Free. Pásate a Pro (' . $this->proPriceLabel() . ') para 5 escaneos al mes, o a Plus (' . $this->plusPriceLabel() . ') para escaneos ilimitados.',
                 ]);
             }
 
@@ -584,7 +584,7 @@ class UserPlanService
         if ($extraLocaleCount > $max) {
             $total = $max + 1;
             throw ValidationException::withMessages([
-                'locales' => "Tu plan Pro permite hasta {$total} idiomas en la carta (idioma base + {$max} extras). Mejora a Plus (" . $this->plusPriceLabel() . ') para idiomas ilimitados.',
+                'locales' => "Tu plan Pro permite hasta {$total} idiomas en la carta (idioma base + {$max} extras). Mejora a Plus (" . $this->plusPriceLabel() . ') para usar los 8 idiomas.',
             ]);
         }
     }

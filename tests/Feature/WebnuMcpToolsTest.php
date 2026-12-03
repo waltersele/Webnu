@@ -128,4 +128,14 @@ class WebnuMcpToolsTest extends TestCase
         $this->assertNotEmpty((new MyMenusTool())->call([], McpPrincipal::for($pro, null, ['mcp:read'])));
         $this->assertIsArray((new MyMenusTool())->call([], McpPrincipal::for($this->admin(), null, ['mcp:read'])));
     }
+
+    public function test_franquicias_tambien_usa_el_asistente(): void
+    {
+        $franchise = User::factory()->create(['email' => 'cadena@test.com', 'trial_ends_at' => null, 'manual_plan_key' => 'franchise', 'manual_plan_until' => null]);
+        Company::create(['name' => 'Cadena', 'slug' => 'cadena', 'template' => 'pasion', 'menu_type' => 1, 'enabled' => true, 'user_id' => $franchise->id]);
+
+        $this->assertSame('franchise', app(\App\Services\UserPlanService::class)->planKey($franchise));
+        $out = (new MyMenusTool())->call([], McpPrincipal::for($franchise, null, ['mcp:read']));
+        $this->assertCount(1, $out['menus']);
+    }
 }
