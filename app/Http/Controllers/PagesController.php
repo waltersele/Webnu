@@ -457,6 +457,28 @@ class PagesController extends Controller
             ->with('suggestion-ok', '¡Gracias! Hemos recibido tu sugerencia.');
     }
 
+    /**
+     * Horas libres para el formulario de reserva de la carta (vía SHOOW).
+     * connected=false: el negocio no usa SHOOW o no responde, se pide la hora a mano.
+     */
+    public function table_availability(Request $request, ShoowBookingClient $shoow)
+    {
+        $data = $request->validate([
+            'company_id' => 'required|integer',
+            'date' => 'required|date_format:Y-m-d|after_or_equal:today',
+            'party_size' => 'nullable|integer|min:1|max:500',
+        ]);
+
+        $company = Company::query()->whereKey($data['company_id'])->where('reservation', true)->first();
+        $availability = $company !== null
+            ? $shoow->availability($company, $data['date'], isset($data['party_size']) ? (int) $data['party_size'] : null)
+            : null;
+
+        return response()->json($availability === null
+            ? ['connected' => false, 'open' => true, 'times' => []]
+            : ['connected' => true, ...$availability]);
+    }
+
     public function table_reservation(Request $request, ShoowBookingClient $shoow)
     {
         $data = $request->validate([

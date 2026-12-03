@@ -20,6 +20,41 @@ class ShoowBookingClient
     }
 
     /**
+     * Horas con hueco en SHOOW para esa fecha y grupo (GET /api/v1/shoow/availability).
+     * Solo lectura. Devuelve null si no hay conexión o SHOOW no responde: la carta
+     * vuelve entonces al campo de hora libre.
+     *
+     * @return array{open: bool, times: list<string>}|null
+     */
+    public function availability(Company $company, string $date, ?int $partySize = null): ?array
+    {
+        if (! $this->isConnected($company)) {
+            return null;
+        }
+
+        try {
+            $response = Http::withToken((string) $company->shoow_api_key)
+                ->acceptJson()
+                ->timeout(4)
+                ->get(rtrim((string) config('services.shoow.url'), '/').'/api/v1/shoow/availability', array_filter([
+                    'date' => $date,
+                    'party_size' => $partySize,
+                ], fn ($value) => $value !== null));
+
+            if ($response->successful() && is_array($response->json('times'))) {
+                return [
+                    'open' => (bool) $response->json('open'),
+                    'times' => array_values(array_filter($response->json('times'), fn ($time) => is_string($time) && preg_match('/^\d{2}:\d{2}$/', $time) === 1)),
+                ];
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return null;
+    }
+
+    /**
      * @param  array{name: string, phone: string, email?: ?string, date?: ?string, hour?: ?string, party_size?: ?int, notes?: ?string, locale?: ?string}  $data
      */
     public function send(Company $company, array $data): bool
