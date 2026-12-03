@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Company;
+use App\Services\ShoowBookingClient;
 use App\Http\Controllers\Concerns\BuildsCompanyStudioPayload;
 use App\Http\Controllers\Controller;
 use App\Product;
@@ -46,13 +47,13 @@ class CompaniesController extends Controller
         return view('admin.companies.index', compact('companies', 'maxCompanies', 'canCreateCompany'));
     }
 
-    public function edit(UserPlanService $plans, Company $company)
+    public function edit(UserPlanService $plans, ShoowBookingClient $shoow, Company $company)
     {
         $this->authorize('view', $company);
 
         $payload = $this->studioPayload($company, $plans);
 
-        return view('admin.companies.edit', array_merge(['company' => $company], $payload));
+        return view('admin.companies.edit', array_merge(['company' => $company, 'shoowStatus' => $shoow->status($company)], $payload));
     }
 
     public function store(Request $request, UserPlanService $plans, CompanySlugService $slugs)
@@ -194,14 +195,10 @@ class CompaniesController extends Controller
             'enabled' => $request->get('enabled') != null,
         ]);
 
-        // Conexión con SHOOW (panel de reservas). La clave se guarda cifrada y no se vuelve a mostrar.
+        // Conexión con SHOOW: se conecta en un clic (ShoowConnectController); aquí solo se desconecta.
         if ($request->boolean('shoow_disconnect')) {
             $company->shoow_api_key = null;
-        } elseif (filled($request->input('shoow_api_key'))) {
-            $request->validate(['shoow_api_key' => ['string', 'regex:/^sk_[A-Za-z0-9_]{10,200}$/']], [
-                'shoow_api_key.regex' => 'La clave de SHOOW empieza por sk_. Cópiala de SHOOW → Mi cuenta → Conectar con Webnu.',
-            ]);
-            $company->shoow_api_key = trim((string) $request->input('shoow_api_key'));
+            $company->shoow_connected_at = null;
         }
 
         $company->save();

@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Company;
+use App\Support\ShoowPartner;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -136,5 +138,95 @@ class ShoowBookingClient
         }
 
         return false;
+    }
+
+    /**
+     * Canjea el código de un solo uso que devuelve SHOOW al conectar (servidor a servidor,
+     * firmado con el secreto compartido). La clave nunca viaja en la URL.
+     *
+     * @return array{api_key: string, company_id: mixed, business_name: ?string, onboarding_complete: bool}|null
+     */
+    public function exchangeCode(string $code): ?array
+    {
+        if (! ShoowPartner::configured() || $code === '') {
+            return null;
+        }
+
+        $body = json_encode(['code' => $code], JSON_THROW_ON_ERROR);
+        $timestamp = (string) time();
+
+        try {
+            $response = Http::withHeaders([
+                'X-Webnu-Timestamp' => $timestamp,
+                'X-Webnu-Signature' => ShoowPartner::requestSignature($timestamp, $body),
+            ])
+                ->acceptJson()
+                ->timeout(8)
+                ->withBody($body, 'application/json')
+                ->post(ShoowPartner::url('/api/v1/partner/webnu/exchange'));
+
+            $key = $response->json('api_key');
+            if ($response->successful() && is_string($key) && preg_match('/^sk_[A-Za-z0-9_]{10,200}$/', $key) === 1) {
+                return [
+                    'api_key' => $key,
+                    'company_id' => $response->json('company_id'),
+                    'business_name' => is_string($response->json('business_name')) ? $response->json('business_name') : null,
+                    'onboarding_complete' => (bool) $response->json('onboarding_complete'),
+                ];
+            }
+
+            Log::warning('SHOOW no canjeó el código de conexión', ['status' => $response->status()]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return null;
+    }
+
+    /**
+     * Estado de la conexión, sin endpoint propio: se pregunta por las horas de hoy.
+     * ready (recibe reservas), pending_onboarding (falta terminar el alta en SHOOW),
+     * revoked (la clave ya no vale), unknown (SHOOW no responde) o disconnected.
+     */
+    public function status(Company $company, bool $fresh = false): string
+    {
+        if (! $this->isConnected($company)) {
+            return 'disconnected';
+        }
+
+        $cacheKey = 'shoow-status:'.$company->id.':'.substr(hash('sha256', (string) $company->shoow_api_key), 0, 12);
+        if ($fresh) {
+            Cache::forget($cacheKey);
+        }
+
+        $cached = Cache::get($cacheKey);
+        if (is_string($cached)) {
+            return $cached;
+        }
+
+        $status = (function () use ($company): string {
+            try {
+                $response = Http::withToken((string) $company->shoow_api_key)
+                    ->acceptJson()
+                    ->timeout(4)
+                    ->get(ShoowPartner::url('/api/v1/shoow/availability'), ['date' => now('Europe/Madrid')->toDateString()]);
+
+                return match (true) {
+                    $response->successful() => 'ready',
+                    $response->status() === 409 => 'pending_onboarding',
+                    in_array($response->status(), [401, 403], true) => 'revoked',
+                    default => 'unknown',
+                };
+            } catch (\Throwable $e) {
+                return 'unknown';
+            }
+        })();
+
+        // Si SHOOW no responde no se guarda: se vuelve a preguntar en la siguiente visita.
+        if ($status !== 'unknown') {
+            Cache::put($cacheKey, $status, now()->addMinutes(5));
+        }
+
+        return $status;
     }
 }
