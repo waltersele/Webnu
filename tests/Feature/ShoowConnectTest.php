@@ -217,4 +217,15 @@ class ShoowConnectTest extends TestCase
         $this->assertNull($company->shoow_api_key);
         $this->assertNull($company->shoow_connected_at);
     }
+
+    public function test_connect_button_is_hidden_until_the_secret_is_set(): void
+    {
+        config(['services.shoow.partner_secret' => null]);
+        $user = $this->owner();
+        $company = $this->company($user);
+
+        $html = $this->actingAs($user)->get(route('admin.companies.edit', $company))->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-shoow-connect', $html);
+        $this->assertStringContainsString('estará disponible muy pronto', $html);
+    }
 }

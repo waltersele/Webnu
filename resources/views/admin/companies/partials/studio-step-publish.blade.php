@@ -45,7 +45,11 @@
 
             @if ($shoowStatus === 'disconnected')
                 <p class="text-muted small mb-3">Conecta tu carta con SHOOW y las peticiones de mesa llegarán a tu panel de reservas, con tus horas libres, tus mesas y la confirmación al cliente. Si ya tienes cuenta en SHOOW, entra con ella; si no, se crea en un minuto con los datos de tu carta. Sin conectar, las peticiones siguen llegando por email.</p>
-                <a href="{{ route('admin.shoow.start', ['company' => $company->id]) }}" class="btn btn-primary" data-shoow-connect>Conectar con SHOOW</a>
+                @if (\App\Support\ShoowPartner::configured())
+                    <a href="{{ route('admin.shoow.start', ['company' => $company->id]) }}" class="btn btn-primary" data-shoow-connect>Conectar con SHOOW</a>
+                @else
+                    <p class="small mb-0"><span class="badge bg-label-secondary">La conexión con SHOOW estará disponible muy pronto</span></p>
+                @endif
             @else
                 <p class="small mb-2">
                     @switch($shoowStatus)
@@ -68,7 +72,9 @@
                     <a href="{{ $shoowUrl }}/onboarding" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Terminar el alta en SHOOW</a>
                 @elseif ($shoowStatus === 'revoked')
                     <p class="text-muted small mb-3">Se desconectó desde SHOOW. Vuelve a conectar para recibir allí las reservas; mientras, llegan por email.</p>
-                    <a href="{{ route('admin.shoow.start', ['company' => $company->id]) }}" class="btn btn-primary btn-sm" data-shoow-connect>Volver a conectar</a>
+                    @if (\App\Support\ShoowPartner::configured())
+                        <a href="{{ route('admin.shoow.start', ['company' => $company->id]) }}" class="btn btn-primary btn-sm" data-shoow-connect>Volver a conectar</a>
+                    @endif
                 @else
                     <a href="{{ $shoowUrl }}/dashboard" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">Abrir SHOOW</a>
                 @endif
