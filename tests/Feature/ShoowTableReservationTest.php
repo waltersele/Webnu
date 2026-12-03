@@ -153,6 +153,48 @@ class ShoowTableReservationTest extends TestCase
             ->assertSessionHas('table-reservation-ok', 'Booking sent. The restaurant will call you to confirm it.');
     }
 
+    public function test_availability_comes_from_shoow_for_connected_companies(): void
+    {
+        Http::fake(['shoow.app/api/v1/shoow/availability*' => Http::response(['date' => '2030-01-10', 'party_size' => 4, 'open' => true, 'times' => ['13:30', '21:00', 'xx']])]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+        $date = now()->addDays(2)->toDateString();
+
+        $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => $date, 'party_size' => 4]))
+            ->assertOk()
+            ->assertExactJson(['connected' => true, 'open' => true, 'times' => ['13:30', '21:00']]);
+
+        Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), '/api/v1/shoow/availability')
+            && $request['date'] === $date
+            && (int) $request['party_size'] === 4
+            && $request->hasHeader('Authorization', 'Bearer sk_test_1234567890abc'));
+
+        $this->get(route('public.company', ['companySlug' => $company->slug]))->assertSee('data-wn-res-live', false);
+    }
+
+    public function test_availability_falls_back_to_manual_time(): void
+    {
+        Http::fake(['shoow.app/*' => Http::response([], 500)]);
+        $company = $this->company();
+        $date = now()->addDays(2)->toDateString();
+
+        // Sin SHOOW: no se llama a nadie y el formulario no muestra horas en vivo.
+        $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => $date]))
+            ->assertExactJson(['connected' => false, 'open' => true, 'times' => []]);
+        Http::assertNothingSent();
+        $this->get(route('public.company', ['companySlug' => $company->slug]))->assertDontSee('data-wn-res-live', false);
+
+        // SHOOW caído: también hora a mano.
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+        $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => $date]))
+            ->assertJsonPath('connected', false);
+
+        $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => now()->subDay()->toDateString()]))
+            ->assertUnprocessable();
+    }
+
     public function test_key_is_stored_encrypted_and_hidden(): void
     {
         $company = $this->company();

@@ -6,6 +6,8 @@
     $wnRes = fn (string $key) => $wnResLabels->uiLabel('reservation_' . $key, $wnResLocale);
     $wnResOk = session('table-reservation-ok');
     $wnResKo = session('table-reservation-failure');
+    // Conectado a SHOOW: el formulario muestra las horas libres para la fecha y el grupo.
+    $wnResLive = app(\App\Services\ShoowBookingClient::class)->isConnected($company);
 @endphp
 <style>
     .wn-res-fab{position:fixed;right:16px;bottom:16px;z-index:1040;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#111;color:#fff;font:inherit;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
@@ -21,6 +23,12 @@
     .wn-res-dialog label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
     .wn-res-dialog input,.wn-res-dialog textarea{min-height:44px;padding:8px 12px;border:1px solid #bbb;border-radius:10px;font:inherit;font-size:16px;font-weight:400;color:#111;background:#fff;box-sizing:border-box;width:100%}
     .wn-res-dialog textarea{min-height:72px;resize:vertical}
+    .wn-res-dialog [hidden]{display:none!important}
+    .wn-res-times{display:flex;flex-wrap:wrap;gap:8px}
+    .wn-res-times button{min-width:72px;min-height:44px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+    .wn-res-times button[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
+    .wn-res-note{margin:0;font-size:14px;color:#555}
+    .wn-res-send:disabled{opacity:.5;cursor:not-allowed}
     .wn-res-send{min-height:48px;border:0;border-radius:12px;background:#111;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
     .wn-res-toast{position:fixed;left:16px;right:16px;bottom:80px;z-index:1041;max-width:480px;margin:0 auto;padding:14px 16px;border-radius:12px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
     .wn-res-toast.is-ok{background:#e7f6ee;color:#0f5132}
@@ -47,20 +55,25 @@
         </div>
         <div class="wn-res-grid">
             <label>{{ $wnRes('date') }}
-                <input type="date" name="date" min="{{ now()->toDateString() }}" required>
+                <input type="date" name="date" min="{{ now()->toDateString() }}" required data-wn-res-date>
             </label>
-            <label>{{ $wnRes('time') }}
-                <input type="time" name="hour" required>
-            </label>
-        </div>
-        <div class="wn-res-grid">
             <label>{{ $wnRes('people') }}
-                <input type="number" name="party_size" min="1" max="500" value="2" inputmode="numeric">
-            </label>
-            <label>{{ $wnRes('phone') }}
-                <input type="tel" name="phone" autocomplete="tel" required>
+                <input type="number" name="party_size" min="1" max="500" value="2" inputmode="numeric" data-wn-res-party>
             </label>
         </div>
+        <label data-wn-res-manual>{{ $wnRes('time') }}
+            <input type="time" name="hour" required data-wn-res-hour>
+        </label>
+        @if($wnResLive)
+            <div data-wn-res-live hidden>
+                <p class="wn-res-note" id="wn-res-times-label">{{ $wnRes('pick_time') }}</p>
+                <div class="wn-res-times" role="group" aria-labelledby="wn-res-times-label" data-wn-res-times></div>
+                <p class="wn-res-note" role="status" aria-live="polite" data-wn-res-status></p>
+            </div>
+        @endif
+        <label>{{ $wnRes('phone') }}
+            <input type="tel" name="phone" autocomplete="tel" required>
+        </label>
         <label>{{ $wnRes('name') }}
             <input type="text" name="name" autocomplete="name" required>
         </label>
@@ -70,7 +83,7 @@
         <label>{{ $wnRes('notes') }}
             <textarea name="notes" maxlength="1000"></textarea>
         </label>
-        <button type="submit" class="wn-res-send">{{ $wnRes('send') }}</button>
+        <button type="submit" class="wn-res-send" data-wn-res-send>{{ $wnRes('send') }}</button>
     </form>
 </dialog>
 
@@ -88,6 +101,74 @@
     document.querySelectorAll('[data-wn-res-open]').forEach(function (el) { el.addEventListener('click', open); });
     dialog.querySelector('[data-wn-res-close]').addEventListener('click', close);
     dialog.addEventListener('click', function (e) { if (e.target === dialog) { close(); } });
+@if($wnResLive)
+
+    // Horas libres desde SHOOW. Si no responde, se queda el campo de hora libre.
+    var form = dialog.querySelector('form');
+    var dateInput = form.querySelector('[data-wn-res-date]');
+    var partyInput = form.querySelector('[data-wn-res-party]');
+    var hourInput = form.querySelector('[data-wn-res-hour]');
+    var manual = form.querySelector('[data-wn-res-manual]');
+    var live = form.querySelector('[data-wn-res-live]');
+    var timesBox = form.querySelector('[data-wn-res-times]');
+    var statusBox = form.querySelector('[data-wn-res-status]');
+    var send = form.querySelector('[data-wn-res-send]');
+    var texts = @json(['loading' => $wnRes('loading'), 'none' => $wnRes('no_times'), 'closed' => $wnRes('closed_day')]);
+    var endpoint = @json(route('table_reservation.availability'));
+    var companyId = @json($company->id);
+    var pending = 0;
+
+    var useManual = function () {
+        live.hidden = true;
+        manual.hidden = false;
+        hourInput.required = true;
+        send.disabled = false;
+    };
+
+    var pick = function (button) {
+        timesBox.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        button.setAttribute('aria-pressed', 'true');
+        hourInput.value = button.textContent;
+        send.disabled = false;
+    };
+
+    var load = function () {
+        if (!dateInput.value) { return; }
+        var ticket = ++pending;
+        var params = new URLSearchParams({ company_id: companyId, date: dateInput.value, party_size: partyInput.value || '' });
+        manual.hidden = true;
+        hourInput.required = false;
+        hourInput.value = '';
+        live.hidden = false;
+        timesBox.innerHTML = '';
+        statusBox.textContent = texts.loading;
+        send.disabled = true;
+
+        fetch(endpoint + '?' + params.toString(), { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+            .then(function (data) {
+                if (ticket !== pending) { return; }
+                if (!data.connected) { useManual(); return; }
+                if (!data.open || !data.times.length) {
+                    statusBox.textContent = data.open ? texts.none : texts.closed;
+                    return;
+                }
+                statusBox.textContent = '';
+                data.times.forEach(function (time) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = time;
+                    b.setAttribute('aria-pressed', 'false');
+                    b.addEventListener('click', function () { pick(b); });
+                    timesBox.appendChild(b);
+                });
+            })
+            .catch(function () { if (ticket === pending) { useManual(); } });
+    };
+
+    dateInput.addEventListener('change', load);
+    partyInput.addEventListener('change', load);
+@endif
 })();
 </script>
 @endif
