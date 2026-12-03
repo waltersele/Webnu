@@ -163,7 +163,8 @@ class ShoowTableReservationTest extends TestCase
 
         $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => $date, 'party_size' => 4]))
             ->assertOk()
-            ->assertExactJson(['connected' => true, 'open' => true, 'times' => ['13:30', '21:00']]);
+            ->assertJsonPath('connected', true)
+            ->assertJsonPath('times', ['13:30', '21:00']);
 
         Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), '/api/v1/shoow/availability')
             && $request['date'] === $date
@@ -193,6 +194,34 @@ class ShoowTableReservationTest extends TestCase
 
         $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => now()->subDay()->toDateString()]))
             ->assertUnprocessable();
+    }
+
+    public function test_request_outside_the_restaurant_rules_is_not_emailed(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['error' => 'party_too_large', 'limits' => ['max_party' => 10, 'min_notice_hours' => 0, 'max_days_ahead' => 365]], 422)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->post(route('table_reservation'), $this->form($company, ['party_size' => 14, 'locale' => 'en']))
+            ->assertSessionHas('table-reservation-failure', 'For groups of more than 10 people, please call the restaurant.');
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_availability_passes_the_reason_and_limits(): void
+    {
+        Http::fake(['shoow.app/*' => Http::response(['open' => true, 'times' => [], 'reason' => 'party_too_large', 'limits' => ['max_party' => 10]])]);
+        $company = $this->company(['phone' => '911 22 33 44']);
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => now()->addDays(2)->toDateString(), 'party_size' => 14]))
+            ->assertJsonPath('reason', 'party_too_large')
+            ->assertJsonPath('limits.max_party', 10);
+
+        $this->get(route('public.company', ['companySlug' => $company->slug]))->assertSee('href="tel:911223344"', false);
     }
 
     public function test_key_is_stored_encrypted_and_hidden(): void

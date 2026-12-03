@@ -510,6 +510,17 @@ class PagesController extends Controller
             return back()->with('table-reservation-ok', $say('ok'));
         }
 
+        // Fuera de las reglas del restaurante (grupo, antelación): no se manda por email.
+        if ($rejection = $shoow->rejection()) {
+            $limits = $rejection['limits'];
+
+            return back()->withInput()->with('table-reservation-failure', $locales->uiLabel('reservation_'.$rejection['reason'], $locale, [
+                'max' => $limits['max_party'] ?? '',
+                'hours' => $limits['min_notice_hours'] ?? '',
+                'days' => $limits['max_days_ahead'] ?? '',
+            ]));
+        }
+
         if (blank($company->email)) {
             return back()->with('table-reservation-failure', $say('failure'));
         }

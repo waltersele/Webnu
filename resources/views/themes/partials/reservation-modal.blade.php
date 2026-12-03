@@ -8,6 +8,9 @@
     $wnResKo = session('table-reservation-failure');
     // Conectado a SHOOW: el formulario muestra las horas libres para la fecha y el grupo.
     $wnResLive = app(\App\Services\ShoowBookingClient::class)->isConnected($company);
+    $wnResPhone = $company->phone ?: $company->mobile_phone;
+    $wnResTexts = collect(['loading' => 'loading', 'full' => 'no_times', 'closed' => 'closed_day', 'party_too_large' => 'party_too_large', 'too_far' => 'too_far', 'too_soon' => 'too_soon'])
+        ->map(fn ($key) => $wnRes($key))->all();
 @endphp
 <style>
     .wn-res-fab{position:fixed;right:16px;bottom:16px;z-index:1040;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#111;color:#fff;font:inherit;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
@@ -28,6 +31,7 @@
     .wn-res-times button{min-width:72px;min-height:44px;border:1px solid #bbb;border-radius:10px;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
     .wn-res-times button[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
     .wn-res-note{margin:0;font-size:14px;color:#555}
+    .wn-res-call{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 16px;border:1px solid #111;border-radius:10px;color:#111;font-weight:600;text-decoration:none}
     .wn-res-send:disabled{opacity:.5;cursor:not-allowed}
     .wn-res-send{min-height:48px;border:0;border-radius:12px;background:#111;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
     .wn-res-toast{position:fixed;left:16px;right:16px;bottom:80px;z-index:1041;max-width:480px;margin:0 auto;padding:14px 16px;border-radius:12px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -69,6 +73,9 @@
                 <p class="wn-res-note" id="wn-res-times-label">{{ $wnRes('pick_time') }}</p>
                 <div class="wn-res-times" role="group" aria-labelledby="wn-res-times-label" data-wn-res-times></div>
                 <p class="wn-res-note" role="status" aria-live="polite" data-wn-res-status></p>
+                @if($wnResPhone)
+                    <a class="wn-res-call" href="tel:{{ preg_replace('/[^0-9+]/', '', $wnResPhone) }}" data-wn-res-call hidden>{{ $wnRes('call') }} {{ $wnResPhone }}</a>
+                @endif
             </div>
         @endif
         <label>{{ $wnRes('phone') }}
@@ -113,7 +120,21 @@
     var timesBox = form.querySelector('[data-wn-res-times]');
     var statusBox = form.querySelector('[data-wn-res-status]');
     var send = form.querySelector('[data-wn-res-send]');
-    var texts = @json(['loading' => $wnRes('loading'), 'none' => $wnRes('no_times'), 'closed' => $wnRes('closed_day')]);
+    var texts = @json($wnResTexts);
+    var call = form.querySelector('[data-wn-res-call]');
+    var fill = function (text, limits) {
+        return text.replace(':max', limits.max_party || '').replace(':days', limits.max_days_ahead || '').replace(':hours', limits.min_notice_hours || '');
+    };
+    // Límites del restaurante en los propios campos (grupo máximo, último día reservable).
+    var applyLimits = function (limits) {
+        if (!limits) { return; }
+        if (limits.max_party) { partyInput.max = limits.max_party; }
+        if (limits.max_days_ahead) {
+            var last = new Date();
+            last.setDate(last.getDate() + Number(limits.max_days_ahead));
+            dateInput.max = last.toISOString().slice(0, 10);
+        }
+    };
     var endpoint = @json(route('table_reservation.availability'));
     var companyId = @json($company->id);
     var pending = 0;
@@ -143,14 +164,18 @@
         timesBox.innerHTML = '';
         statusBox.textContent = texts.loading;
         send.disabled = true;
+        if (call) { call.hidden = true; }
 
         fetch(endpoint + '?' + params.toString(), { headers: { 'Accept': 'application/json' } })
             .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
             .then(function (data) {
                 if (ticket !== pending) { return; }
                 if (!data.connected) { useManual(); return; }
+                applyLimits(data.limits);
                 if (!data.open || !data.times.length) {
-                    statusBox.textContent = data.open ? texts.none : texts.closed;
+                    var reason = data.reason || (data.open ? 'full' : 'closed');
+                    statusBox.textContent = fill(texts[reason] || texts.full, data.limits || {});
+                    if (call && (reason === 'party_too_large' || reason === 'full')) { call.hidden = false; }
                     return;
                 }
                 statusBox.textContent = '';
