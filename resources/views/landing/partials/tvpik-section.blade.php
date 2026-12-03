@@ -45,12 +45,12 @@
             </span>
             <div class="tv-feat-card__text">
                 <span class="tv-feat-card__label">{{ __('landing.tvpik.feat_mobile_label') }}</span>
-                <span class="tv-feat-card__value">{{ __('landing.tvpik.feat_sync_value') }}</span>
+                <span class="tv-feat-card__value">{{ __('landing.tvpik.feat_mobile_value') }}</span>
             </div>
         </div>
     </div>
 
-    {{-- 4 beneficios en columnas debajo --}}
+    {{-- 3 beneficios en columnas debajo --}}
     <div class="landing-tvpik-benefits">
         <div class="landing-tvpik-benefit">
             <span class="landing-tvpik-benefit__icon">
@@ -77,15 +77,6 @@
             <div>
                 <h4 class="landing-tvpik-benefit__title">{{ __('landing.tvpik.benefit3_title') }}</h4>
                 <p class="landing-tvpik-benefit__desc">{{ __('landing.tvpik.benefit3_desc') }}</p>
-            </div>
-        </div>
-        <div class="landing-tvpik-benefit">
-            <span class="landing-tvpik-benefit__icon">
-                <span class="material-symbols-outlined">payments</span>
-            </span>
-            <div>
-                <h4 class="landing-tvpik-benefit__title">{{ __('landing.tvpik.benefit_sales_title') }}</h4>
-                <p class="landing-tvpik-benefit__desc">{{ __('landing.tvpik.benefit_sales_desc') }}</p>
             </div>
         </div>
     </div>
