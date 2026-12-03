@@ -1,15 +1,15 @@
-<h3>Reserva de mesa recibida desde webnu.es</h3>
+<h3>{{ __('mail.reservation.heading') }}</h3>
 
-<p><b>Fecha:</b> {{ $date }} {{ $hour }}</p>
+<p><b>{{ __('mail.reservation.date') }}:</b> {{ $date }} {{ $hour }}</p>
 
-<p><b>Nombre:</b> {{ $name }}</p>
+<p><b>{{ __('mail.reservation.name') }}:</b> {{ $name }}</p>
 
-<p><b>Teléfono:</b> {{ $phone }}</p>
+<p><b>{{ __('mail.reservation.phone') }}:</b> {{ $phone }}</p>
 
-<p><b>Email:</b> {{ $email }}</p>
+<p><b>{{ __('mail.reservation.email') }}:</b> {{ $email }}</p>
 @if(!empty($party_size))
-<p><b>Personas:</b> {{ $party_size }}</p>
+<p><b>{{ __('mail.reservation.party_size') }}:</b> {{ $party_size }}</p>
 @endif
 @if(!empty($notes))
-<p><b>Notas:</b> {{ $notes }}</p>
+<p><b>{{ __('mail.reservation.notes') }}:</b> {{ $notes }}</p>
 @endif

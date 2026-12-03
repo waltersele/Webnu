@@ -6,7 +6,7 @@ class PaymentSucceededMail extends SubscriptionMail
 {
     protected function subjectLine(): string
     {
-        return 'Recibo de tu suscripción Webnu';
+        return __('mail.subjects.payment_succeeded');
     }
 
     protected function templateName(): string

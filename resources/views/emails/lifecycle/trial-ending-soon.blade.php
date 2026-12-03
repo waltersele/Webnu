@@ -1,10 +1,13 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Prueba terminando')
+@section('title', __('mail.lifecycle.trial_ending_soon.title'))
 
 @section('content')
-    <h1>Tu prueba termina{{ ($context['days_left'] ?? 7) <= 1 ? ' mañana' : ' en ' . ($context['days_left'] ?? 7) . ' días' }}</h1>
-    <p>Con Pro/Plus mantienes idiomas, escaneo IA, cambios ilimitados y el QR siempre actualizado. Activa el plan antes de que expire la prueba — sin perder tu carta.</p>
+@php
+    $daysLeft = (int) ($context['days_left'] ?? 7);
+@endphp
+    <h1>{{ $daysLeft <= 1 ? __('mail.lifecycle.trial_ending_soon.heading_tomorrow') : __('mail.lifecycle.trial_ending_soon.heading_days', ['days' => $daysLeft]) }}</h1>
+    <p>{{ __('mail.lifecycle.trial_ending_soon.body') }}</p>
     <div class="actions">
         <a class="btn" href="{{ $ctaUrl }}">{{ $ctaLabel }}</a>
     </div>

@@ -6,7 +6,7 @@ class TrialExpiredMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return 'Tu prueba terminó — reactiva Pro en un clic';
+        return __('mail.subjects.trial_expired');
     }
 
     protected function templateName(): string

@@ -59,11 +59,12 @@ class CustomResetPasswordNotification extends ResetPasswordNotification
         }
 
         return (new MailMessage)
-            ->subject('Notificación de cambio de contraseña')
-            ->line('Recibe este correo electrónico porque recibimos una solicitud de restablecimiento de la contraseña de su cuenta.')
-            ->action('Restablecer contraseña', $url)
-            ->line('Este enlace de restablecimiento de la contraseña expirará en :count minutos.', ['count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire')])
-            ->line('Si no ha solicitado el restablecimiento de la contraseña, no se requiere ninguna otra acción.');
+            ->subject(__('mail.reset.subject'))
+            ->greeting(__('mail.reset.greeting'))
+            ->line(__('mail.reset.intro'))
+            ->action(__('mail.reset.action'), $url)
+            ->line(__('mail.reset.expire', ['count' => config('auth.passwords.'.config('auth.defaults.passwords').'.expire')]))
+            ->line(__('mail.reset.no_action'));
     }
 
     /**

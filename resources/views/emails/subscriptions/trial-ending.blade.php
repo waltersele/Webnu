@@ -1,6 +1,6 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Tu prueba termina pronto')
+@section('title', __('mail.subscriptions.trial_ending.title'))
 
 @section('content')
 @php
@@ -9,29 +9,27 @@
     $daysLeft = $endsAt ? max(0, (int) now()->diffInDays($endsAt, false)) : null;
 @endphp
 
-<h1>Hola {{ $name }}, tu prueba gratis termina pronto</h1>
+<h1>{{ __('mail.subscriptions.trial_ending.heading', ['name' => $name]) }}</h1>
 
 <p>
-    Tu periodo de prueba en <strong>Webnu</strong>
     @if($daysLeft !== null && $daysLeft > 0)
-        termina en <strong>{{ $daysLeft }} {{ $daysLeft === 1 ? 'día' : 'días' }}</strong>
+        {!! __('mail.subscriptions.trial_ending.ends_in', ['days' => e(trans_choice('mail.days', $daysLeft))]) !!}
     @elseif($endsAt)
-        termina el <strong>{{ $endsAt->format('d/m/Y') }}</strong>
+        {!! __('mail.subscriptions.trial_ending.ends_on', ['date' => e($endsAt->format(__('mail.date_format')))]) !!}
     @else
-        está a punto de terminar
-    @endif.
+        {!! __('mail.subscriptions.trial_ending.ending') !!}
+    @endif
 </p>
 
 <p>
-    Si quieres seguir usando todas las funciones (vídeos, traducciones, plantillas premium, sugerencias del chef…),
-    activa tu suscripción ahora desde el panel.
+    {{ __('mail.subscriptions.trial_ending.features') }}
 </p>
 
 <p class="actions">
-    <a href="{{ $billingUrl }}" class="btn">Activar suscripción</a>
+    <a href="{{ $billingUrl }}" class="btn">{{ __('mail.subscriptions.trial_ending.cta') }}</a>
 </p>
 
 <p>
-    Si no haces nada, tu cuenta seguirá funcionando en el plan <strong>Free</strong> y conservaremos todos tus datos.
+    {!! __('mail.subscriptions.trial_ending.free') !!}
 </p>
 @endsection

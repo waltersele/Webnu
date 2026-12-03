@@ -6,7 +6,7 @@ class ManualPlanExpiringMail extends SubscriptionMail
 {
     protected function subjectLine(): string
     {
-        return 'Tu plan de cortesía Webnu termina pronto';
+        return __('mail.subjects.manual_plan_expiring');
     }
 
     protected function templateName(): string

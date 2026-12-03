@@ -10,7 +10,7 @@ class WelcomeMail extends SubscriptionMail
     {
         $days = (int) config('plans.trial_days', 30);
 
-        return "Bienvenido a Webnu — {$days} días de Pro gratis";
+        return __('mail.subjects.welcome', ['days' => $days]);
     }
 
     protected function templateName(): string

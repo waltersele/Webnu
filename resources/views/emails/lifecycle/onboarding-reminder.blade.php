@@ -1,10 +1,10 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Continúa tu carta')
+@section('title', __('mail.lifecycle.onboarding_reminder.title'))
 
 @section('content')
-    <h1>Tu carta aún no está terminada</h1>
-    <p>Empezaste a configurar Webnu pero te falta algún paso. Retoma donde lo dejaste{{ !empty($context['step']) ? ' (paso ' . $context['step'] . ')' : '' }} — suelen bastar unos minutos.</p>
+    <h1>{{ __('mail.lifecycle.onboarding_reminder.heading') }}</h1>
+    <p>{{ __('mail.lifecycle.onboarding_reminder.body', ['step' => ! empty($context['step']) ? __('mail.lifecycle.onboarding_reminder.step', ['step' => $context['step']]) : '']) }}</p>
     <div class="actions">
         <a class="btn" href="{{ $ctaUrl }}">{{ $ctaLabel }}</a>
     </div>

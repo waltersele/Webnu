@@ -1,6 +1,6 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Pago recibido')
+@section('title', __('mail.subscriptions.payment_succeeded.title'))
 
 @section('content')
 @php
@@ -8,25 +8,28 @@
     $invoiceUrl = $context['invoice_url'] ?? null;
     $amount = $context['amount_formatted'] ?? null;
     $periodLabel = $context['period_label'] ?? null;
+    $period = $periodLabel ? ' ('.e($periodLabel).')' : '';
 @endphp
 
-<h1>Gracias {{ $name }}, hemos recibido tu pago</h1>
+<h1>{{ __('mail.subscriptions.payment_succeeded.heading', ['name' => $name]) }}</h1>
 
 <p>
-    Tu suscripción a Webnu se ha renovado correctamente
-    @if($amount) por <strong>{{ $amount }}</strong>@endif
-    @if($periodLabel) ({{ $periodLabel }})@endif.
+    @if($amount)
+        {!! __('mail.subscriptions.payment_succeeded.renewed_amount', ['amount' => e($amount), 'period' => $period]) !!}
+    @else
+        {!! __('mail.subscriptions.payment_succeeded.renewed', ['period' => $period]) !!}
+    @endif
 </p>
 
 <p>
-    No tienes que hacer nada. Tu carta sigue activa y todas las funciones de tu plan continúan disponibles.
+    {{ __('mail.subscriptions.payment_succeeded.nothing_to_do') }}
 </p>
 
 <p class="actions">
     @if($invoiceUrl)
-        <a href="{{ $invoiceUrl }}" class="btn">Descargar factura</a>
+        <a href="{{ $invoiceUrl }}" class="btn">{{ __('mail.subscriptions.payment_succeeded.download_invoice') }}</a>
     @else
-        <a href="{{ $billingUrl }}" class="btn">Ver facturas</a>
+        <a href="{{ $billingUrl }}" class="btn">{{ __('mail.subscriptions.payment_succeeded.view_invoices') }}</a>
     @endif
 </p>
 @endsection

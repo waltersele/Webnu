@@ -15,11 +15,13 @@ use App\Support\LandingLocale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Traits\Localizable;
 
 class PagesController extends Controller
 {
     use PreparesLandingPage;
     use ShowsSuspendedPublicPage;
+    use Localizable;
 
     /**
      * Nueva URL pública: /{companySlug}
@@ -609,15 +611,16 @@ class PagesController extends Controller
         }
 
         try {
-            Mail::send('emails.table-reservation-message', [...$data, 'email' => $data['email'] ?? '', 'hour' => $data['hour'] ?? '', 'party_size' => $data['party_size'] ?? null, 'notes' => $data['notes'] ?? null, 'company_email' => $company->email], function ($message) use ($data, $company) {
+            // El aviso va al restaurante: en el idioma del dueño, no en el del comensal.
+            $this->withLocale($company->user?->preferredLocale() ?? 'es', fn () => Mail::send('emails.table-reservation-message', [...$data, 'email' => $data['email'] ?? '', 'hour' => $data['hour'] ?? '', 'party_size' => $data['party_size'] ?? null, 'notes' => $data['notes'] ?? null, 'company_email' => $company->email], function ($message) use ($data, $company) {
                 $message->from(PlatformSetting::mailFromAddress(), PlatformSetting::mailFromName())
                     ->to($company->email)
-                    ->subject('Webnu - Reserva de mesa');
+                    ->subject(__('mail.subjects.table_reservation'));
 
                 if (filled($data['email'] ?? null)) {
                     $message->replyTo($data['email'], $data['name']);
                 }
-            });
+            }));
         } catch (\Exception $e) {
             report($e);
 

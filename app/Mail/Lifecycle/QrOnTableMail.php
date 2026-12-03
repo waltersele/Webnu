@@ -6,7 +6,7 @@ class QrOnTableMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return 'Pon el QR en mesa o barra para recibir visitas';
+        return __('mail.subjects.qr_on_table');
     }
 
     protected function templateName(): string

@@ -9,8 +9,8 @@ class TrialEndingSoonMail extends LifecycleMail
         $days = (int) ($this->context['days_left'] ?? 7);
 
         return $days <= 1
-            ? 'Tu prueba de Webnu termina mañana'
-            : "Tu prueba de Webnu termina en {$days} días";
+            ? __('mail.subjects.trial_ending_tomorrow')
+            : __('mail.subjects.trial_ending_days', ['days' => $days]);
     }
 
     protected function templateName(): string

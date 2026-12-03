@@ -6,7 +6,7 @@ class PaymentFailedMail extends SubscriptionMail
 {
     protected function subjectLine(): string
     {
-        return 'No hemos podido cobrar tu suscripción de Webnu';
+        return __('mail.subjects.payment_failed');
     }
 
     protected function templateName(): string

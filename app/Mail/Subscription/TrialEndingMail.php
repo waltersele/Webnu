@@ -6,7 +6,7 @@ class TrialEndingMail extends SubscriptionMail
 {
     protected function subjectLine(): string
     {
-        return 'Tu prueba gratis de Webnu termina pronto';
+        return __('mail.subjects.trial_ending');
     }
 
     protected function templateName(): string

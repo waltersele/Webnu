@@ -6,7 +6,7 @@ class CartaPublishedMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return '¡Carta lista! Descarga e imprime tu QR';
+        return __('mail.subjects.carta_published');
     }
 
     protected function templateName(): string

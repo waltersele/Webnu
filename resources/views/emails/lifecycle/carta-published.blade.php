@@ -1,10 +1,10 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Carta publicada')
+@section('title', __('mail.lifecycle.carta_published.title'))
 
 @section('content')
-    <h1>¡Tu carta está publicada!</h1>
-    <p>{{ !empty($context['company_name']) ? '«' . $context['company_name'] . '» ya es visible online.' : 'Tu carta ya es visible online.' }} Descarga el QR, imprímelo y colócalo en mesas o barra.</p>
+    <h1>{{ __('mail.lifecycle.carta_published.heading') }}</h1>
+    <p>{{ !empty($context['company_name']) ? __('mail.lifecycle.carta_published.visible_named', ['company' => $context['company_name']]) : __('mail.lifecycle.carta_published.visible') }} {{ __('mail.lifecycle.carta_published.body') }}</p>
     <div class="actions">
         <a class="btn" href="{{ $ctaUrl }}">{{ $ctaLabel }}</a>
     </div>

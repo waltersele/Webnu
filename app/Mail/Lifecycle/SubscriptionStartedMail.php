@@ -6,7 +6,7 @@ class SubscriptionStartedMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return 'Suscripción activada — gracias por confiar en Webnu';
+        return __('mail.subjects.subscription_started');
     }
 
     protected function templateName(): string

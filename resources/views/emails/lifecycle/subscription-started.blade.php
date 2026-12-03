@@ -1,10 +1,10 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Suscripción activada')
+@section('title', __('mail.lifecycle.subscription_started.title'))
 
 @section('content')
-    <h1>¡Suscripción activada!</h1>
-    <p>Gracias por confiar en Webnu{{ !empty($context['plan']) ? ' con el plan ' . $context['plan'] : '' }}. Ya tienes acceso completo a las funciones de tu plan.</p>
+    <h1>{{ __('mail.lifecycle.subscription_started.heading') }}</h1>
+    <p>{{ ! empty($context['plan']) ? __('mail.lifecycle.subscription_started.body_plan', ['plan' => $context['plan']]) : __('mail.lifecycle.subscription_started.body') }}</p>
     <div class="actions">
         <a class="btn" href="{{ $ctaUrl }}">{{ $ctaLabel }}</a>
     </div>

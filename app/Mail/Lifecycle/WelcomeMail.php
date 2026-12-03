@@ -6,7 +6,7 @@ class WelcomeMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return 'Bienvenido a Webnu — completa tu carta en 10 minutos';
+        return __('mail.subjects.lifecycle_welcome');
     }
 
     protected function templateName(): string

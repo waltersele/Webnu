@@ -103,7 +103,7 @@ class LifecycleMailer
     {
         return $this->sendOnce($user, self::KEY_WELCOME, new WelcomeMail($user, [
             'cta_url' => route('admin.onboarding'),
-            'cta_label' => 'Completar mi carta',
+            'cta_label_key' => 'mail.cta.complete_menu',
         ]));
     }
 
@@ -116,7 +116,7 @@ class LifecycleMailer
 
         return $this->sendOnce($user, self::KEY_CARTA_PUBLISHED, new CartaPublishedMail($user, [
             'cta_url' => $qrUrl,
-            'cta_label' => 'Descargar QR',
+            'cta_label_key' => 'mail.cta.download_qr',
             'company_name' => $company->name ?? '',
         ]));
     }
@@ -125,7 +125,7 @@ class LifecycleMailer
     {
         return $this->sendOnce($user, self::KEY_SUBSCRIPTION_STARTED, new SubscriptionStartedMail($user, [
             'cta_url' => url('/admin'),
-            'cta_label' => 'Ir al panel',
+            'cta_label_key' => 'mail.cta.go_to_panel',
             'plan' => $plan,
         ]));
     }
@@ -137,7 +137,7 @@ class LifecycleMailer
         return $this->sendOnce($user, $key, new TrialEndingSoonMail($user, [
             'days_left' => $daysLeft,
             'cta_url' => url('/admin/billing'),
-            'cta_label' => 'Activar Pro',
+            'cta_label_key' => 'mail.cta.activate_pro',
         ]));
     }
 
@@ -145,7 +145,7 @@ class LifecycleMailer
     {
         return $this->sendOnce($user, self::KEY_TRIAL_EXPIRED, new TrialExpiredMail($user, [
             'cta_url' => url('/admin/billing'),
-            'cta_label' => 'Reactivar Pro',
+            'cta_label_key' => 'mail.cta.reactivate_pro',
         ]));
     }
 
@@ -156,7 +156,7 @@ class LifecycleMailer
         return $this->sendOnce($user, $key, new WinBackMail($user, [
             'days_after' => $daysAfter,
             'cta_url' => url('/admin/billing'),
-            'cta_label' => 'Volver a Pro',
+            'cta_label_key' => 'mail.cta.back_to_pro',
         ]));
     }
 
@@ -166,7 +166,7 @@ class LifecycleMailer
 
         return $this->sendOnce($user, self::KEY_ONBOARDING_REMINDER, new OnboardingReminderMail($user, [
             'cta_url' => route('admin.onboarding', ['step' => $step]),
-            'cta_label' => 'Continuar configuración',
+            'cta_label_key' => 'mail.cta.continue_setup',
             'step' => $step,
         ]));
     }
@@ -175,7 +175,7 @@ class LifecycleMailer
     {
         return $this->sendOnce($user, self::KEY_CARTA_INACTIVE, new CartaInactiveMail($user, [
             'cta_url' => route('admin.onboarding'),
-            'cta_label' => 'Publicar mi carta',
+            'cta_label_key' => 'mail.cta.publish_menu',
         ]));
     }
 
@@ -183,7 +183,7 @@ class LifecycleMailer
     {
         return $this->sendOnce($user, self::KEY_QR_ON_TABLE, new QrOnTableMail($user, [
             'cta_url' => route('admin.qrgenerator', $company),
-            'cta_label' => 'Descargar QR',
+            'cta_label_key' => 'mail.cta.download_qr',
         ]));
     }
 
@@ -208,10 +208,10 @@ class LifecycleMailer
         }
 
         return $this->sendOnce($user, $nudge['key'], new FeatureNudgeMail($user, [
-            'subject' => $nudge['subject'],
-            'body' => $nudge['body'],
+            'subject_key' => $nudge['subject_key'],
+            'body_key' => $nudge['body_key'],
             'cta_url' => $nudge['cta_url'],
-            'cta_label' => $nudge['cta_label'],
+            'cta_label_key' => $nudge['cta_label_key'],
         ]));
     }
 
@@ -234,7 +234,10 @@ class LifecycleMailer
 
     /**
      * @param  array<string, bool>  $flags
-     * @return array{key: string, subject: string, body: string, cta_url: string, cta_label: string}|null
+     * @return array{key: string, subject_key: string, body_key: string, cta_url: string, cta_label_key: string}|null
+     *
+     * Los textos van como claves de traducción: se traducen al renderizar el
+     * email, con el idioma del cliente y no el del cron.
      */
     protected function resolveNudge(User $user, Company $company, array $flags): ?array
     {
@@ -243,10 +246,10 @@ class LifecycleMailer
             if (! $hasProducts) {
                 return [
                     'key' => self::KEY_NUDGE_IA,
-                    'subject' => 'Sube foto o PDF y rellena la carta con IA',
-                    'body' => 'Fotografía tu carta en papel o sube un PDF: la IA importa platos, precios y alérgenos en minutos.',
+                    'subject_key' => 'mail.nudges.ia.subject',
+                    'body_key' => 'mail.nudges.ia.body',
                     'cta_url' => route('admin.menu-scan.create'),
-                    'cta_label' => 'Importar con IA',
+                    'cta_label_key' => 'mail.cta.import_ai',
                 ];
             }
         }
@@ -256,10 +259,10 @@ class LifecycleMailer
             if ($extra === 0) {
                 return [
                     'key' => self::KEY_NUDGE_LOCALES,
-                    'subject' => 'Menú en el idioma del móvil del cliente',
-                    'body' => 'Activa idiomas extra y tus clientes verán la carta automáticamente en su idioma.',
+                    'subject_key' => 'mail.nudges.locales.subject',
+                    'body_key' => 'mail.nudges.locales.body',
                     'cta_url' => route('admin.companies.edit', $company),
-                    'cta_label' => 'Configurar idiomas',
+                    'cta_label_key' => 'mail.cta.configure_languages',
                 ];
             }
         }
@@ -268,10 +271,10 @@ class LifecycleMailer
             if (! $this->companyHasVideos($company)) {
                 return [
                     'key' => self::KEY_NUDGE_VIDEOS,
-                    'subject' => 'Platos con vídeo venden más',
-                    'body' => 'Añade un vídeo o reel a tus platos estrella: el cliente ve el plato antes de pedirlo.',
+                    'subject_key' => 'mail.nudges.videos.subject',
+                    'body_key' => 'mail.nudges.videos.body',
                     'cta_url' => route('admin.sections.index'),
-                    'cta_label' => 'Añadir vídeos',
+                    'cta_label_key' => 'mail.cta.add_videos',
                 ];
             }
         }
@@ -286,10 +289,10 @@ class LifecycleMailer
             if (! $connected) {
                 return [
                     'key' => self::KEY_NUDGE_TVPIK,
-                    'subject' => 'Tu carta en la TV del local',
-                    'body' => 'Con TVPik muestras la carta digital en la pantalla del local y se actualiza sola.',
+                    'subject_key' => 'mail.nudges.tvpik.subject',
+                    'body_key' => 'mail.nudges.tvpik.body',
                     'cta_url' => route('admin.tvpik.index'),
-                    'cta_label' => 'Conectar TV',
+                    'cta_label_key' => 'mail.cta.connect_tv',
                 ];
             }
         }
@@ -299,10 +302,10 @@ class LifecycleMailer
         ) {
             return [
                 'key' => self::KEY_NUDGE_QR,
-                'subject' => 'Imprime el QR y colócalo en mesa',
-                'body' => 'Tu carta está publicada pero aún no tiene escaneos. Descarga el QR e imprímelo.',
+                'subject_key' => 'mail.nudges.qr.subject',
+                'body_key' => 'mail.nudges.qr.body',
                 'cta_url' => route('admin.qrgenerator', $company),
-                'cta_label' => 'Descargar QR',
+                'cta_label_key' => 'mail.cta.download_qr',
             ];
         }
 
