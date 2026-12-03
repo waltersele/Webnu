@@ -126,6 +126,12 @@
                         <i class="ti ti-settings me-2"></i> Configuración
                     </a>
                 </li>
+                <li>
+                    <a class="dropdown-item" href="mailto:{{ \App\PlatformSetting::contactPublicEmail() }}">
+                        <i class="ti ti-mail me-2"></i> Soporte
+                        <small class="d-block text-muted ms-4">{{ \App\PlatformSetting::contactPublicEmail() }}</small>
+                    </a>
+                </li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form method="POST" action="{{ route('logout') }}">

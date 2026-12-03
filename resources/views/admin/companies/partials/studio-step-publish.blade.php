@@ -72,7 +72,7 @@
             </div>
             @error('slug')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             @if ($company->isPublicSlugLocked())
-                <p class="text-muted small mb-0">La URL queda fija al publicar para no romper los QR impresos. Si necesitas cambiarla, escríbenos a soporte.</p>
+                <p class="text-muted small mb-0">La URL queda fija al publicar para no romper los QR impresos. Si necesitas cambiarla, escríbenos a <a href="mailto:{{ \App\PlatformSetting::contactPublicEmail() }}">{{ \App\PlatformSetting::contactPublicEmail() }}</a>.</p>
             @else
                 <p class="text-muted small mb-0">Solo minúsculas, números y guiones. Cambiarla invalida QR ya impresos con la URL anterior.</p>
             @endif

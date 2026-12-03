@@ -145,7 +145,7 @@ class CompaniesController extends Controller
         if ($slugChanged) {
             if ($company->isPublicSlugLocked()) {
                 throw ValidationException::withMessages([
-                    'slug' => ['La URL está bloqueada tras publicar. Contacta con soporte si necesitas cambiarla.'],
+                    'slug' => ['La URL está bloqueada tras publicar. Si necesitas cambiarla, escríbenos a '.\App\PlatformSetting::contactPublicEmail().'.'],
                 ]);
             }
 
@@ -450,7 +450,7 @@ class CompaniesController extends Controller
                     break;
                 case UPLOAD_ERR_NO_TMP_DIR:
                 case UPLOAD_ERR_CANT_WRITE:
-                    $message = 'Error del servidor al guardar la imagen. Contacta con soporte.';
+                    $message = 'Error del servidor al guardar la imagen. Escríbenos a '.\App\PlatformSetting::contactPublicEmail().'.';
                     break;
             }
 

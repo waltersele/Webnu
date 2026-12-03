@@ -268,5 +268,14 @@
             </span>
             <span class="wn-shell-nav__label">Ayuda</span>
         </a>
+        <a href="mailto:{{ \App\PlatformSetting::contactPublicEmail() }}"
+           class="wn-shell-nav"
+           aria-label="Soporte: {{ \App\PlatformSetting::contactPublicEmail() }}"
+           title="{{ \App\PlatformSetting::contactPublicEmail() }}">
+            <span class="wn-shell-nav__icon">
+                <i class="ti ti-mail"></i>
+            </span>
+            <span class="wn-shell-nav__label">Soporte</span>
+        </a>
     </div>
 </nav>
