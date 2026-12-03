@@ -1489,7 +1489,7 @@
         animation-delay: 0s;
     }
     .tv-feat-card--price {
-        bottom: 3.5rem; /* encima de los controles */
+        bottom: 6rem; /* sobre la tele, sin tapar los controles */
         right: 0;
         animation-delay: 1.2s;
     }
@@ -1562,7 +1562,7 @@
     /* 4 beneficios en columnas */
     .landing-tvpik-benefits {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 1.5rem 2rem;
         max-width: 72rem;
         margin: 0 auto;
@@ -1599,9 +1599,9 @@
         line-height: 1.55;
         margin: 0;
     }
-    @media (max-width: 1023px) {
+    @media (max-width: 767px) {
         .landing-tvpik-benefits {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: 1fr;
         }
     }
     @media (max-width: 640px) {
@@ -1612,7 +1612,7 @@
         .tv-feat-card--sync { top: -8px; left: -8px; }
         .tv-feat-card--price { bottom: 3rem; right: -8px; }
         .landing-tvpik-benefits {
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
             gap: 1rem;
         }
     }
@@ -2087,7 +2087,8 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        max-width: 100%;
     }
     .landing-tv-show__nav {
         display: inline-flex;
@@ -2113,6 +2114,21 @@
         align-items: center;
         flex-wrap: wrap;
         justify-content: center;
+    }
+    @media (max-width: 767px) {
+        .landing-tv-show__dots {
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            min-width: 0;
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            scrollbar-width: none;
+            padding: 2px;
+        }
+        .landing-tv-show__dots::-webkit-scrollbar { display: none; }
+        .landing-tv-show__dot { flex: 0 0 auto; scroll-snap-align: start; }
+        .landing-tv-show__nav { flex: 0 0 auto; }
+        .tv-feat-card--price { display: none; }
     }
     .landing-tv-show__dot {
         background: rgba(15, 23, 42, 0.08);

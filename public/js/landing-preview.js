@@ -549,6 +549,12 @@
                 const active = i === next;
                 dot.classList.toggle('is-active', active);
                 dot.setAttribute('aria-selected', active ? 'true' : 'false');
+                // En móvil las pestañas hacen scroll: mantener visible la activa sin mover la página.
+                if (active && dot.parentElement && dot.parentElement.scrollWidth > dot.parentElement.clientWidth) {
+                    const bar = dot.parentElement;
+                    const left = dot.offsetLeft - bar.offsetLeft - (bar.clientWidth - dot.offsetWidth) / 2;
+                    bar.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? 'auto' : 'smooth' });
+                }
             });
             current = next;
         }
