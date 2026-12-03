@@ -28,8 +28,10 @@
         </div>
     </div>
 
-    @php($shoowStatus = $shoowStatus ?? ($company->shoow_api_key ? 'unknown' : 'disconnected'))
-    @php($shoowUrl = rtrim((string) config('services.shoow.url'), '/'))
+    @php
+        $shoowStatus = $shoowStatus ?? ($company->shoow_api_key ? 'unknown' : 'disconnected');
+        $shoowUrl = rtrim((string) config('services.shoow.url'), '/');
+    @endphp
     <div class="card border mb-4" id="wn-shoow-card" data-shoow-status="{{ $shoowStatus }}">
         <div class="card-body">
             <h6 class="fw-semibold mb-1">Reservas con SHOOW</h6>
