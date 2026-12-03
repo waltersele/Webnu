@@ -313,6 +313,8 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::get('propuestas', 'ProposalsController@index')->name('admin.proposals.index');
     Route::post('propuestas/{proposal}/aceptar', 'ProposalsController@approve')->name('admin.proposals.approve');
     Route::post('propuestas/{proposal}/descartar', 'ProposalsController@reject')->name('admin.proposals.reject');
+    Route::get('asistente-ia', [\App\Http\Controllers\AiAssistantController::class, 'admin'])->name('admin.ai-assistant');
+    Route::post('asistente-ia/aviso', [\App\Http\Controllers\AiAssistantController::class, 'dismissBanner'])->name('admin.ai-assistant.dismiss');
     Route::get('menus', 'MenusController@index')->name('admin.menus.index');
     Route::post('menus', 'MenusController@store')->name('admin.menus.store');
     Route::post('menus/combine', 'MenusController@updateCombine')->name('admin.menus.combine');
@@ -405,6 +407,7 @@ Route::get('{locale}/blog/{slug}', 'BlogController@show')
 
 // Generador de carta de alérgenos (URL dueña de «carta/tabla/plantilla de alérgenos»).
 Route::get('carta-alergenos', 'AllergenMenuController@show')->name('carta-alergenos.show');
+Route::get('asistente-ia', 'AiAssistantController@show')->name('ai-assistant.show');
 Route::post('carta-alergenos/crear', 'AllergenMenuController@create')->name('carta-alergenos.create')->middleware('throttle:10,1');
 Route::get('carta-alergenos/pdf/{registration}', 'AllergenMenuController@pdf')->name('carta-alergenos.pdf')->where('registration', '[0-9]+')->middleware(['signed', 'noindex']);
 

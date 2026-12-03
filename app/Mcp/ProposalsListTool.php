@@ -10,6 +10,8 @@ use Colorful\Saas\Modules\Mcp\McpPrincipal;
 /** Estado de los borradores: para saber si ya se aceptaron. */
 class ProposalsListTool implements McpTool
 {
+    use RequiresPaidPlan;
+
     public function name(): string
     {
         return 'webnu_proposals_list';
@@ -49,6 +51,8 @@ class ProposalsListTool implements McpTool
 
     public function call(array $arguments, McpPrincipal $principal): array
     {
+        $this->assertPaidPlan($principal);
+
         $query = McpProposal::query()->with('company:id,name')->latest('id');
         if (! $principal->seesAllAccounts()) {
             $accounts = array_map('intval', array_filter($principal->accounts ?? [], fn ($id) => $principal->allowsAccount((string) $id)));

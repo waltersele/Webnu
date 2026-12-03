@@ -550,4 +550,11 @@ return [
         'submit' => 'Vorschlag senden',
         'close' => 'Schließen',
     ],
+    'ai' => [
+        'badge' => 'Neu · Pro und Plus',
+        'title' => 'Ändere deine Speisekarte im Gespräch mit deiner KI',
+        'text' => 'Verbinde Webnu mit Claude, ChatGPT oder Gemini und bitte in deinen eigenen Worten um Änderungen: „Erhöhe alle Kaffees um 50 Cent“, „Füge den Käsekuchen zu den Desserts hinzu“. Die KI bereitet die Änderung vor und du bestätigst sie mit einem Klick.',
+        'cta' => 'So verbindest du sie',
+        'nav' => 'KI-Assistent',
+    ],
 ];

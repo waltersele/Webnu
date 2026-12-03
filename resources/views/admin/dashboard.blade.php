@@ -32,6 +32,25 @@
             @include('admin.partials.profile-wizard')
         @endif
 
+        @if(! empty($aiAssistantBanner))
+            <div class="alert alert-primary d-flex flex-wrap align-items-center gap-2 mb-4" data-wn-ai-banner>
+                <i class="ti ti-message-chatbot fs-4"></i>
+                <div class="flex-grow-1" style="min-width:14rem">
+                    <strong>Nuevo: cambia tu carta desde Claude, ChatGPT o Gemini.</strong>
+                    @if($aiAssistantBanner['paid'])
+                        Pídele a tu IA «sube los cafés 50 céntimos» y tú lo apruebas aquí.
+                    @else
+                        Disponible en los planes Pro y Plus.
+                    @endif
+                </div>
+                <a href="{{ route('admin.ai-assistant') }}" class="btn btn-sm btn-primary" style="text-transform:none">{{ $aiAssistantBanner['paid'] ? 'Conectar mi IA' : 'Ver cómo funciona' }}</a>
+                <form method="POST" action="{{ route('admin.ai-assistant.dismiss') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="btn-close" aria-label="Cerrar aviso"></button>
+                </form>
+            </div>
+        @endif
+
         <p class="wn-dash-section-title">¿Qué quieres hacer?</p>
         <div class="wn-dash-actions">
             <a href="{{ $scanUrl }}" class="wn-dash-action {{ $primaryKey === 'add_dishes' ? 'is-primary' : '' }}">

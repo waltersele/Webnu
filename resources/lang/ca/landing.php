@@ -579,4 +579,11 @@ return [
         'submit' => 'Enviar suggeriment',
         'close' => 'Tancar',
     ],
+    'ai' => [
+        'badge' => 'Nou · Pro i Plus',
+        'title' => 'Canvia la teva carta parlant amb la teva IA',
+        'text' => 'Connecta Webnu amb Claude, ChatGPT o Gemini i demana-li els canvis amb les teves paraules: «apuja els cafès 50 cèntims», «afegeix el pastís de formatge a Postres». La IA prepara el canvi i tu l\'aproves amb un clic.',
+        'cta' => 'Mira com es connecta',
+        'nav' => 'Assistent IA',
+    ],
 ];

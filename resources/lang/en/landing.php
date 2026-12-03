@@ -550,4 +550,11 @@ return [
         'submit' => 'Send suggestion',
         'close' => 'Close',
     ],
+    'ai' => [
+        'badge' => 'New · Pro and Plus',
+        'title' => 'Update your menu by talking to your AI',
+        'text' => 'Connect Webnu to Claude, ChatGPT or Gemini and ask for changes in your own words: “raise all coffees by 50 cents”, “add cheesecake to Desserts”. The AI prepares the change and you approve it with one click.',
+        'cta' => 'See how to connect it',
+        'nav' => 'AI assistant',
+    ],
 ];

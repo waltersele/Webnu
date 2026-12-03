@@ -103,4 +103,29 @@ class WebnuMcpToolsTest extends TestCase
     {
         $this->postJson('/api/v1/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])->assertUnauthorized();
     }
+
+    public function test_el_asistente_es_de_pro_y_plus(): void
+    {
+        $free = User::factory()->create(['email' => 'gratis@test.com', 'trial_ends_at' => null]);
+        Company::create(['name' => 'Bar gratis', 'slug' => 'bar-gratis', 'template' => 'pasion', 'menu_type' => 1, 'enabled' => true, 'user_id' => $free->id]);
+
+        try {
+            (new MyMenusTool())->call([], McpPrincipal::for($free, null, ['mcp:read']));
+            $this->fail('Un plan gratuito no debería poder usar el asistente');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('Pro y Plus', $e->getMessage());
+        }
+
+        try {
+            (new \App\Mcp\ProposeSectionTool())->call(['company_id' => 1, 'name' => 'Postres'], McpPrincipal::for($free, null, ['mcp:propose']));
+            $this->fail('Tampoco puede proponer cambios');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('Pro y Plus', $e->getMessage());
+        }
+
+        // En prueba (cuenta como Pro) y el superadmin, sí.
+        $pro = $this->owner('pro@test.com');
+        $this->assertNotEmpty((new MyMenusTool())->call([], McpPrincipal::for($pro, null, ['mcp:read'])));
+        $this->assertIsArray((new MyMenusTool())->call([], McpPrincipal::for($this->admin(), null, ['mcp:read'])));
+    }
 }

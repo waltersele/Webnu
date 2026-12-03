@@ -12,6 +12,8 @@ use Colorful\Saas\Modules\Mcp\McpPrincipal;
  */
 class MyMenusTool implements McpTool
 {
+    use RequiresPaidPlan;
+
     public function name(): string
     {
         return 'webnu_menus_list';
@@ -44,6 +46,8 @@ class MyMenusTool implements McpTool
 
     public function call(array $arguments, McpPrincipal $principal): array
     {
+        $this->assertPaidPlan($principal);
+
         $query = Company::query()->withCount('sections')->orderBy('name');
 
         if (isset($arguments['account'])) {
