@@ -488,9 +488,11 @@ class PagesController extends Controller
             'phone' => 'required|string|max:50',
             'date' => 'required|date|after_or_equal:today',
             'hour' => 'nullable|string|max:20',
-            'party_size' => 'nullable|integer|min:1|max:500',
+            'party_size' => 'required|integer|min:1|max:500',
             'notes' => 'nullable|string|max:1000',
             'locale' => 'nullable|string|max:10',
+            // Uno por formulario: si el comensal pulsa dos veces o reintenta, SHOOW no duplica la reserva.
+            'form_id' => 'nullable|uuid',
         ]);
 
         $locales = app(\App\Services\MenuLocaleService::class);

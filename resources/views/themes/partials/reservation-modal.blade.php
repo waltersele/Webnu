@@ -58,6 +58,7 @@
         @csrf
         <input type="hidden" name="company_id" value="{{ $company->id }}">
         <input type="hidden" name="locale" value="{{ $wnResLocale }}">
+        <input type="hidden" name="form_id" value="{{ \Illuminate\Support\Str::uuid() }}">
         <div class="wn-res-head">
             <div>
                 <h2 id="wn-res-title">{{ $wnRes('title') }}</h2>
@@ -70,7 +71,7 @@
                 <input type="date" name="date" min="{{ now()->toDateString() }}" required data-wn-res-date>
             </label>
             <label>{{ $wnRes('people') }}
-                <input type="number" name="party_size" min="1" max="500" value="2" inputmode="numeric" data-wn-res-party>
+                <input type="number" name="party_size" min="1" max="500" value="2" inputmode="numeric" required data-wn-res-party>
             </label>
         </div>
         <label data-wn-res-manual>{{ $wnRes('time') }}
