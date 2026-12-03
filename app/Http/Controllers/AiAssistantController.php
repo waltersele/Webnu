@@ -19,15 +19,28 @@ class AiAssistantController extends Controller
         return rtrim((string) config('app.url'), '/') . self::MCP_PATH;
     }
 
-    public function show()
+    /** Direcciones públicas por idioma (hreflang). */
+    public const LOCALE_PATHS = ['es' => '/asistente-ia', 'en' => '/en/ai-assistant'];
+
+    public function show(string $locale = 'es')
     {
+        $locale = array_key_exists($locale, self::LOCALE_PATHS) ? $locale : 'es';
+        app()->setLocale($locale);
+
         return view('asistente-ia.show', [
-            'pageTitle' => 'Cambia tu carta hablando con tu IA: Claude, ChatGPT y Gemini | Webnu',
-            'metaDescription' => 'Conecta tu carta digital de Webnu con Claude, ChatGPT o Gemini y pídele cambios en lenguaje normal: precios, platos, secciones o una carta nueva. Tú apruebas cada cambio.',
-            'canonicalUrl' => url('/asistente-ia'),
-            'locale' => 'es',
+            'pageTitle' => __('ai_assistant.meta.title'),
+            'metaDescription' => __('ai_assistant.meta.description'),
+            'canonicalUrl' => url(self::LOCALE_PATHS[$locale]),
+            'alternateLocaleUrls' => array_map(fn ($path) => url($path), self::LOCALE_PATHS),
+            'xDefaultUrl' => url(self::LOCALE_PATHS['es']),
+            'locale' => $locale,
             'mcpUrl' => self::mcpUrl(),
         ]);
+    }
+
+    public function showEnglish()
+    {
+        return $this->show('en');
     }
 
     public function admin(Request $request)

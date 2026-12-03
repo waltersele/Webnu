@@ -30,20 +30,46 @@ class AiAssistantPagesTest extends TestCase
             ->assertSee('Pro o Plus', false);
     }
 
+    public function test_version_en_ingles_con_hreflang_y_datos_estructurados(): void
+    {
+        $res = $this->get('/en/ai-assistant')->assertOk();
+        $res->assertSee('<html class="scroll-smooth" lang="en">', false)
+            ->assertSee('AI for your restaurant menu', false)
+            ->assertSee('<link rel="canonical" href="' . url('/en/ai-assistant') . '"/>', false)
+            ->assertSee('hreflang="es" href="' . url('/asistente-ia') . '"', false)
+            ->assertSee('hreflang="en" href="' . url('/en/ai-assistant') . '"', false)
+            ->assertSee('hreflang="x-default" href="' . url('/asistente-ia') . '"', false)
+            ->assertSee(AiAssistantController::mcpUrl());
+
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $res->getContent(), $m);
+        $types = collect(json_decode($m[1], true)['@graph'])->pluck('@type')->all();
+        $this->assertSame(['WebPage', 'BreadcrumbList', 'HowTo', 'FAQPage'], $types);
+    }
+
+    public function test_la_version_espanola_sigue_en_espanol(): void
+    {
+        $this->get('/asistente-ia')->assertOk()
+            ->assertSee('<html class="scroll-smooth" lang="es">', false)
+            ->assertSee('IA para tu restaurante')
+            ->assertSee('<link rel="canonical" href="' . url('/asistente-ia') . '"/>', false);
+    }
+
     public function test_la_portada_enlaza_al_asistente(): void
     {
-        $this->get('/')->assertOk()->assertSee(route('ai-assistant.show'));
+        $this->get('/?lang=es')->assertOk()->assertSee(route('ai-assistant.show'));
+        $this->get('/?lang=en')->assertOk()->assertSee(route('ai-assistant.show.en'));
     }
 
     public function test_el_sitemap_incluye_la_pagina(): void
     {
-        $this->get('/sitemap.xml')->assertOk()->assertSee('/asistente-ia');
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/asistente-ia')->assertSee('/en/ai-assistant');
     }
 
     public function test_panel_con_plan_de_pago(): void
     {
         $this->actingAs($this->owner(true))->get(route('admin.ai-assistant'))
-            ->assertOk()->assertSee('Listo para conectar')->assertSee(AiAssistantController::mcpUrl());
+            ->assertOk()->assertSee('Listo para conectar')->assertSee(AiAssistantController::mcpUrl())
+            ->assertSee('Añadir conector personalizado', false);
     }
 
     public function test_panel_en_gratis_invita_a_mejorar(): void
