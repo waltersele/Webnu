@@ -14,6 +14,15 @@ use Illuminate\Support\Str;
  */
 class ShoowBookingClient
 {
+    /** Motivo del último rechazo por reglas del restaurante (party_too_large, too_soon, too_far) y sus límites. */
+    private ?array $rejection = null;
+
+    /** @return array{reason: string, limits: array<string, mixed>}|null */
+    public function rejection(): ?array
+    {
+        return $this->rejection;
+    }
+
     public function isConnected(Company $company): bool
     {
         return filled($company->shoow_api_key);
@@ -24,7 +33,7 @@ class ShoowBookingClient
      * Solo lectura. Devuelve null si no hay conexión o SHOOW no responde: la carta
      * vuelve entonces al campo de hora libre.
      *
-     * @return array{open: bool, times: list<string>}|null
+     * @return array{open: bool, times: list<string>, reason: ?string, limits: array<string, mixed>}|null
      */
     public function availability(Company $company, string $date, ?int $partySize = null): ?array
     {
@@ -43,6 +52,8 @@ class ShoowBookingClient
 
             if ($response->successful() && is_array($response->json('times'))) {
                 return [
+                    'reason' => is_string($response->json('reason')) ? $response->json('reason') : null,
+                    'limits' => is_array($response->json('limits')) ? $response->json('limits') : [],
                     'open' => (bool) $response->json('open'),
                     'times' => array_values(array_filter($response->json('times'), fn ($time) => is_string($time) && preg_match('/^\d{2}:\d{2}$/', $time) === 1)),
                 ];
@@ -59,6 +70,8 @@ class ShoowBookingClient
      */
     public function send(Company $company, array $data): bool
     {
+        $this->rejection = null;
+
         if (! $this->isConnected($company) || blank($data['date'] ?? null)) {
             return false;
         }
@@ -83,6 +96,12 @@ class ShoowBookingClient
 
             if ($response->successful()) {
                 return true;
+            }
+
+            if ($response->status() === 422 && in_array($response->json('error'), ['party_too_large', 'too_soon', 'too_far'], true)) {
+                $this->rejection = ['reason' => $response->json('error'), 'limits' => (array) $response->json('limits', [])];
+
+                return false;
             }
 
             Log::warning('SHOOW rechazó la solicitud de mesa', ['company_id' => $company->id, 'status' => $response->status()]);
