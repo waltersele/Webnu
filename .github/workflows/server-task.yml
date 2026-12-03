@@ -5,8 +5,9 @@
 # - trim-logos: recorta el borde liso de los logos (guarda antes el original en negocios/originales/).
 # - disk-usage: solo lectura. Cuota de la cuenta y qué ocupa espacio (home, webs, copias).
 # - prune-backups-dry-run: lista qué copias antiguas de storage/backups se borrarían, sin tocar nada.
-# - prune-backups: borra copias antiguas de storage/backups del destino. Conserva las 2 últimas
-#   de imágenes (img-*.tar.gz) y las 5 últimas de base de datos (db-*.sql.gz). No toca nada más.
+# - prune-backups: borra copias de imágenes antiguas (img-*.tar.gz) de storage/backups del destino.
+#   Producción conserva la última; en pruebas (staging) no hace falta ninguna. Las copias de base
+#   de datos (db-*.sql.gz) no se tocan nunca; vendor-*.tar.gz ya lo limpia deploy.sh (deja 3).
 name: Server task
 
 on:
@@ -104,7 +105,8 @@ jobs:
             for S in public_html/webnu.es public_html/staging.webnu.es; do
               [ -d "$S" ] || continue
               echo "== $S"; du -sh "$S"/storage/* "$S"/public/img "$S"/vendor 2>/dev/null | sort -rh | head -12
-              echo "-- $S/storage/backups"; ls -lht "$S"/storage/backups 2>/dev/null | head -30
+              echo "-- $S/storage/backups (por tamaño)"; ls -lhS "$S"/storage/backups 2>/dev/null | head -25
+              echo "-- por tipo:"; (cd "$S"/storage/backups 2>/dev/null && for P in "img-*" "db-*" "vendor-*" "deploy-*" "*"; do printf "%-10s %s ficheros, " "$P" "$(ls -1d $P 2>/dev/null | wc -l)"; du -ch $P 2>/dev/null | tail -1; done)
             done'
 
       - name: Copias antiguas (ensayo o borrado)
@@ -112,14 +114,16 @@ jobs:
         env:
           HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
           MODE: ${{ inputs.task == 'prune-backups' && 'delete' || 'dry-run' }}
+          KEEP_IMG: ${{ inputs.target == 'production' && '1' || '0' }}
         run: |
           ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" 'set -euo pipefail
             cd '"$SITE"'/storage/backups
             prune() { # patrón, cuántas conservar
-              find . -maxdepth 1 -type f -name "$1" -printf "%T@ %f\n" | sort -rn | tail -n +$(( $2 + 1 )) | cut -d" " -f2-
+              find . -maxdepth 1 -type f -name "$1" -printf "%T@ %f\\n" | sort -rn | tail -n +$(( $2 + 1 )) | cut -d" " -f2-
             }
-            LIST=$( { prune "img-*.tar.gz" 2; prune "db-*.sql.gz" 5; } )
-            echo "Se conservan las 2 últimas img-*.tar.gz y las 5 últimas db-*.sql.gz."
+            KEEP='"$KEEP_IMG"'
+            LIST=$(prune "img-*.tar.gz" "$KEEP")
+            echo "Se conservan las $KEEP copias de imágenes más recientes. Las copias de base de datos no se tocan."
             if [ -z "$LIST" ]; then echo "No hay copias antiguas que borrar."; exit 0; fi
             echo "Copias antiguas:"; for F in $LIST; do ls -lh "$F"; done
             if [ "'"$MODE"'" = delete ]; then
