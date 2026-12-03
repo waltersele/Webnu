@@ -9,7 +9,7 @@
 <div class="wn-menu-shell wn-menu-shell--swipe wn-swipe">
     @include('themes.partials.language-switcher')
 
-    <header class="wn-swipe-brand">
+    <header class="wn-swipe-brand wn-brand-fit{{ $company->background_header ? ' wn-brand-bg' : '' }}"@if($company->background_header) style="--wn-hero-image: url('{{ url('img/' . ltrim($company->background_header, '/')) }}');"@endif>
         @if($company->logo)
             <img class="wn-swipe-brand__logo" src="{{ url('img/' . ltrim($company->logo, '/')) }}" alt="{{ $company->name }}">
         @endif

@@ -5,7 +5,7 @@
 <div class="wn-menu-shell wn-menu-shell--rail wn-rail">
     @include('themes.partials.language-switcher')
 
-    <header class="wn-rail-brand">
+    <header class="wn-rail-brand wn-brand-fit{{ $company->background_header ? ' wn-brand-bg' : '' }}"@if($company->background_header) style="--wn-hero-image: url('{{ url('img/' . ltrim($company->background_header, '/')) }}');"@endif>
         @if($company->logo)
             <img class="wn-rail-brand__logo" src="{{ url('img/' . ltrim($company->logo, '/')) }}" alt="{{ $company->name }}">
         @endif

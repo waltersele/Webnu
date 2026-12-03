@@ -11,6 +11,7 @@ use App\Services\CompanyThemeService;
 use App\Services\PublicPathRegistry;
 use App\Services\PublicUrlRedirectService;
 use App\Services\LogoColorAnalyzer;
+use App\Services\LogoTrimmer;
 use App\Services\BannerImageAnalyzer;
 use App\Services\UserPlanService;
 use Illuminate\Http\Request;
@@ -246,7 +247,7 @@ class CompaniesController extends Controller
         return redirect()->route('admin.companies.index')->with('flash', 'Negocio eliminado correctamente');
     }
 
-    public function storelogo(Company $company, LogoColorAnalyzer $logoColorAnalyzer)
+    public function storelogo(Company $company, LogoColorAnalyzer $logoColorAnalyzer, LogoTrimmer $logoTrimmer)
     {
         $this->authorize('update', $company);
 
@@ -256,6 +257,11 @@ class CompaniesController extends Controller
         $company->logo = $file->store('negocios');
 
         $absolutePath = public_path('img/' . $company->logo);
+        // Quitar el margen liso del logo para que se vea grande en la carta (el original se guarda aparte).
+        $original = 'negocios/originales/' . basename($company->logo);
+        if ($logoTrimmer->contentBox($absolutePath) !== null && Storage::copy($company->logo, $original)) {
+            $logoTrimmer->trim($absolutePath);
+        }
         $analysis = $logoColorAnalyzer->analyze($absolutePath);
         $company->logo_luminance    = $analysis['luminance'];
         $company->logo_has_solid_bg = $analysis['has_solid_bg'];
