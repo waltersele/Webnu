@@ -549,6 +549,7 @@
                 const active = i === next;
                 dot.classList.toggle('is-active', active);
                 dot.setAttribute('aria-selected', active ? 'true' : 'false');
+                dot.setAttribute('tabindex', active ? '0' : '-1');
                 // En móvil las pestañas hacen scroll: mantener visible la activa sin mover la página.
                 if (active && dot.parentElement && dot.parentElement.scrollWidth > dot.parentElement.clientWidth) {
                     const bar = dot.parentElement;
@@ -565,14 +566,50 @@
             timer = setInterval(function () { goTo(current + 1); }, intervalMs);
         }
 
-        dots.forEach(function (dot, i) {
-            dot.addEventListener('click', function () { goTo(i); restartTimer(); });
-        });
-        if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); restartTimer(); });
-        if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); restartTimer(); });
+        // Las plantillas están maquetadas para una pantalla de 520 px: se dibujan a ese tamaño
+        // y se escalan enteras al de la tele (como una tele de verdad). Así en la tele grande
+        // no quedan pequeñas en una esquina y en el móvil no se salen de la pantalla.
+        const screen = root.querySelector('.landing-tv-show__screen');
+        const BASE = 520;
+        function fit() {
+            if (!screen) return;
+            if (!screen.clientWidth) return;
+            screen.style.setProperty('--tv-k', (screen.clientWidth / BASE).toFixed(4));
+            screen.setAttribute('data-tv-scaled', '');
+        }
+        if (screen && window.ResizeObserver) new ResizeObserver(fit).observe(screen);
+        fit();
 
-        root.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); });
-        root.addEventListener('mouseleave', restartTimer);
+        // Cuando el visitante elige un formato, el pase automático se para: manda él.
+        let userControl = false;
+        function takeControl() {
+            userControl = true;
+            if (timer) clearInterval(timer);
+            timer = null;
+        }
+
+        dots.forEach(function (dot, i) {
+            dot.addEventListener('click', function () { takeControl(); goTo(i); });
+            // Pestañas con teclado: flechas, Inicio y Fin.
+            dot.addEventListener('keydown', function (e) {
+                let to = null;
+                if (e.key === 'ArrowRight') to = current + 1;
+                else if (e.key === 'ArrowLeft') to = current - 1;
+                else if (e.key === 'Home') to = 0;
+                else if (e.key === 'End') to = total - 1;
+                if (to === null) return;
+                e.preventDefault();
+                takeControl();
+                goTo((to + total) % total);
+                if (dots[current]) dots[current].focus();
+            });
+        });
+        if (prevBtn) prevBtn.addEventListener('click', function () { takeControl(); goTo(current - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { takeControl(); goTo(current + 1); });
+
+        root.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); timer = null; });
+        root.addEventListener('mouseleave', function () { if (!userControl) restartTimer(); });
+        root.addEventListener('focusin', function () { if (timer) clearInterval(timer); timer = null; });
 
         restartTimer();
     });

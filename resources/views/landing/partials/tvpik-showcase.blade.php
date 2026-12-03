@@ -13,7 +13,6 @@
         <div class="landing-tv-show__bezel">
             <div class="landing-tv-show__screen">
                 <span class="landing-tv-show__brand">TVPik</span>
-                <span class="landing-tv-show__live"><span></span> {{ __('landing.tvpik.live') }}</span>
 
                 <div class="landing-tv-show__stage" data-tv-stage>
                     @foreach($slides as $idx => $slide)
@@ -22,6 +21,7 @@
                             $isFirst = $idx === 0;
                         @endphp
                         <article class="landing-tv-show__slide landing-tv-show__slide--{{ $kind }} {{ $isFirst ? 'is-active' : '' }}"
+                                 id="tv-slide-{{ $idx }}"
                                  data-tv-slide="{{ $idx }}"
                                  data-tv-kind="{{ $kind }}"
                                  role="group"
@@ -186,14 +186,16 @@
             <button type="button" class="landing-tv-show__nav landing-tv-show__nav--prev" data-tv-prev aria-label="{{ __('landing.tvpik.nav_prev') }}">
                 <span class="material-symbols-outlined">chevron_left</span>
             </button>
-            <div class="landing-tv-show__dots" role="tablist" aria-label="{{ __('landing.a11y.templates') }}">
+            <div class="landing-tv-show__dots" role="tablist" aria-label="{{ __('landing.tvpik.tabs_label') }}">
                 @foreach($slides as $idx => $slide)
                     <button type="button"
                             class="landing-tv-show__dot {{ $idx === 0 ? 'is-active' : '' }}"
                             data-tv-dot="{{ $idx }}"
                             role="tab"
+                            id="tv-tab-{{ $idx }}"
+                            aria-controls="tv-slide-{{ $idx }}"
                             aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
-                            aria-label="{{ $slide['label'] ?? ('Slide ' . ($idx + 1)) }}">
+                            tabindex="{{ $idx === 0 ? '0' : '-1' }}">
                         <span>{{ $slide['label'] ?? '' }}</span>
                     </button>
                 @endforeach

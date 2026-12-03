@@ -1459,165 +1459,7 @@
         margin-top: 0;
     }
 
-    /* TVPik — stage centrado con cards flotantes */
-    .landing-tv-stage {
-        position: relative;
-        max-width: 640px;
-        margin: 0 auto 3rem;
-        padding: 2rem 2.5rem; /* espacio para que las cards sobresalgan */
-    }
-    /* Cards flotantes de ventajas */
-    .tv-feat-card {
-        position: absolute;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(15, 23, 42, 0.08);
-        border-radius: 14px;
-        padding: 10px 14px;
-        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.13);
-        z-index: 10;
-        animation: hero-chip-float 4.5s ease-in-out infinite;
-        white-space: nowrap;
-    }
-    .tv-feat-card--sync {
-        top: 0;
-        left: 0;
-        animation-delay: 0s;
-    }
-    .tv-feat-card--price {
-        bottom: 6rem; /* sobre la tele, sin tapar los controles */
-        right: 0;
-        animation-delay: 1.2s;
-    }
-    .tv-feat-card--mobile {
-        top: 38%;
-        right: 0;
-        animation-delay: 2.4s;
-    }
-    .tv-feat-card__icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .tv-feat-card__icon--blue {
-        background: rgba(0, 74, 198, 0.12);
-        color: #004ac6;
-    }
-    .tv-feat-card__icon--orange {
-        background: rgba(234, 88, 12, 0.12);
-        color: #ea580c;
-    }
-    .tv-feat-card__icon--dark {
-        background: rgba(15, 23, 42, 0.08);
-        color: #0f172a;
-    }
-    .tv-feat-card__icon .material-symbols-outlined { font-size: 18px; }
-    .tv-feat-card__text {
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-    }
-    .tv-feat-card__label {
-        font-size: 0.5625rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: #94a3b8;
-        line-height: 1;
-    }
-    .tv-feat-card__value {
-        font-size: 0.8125rem;
-        font-weight: 700;
-        color: #0f172a;
-        line-height: 1.2;
-    }
-    .tv-feat-card__price-row {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-    .tv-feat-card__price-old {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: #94a3b8;
-        text-decoration: line-through;
-    }
-    .tv-feat-card__arrow {
-        font-size: 16px !important;
-        color: #ea580c;
-    }
-    .tv-feat-card__price-new {
-        font-size: 0.875rem;
-        font-weight: 800;
-        color: #ea580c;
-    }
-    /* 4 beneficios en columnas */
-    .landing-tvpik-benefits {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.5rem 2rem;
-        max-width: 72rem;
-        margin: 0 auto;
-        padding-top: 1rem;
-        border-top: 1px solid rgba(15, 23, 42, 0.08);
-    }
-    .landing-tvpik-benefit {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-    .landing-tvpik-benefit__icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        background: rgba(234, 88, 12, 0.12);
-        color: #ea580c;
-        flex-shrink: 0;
-    }
-    .landing-tvpik-benefit__icon .material-symbols-outlined { font-size: 20px; }
-    .landing-tvpik-benefit__title {
-        font-size: 0.9375rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin: 0;
-        line-height: 1.3;
-    }
-    .landing-tvpik-benefit__desc {
-        font-size: 0.8125rem;
-        color: #64748b;
-        line-height: 1.55;
-        margin: 0;
-    }
-    @media (max-width: 767px) {
-        .landing-tvpik-benefits {
-            grid-template-columns: 1fr;
-        }
-    }
-    @media (max-width: 640px) {
-        .landing-tv-stage {
-            padding: 1.5rem 1rem;
-        }
-        .tv-feat-card--mobile { display: none; }
-        .tv-feat-card--sync { top: -8px; left: -8px; }
-        .tv-feat-card--price { bottom: 3rem; right: -8px; }
-        .landing-tvpik-benefits {
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
-    }
     @media (prefers-reduced-motion: reduce) {
-        .tv-feat-card { animation: none; }
         .landing-tv-show__video-inset,
         .landing-tv-show__video-template::after {
             animation: none !important;
@@ -1681,33 +1523,6 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: rgba(255, 255, 255, 0.55);
-    }
-    .landing-tv-show__live {
-        position: absolute;
-        top: 10px;
-        right: 14px;
-        z-index: 5;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.55rem;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        color: #fff;
-        background: rgba(220, 38, 38, 0.78);
-        padding: 2px 8px;
-        border-radius: 999px;
-    }
-    .landing-tv-show__live span {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: #fff;
-        animation: landing-tv-show-live 1.2s ease-in-out infinite;
-    }
-    @keyframes landing-tv-show-live {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.3; }
     }
     .landing-tv-show__updated {
         position: absolute;
@@ -2128,7 +1943,6 @@
         .landing-tv-show__dots::-webkit-scrollbar { display: none; }
         .landing-tv-show__dot { flex: 0 0 auto; scroll-snap-align: start; }
         .landing-tv-show__nav { flex: 0 0 auto; }
-        .tv-feat-card--price { display: none; }
     }
     .landing-tv-show__dot {
         background: rgba(15, 23, 42, 0.08);
@@ -2150,7 +1964,6 @@
     @media (prefers-reduced-motion: reduce) {
         .landing-tv-show__slide { transition: opacity 0.01s linear; transform: none; }
         .landing-tv-show__play,
-        .landing-tv-show__live span,
         .landing-tv-show__screen::after { animation: none; }
     }
     @media (max-width: 640px) {
