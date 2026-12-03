@@ -22,6 +22,18 @@ return [
     ],
 
     'hero' => [
+        'chips' => [
+            'lang' => 'Idioma automático',
+            'qr' => 'QR al instante',
+            'photo' => 'Desde una foto o PDF',
+            'scan' => 'Escaneo preciso',
+            'allergens_label' => 'ALÉRGENOS',
+            'allergens_value' => '14 por plato',
+            'changes_label' => 'CAMBIOS',
+            'changes_value' => 'Al momento',
+            'free_label' => 'PLAN FREE',
+            'free_value' => '0 €',
+        ],
         'badge_pill' => 'Digitalización IA instantánea',
         'badge_tvpik' => '+ TVPik (Plus)',
         'badge_scan' => 'Escaneo IA',
@@ -143,6 +155,7 @@ return [
     ],
 
     'customize' => [
+        'dish2_desc' => 'Fermentación natural de soja blanca.',
         'badge' => 'Estudio visual',
         'pick_title' => 'Seleccionar plantilla',
         'title' => '',
@@ -533,6 +546,7 @@ return [
     ],
 
     'footer' => [
+        'legal' => 'Legal',
         'tagline' => 'Hostelería técnica para el restaurante moderno. Carta digital, IA y QR para quienes buscan control operativo.',
         'product' => 'Producto',
         'account' => 'Cuenta',
@@ -540,6 +554,9 @@ return [
     ],
 
     'suggestion' => [
+        'sent' => '¡Gracias! Hemos recibido tu sugerencia.',
+        'check_fields' => 'Revisa los campos e inténtalo de nuevo.',
+        'network_error' => 'No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.',
         'title' => 'Sugerir una mejora',
         'desc' => 'Cuéntanos qué te falta o qué te facilitaría el turno. Lo leemos todos.',
         'name' => 'Tu nombre',
@@ -568,5 +585,13 @@ return [
         'next' => 'Prueba otra petición',
         'works_with' => 'Funciona con',
         'plans' => 'Incluido en los planes Pro y Plus.',
+    ],
+    'a11y' => [
+        'prev_step' => 'Paso anterior',
+        'next_step' => 'Siguiente paso',
+        'steps' => 'Pasos del proceso',
+        'step' => 'Paso :n',
+        'tv_templates' => 'Plantillas TV disponibles',
+        'templates' => 'Plantillas',
     ],
 ];

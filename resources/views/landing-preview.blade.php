@@ -67,7 +67,7 @@
     <a href="#inicio" class="inline-flex items-center shrink-0" title="Webnu">
         @include('partials.brand-logo', ['brandKey' => 'logo', 'brandClass' => 'landing-brand-logo'])
     </a>
-    <div class="hidden md:flex items-center gap-8">
+    <div class="hidden lg:flex items-center gap-8">
         <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#demos-carta">{{ __('landing.nav.examples') }}</a>
         <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#funciones">{{ __('landing.nav.features') }}</a>
         <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#reels">{{ __('landing.nav.reels') }}</a>
@@ -75,12 +75,12 @@
         <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#process">{{ __('landing.nav.scan') }}</a>
         <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#pricing">{{ __('landing.nav.pricing') }}</a>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="landing-nav-actions flex items-center gap-3">
         @include('landing.partials.language-selector')
         @if($isLoggedIn)
             @include('landing.partials.user-menu')
         @else
-            <a href="{{ $loginUrl }}" class="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md hover:opacity-90 transition-opacity font-medium">{{ __('landing.nav.login') }}</a>
+            <a href="{{ $loginUrl }}" class="landing-nav-login px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md hover:opacity-90 transition-opacity font-medium">{{ __('landing.nav.login') }}</a>
         @endif
     </div>
 </nav>
@@ -106,8 +106,8 @@
                 <span class="material-symbols-outlined text-[16px]">bolt</span>
                 {{ __('landing.hero.badge_pill') }}
             </span>
-            <h1 class="font-headline text-[2.25rem] sm:text-headline-xl md:text-[3.25rem] text-on-surface leading-[1.1] md:leading-[1.08]">
-                {{ __('landing.hero.title_lead') }}
+            <h1 class="font-headline font-extrabold text-[2.25rem] sm:text-headline-xl md:text-[3.25rem] text-on-surface leading-[1.1] md:leading-[1.08]">
+                {!! preg_replace('/\s+(\S+)$/u', '&nbsp;$1', e(__('landing.hero.title_lead'))) !!}
                 <span class="hero-cycle hero-cycle--typewriter" data-cycle="business" data-cycle-mode="typewriter" data-cycle-items='@json($businessCycle)'>
                     <span class="hero-cycle__measure" aria-hidden="true">{{ $businessLongest }}</span>
                     <span class="hero-cycle__layer">
@@ -145,8 +145,7 @@
             </div>
             <a href="#asistente-ia" data-wn-analytics-cta="hero_ai_notice" class="hero-ai-notice">
                 <span class="material-symbols-outlined hero-ai-notice__icon" aria-hidden="true">forum</span>
-                <span class="hero-ai-notice__text">{{ __('landing.ai.hero_notice') }}</span>
-                <span class="material-symbols-outlined hero-ai-notice__arrow" aria-hidden="true">arrow_downward</span>
+                <span class="hero-ai-notice__text">{!! preg_replace('/(\S+)$/u', '<span class="hero-ai-notice__end">$1<span class="material-symbols-outlined hero-ai-notice__arrow" aria-hidden="true">arrow_downward</span></span>', e(__('landing.ai.hero_notice'))) !!}</span>
             </a>
         </div>
 
@@ -205,24 +204,24 @@
                 $chipA = $allChips->where('id', 'translation')->first() ?? $allChips->get(2) ?? [];
                 $chipB = $allChips->where('id', 'scan')->first()        ?? $allChips->get(1) ?? [];
                 // Sin cifras: solo funciones que el producto tiene (no hay datos propios de ticket ni satisfacción).
-                $chipC = ['icon' => 'health_and_safety', 'label' => 'ALÉRGENOS', 'value' => '14 por plato'];
+                $chipC = ['icon' => 'health_and_safety', 'label' => __('landing.hero.chips.allergens_label'), 'value' => __('landing.hero.chips.allergens_value')];
 
                 $chipAVariants = json_encode([
                     ['icon' => $chipA['icon'] ?? 'translate',    'text' => $chipA['text'] ?? __('landing.hero.phone_chip_translation')],
-                    ['icon' => 'language',                       'text' => 'Idioma automático'],
-                    ['icon' => 'qr_code_2',                      'text' => 'QR al instante'],
+                    ['icon' => 'language',                       'text' => __('landing.hero.chips.lang')],
+                    ['icon' => 'qr_code_2',                      'text' => __('landing.hero.chips.qr')],
                 ], JSON_HEX_QUOT | JSON_HEX_APOS);
 
                 $chipBVariants = json_encode([
                     ['icon' => $chipB['icon'] ?? 'bolt',         'text' => $chipB['text'] ?? __('landing.hero.phone_chip_scan')],
-                    ['icon' => 'psychology',                     'text' => 'Desde una foto o PDF'],
-                    ['icon' => 'auto_awesome',                   'text' => 'Escaneo preciso'],
+                    ['icon' => 'psychology',                     'text' => __('landing.hero.chips.photo')],
+                    ['icon' => 'auto_awesome',                   'text' => __('landing.hero.chips.scan')],
                 ], JSON_HEX_QUOT | JSON_HEX_APOS);
 
                 $chipCVariants = json_encode([
-                    ['icon' => 'health_and_safety',              'label' => 'ALÉRGENOS',                       'value' => '14 por plato',            'metric' => true],
-                    ['icon' => 'bolt',                           'label' => 'CAMBIOS',                         'value' => 'Al momento',              'metric' => true],
-                    ['icon' => 'savings',                        'label' => 'PLAN FREE',                       'value' => '0 €',                     'metric' => true],
+                    ['icon' => 'health_and_safety',              'label' => __('landing.hero.chips.allergens_label'), 'value' => __('landing.hero.chips.allergens_value'),            'metric' => true],
+                    ['icon' => 'bolt',                           'label' => __('landing.hero.chips.changes_label'), 'value' => __('landing.hero.chips.changes_value'),              'metric' => true],
+                    ['icon' => 'savings',                        'label' => __('landing.hero.chips.free_label'), 'value' => __('landing.hero.chips.free_value'),                     'metric' => true],
                 ], JSON_HEX_QUOT | JSON_HEX_APOS);
             @endphp
             <div class="hero-chips-row" aria-hidden="true">
@@ -283,6 +282,9 @@
             </p>
         </div>
 
+        @php
+            $tplFirst = ($landingCustomizePresets ?? [])[0] ?? [];
+        @endphp
         <div id="personalizable"
              class="landing-templates-showcase"
              data-customize-presets='@json($landingTemplatePicker ?? [])'>
@@ -345,18 +347,18 @@
                         </div>
                         <div class="tpl-phone__screen">
                             <header class="tpl-phone__app-header">
-                                <span id="customize-business" class="tpl-phone__business">La Brasa del Puerto</span>
-                                <span id="customize-template" class="tpl-phone__badge">Básica</span>
+                                <span id="customize-business" class="tpl-phone__business">{{ $tplFirst['business'] ?? 'La Brasa del Puerto' }}</span>
+                                <span id="customize-template" class="tpl-phone__badge">{{ $tplFirst['template'] ?? '' }}</span>
                             </header>
-                            <p class="tpl-phone__section" id="customize-section">CARTA · PRINCIPALES</p>
+                            <p class="tpl-phone__section" id="customize-section">{{ $tplFirst['section'] ?? '' }}</p>
                             <article class="tpl-phone__dish">
                                 <div class="tpl-phone__dish-thumb"></div>
                                 <div class="tpl-phone__dish-info">
                                     <div class="tpl-phone__dish-row">
-                                        <span id="customize-dish" class="tpl-phone__dish-name">Solomillo al Pedro Ximénez</span>
-                                        <span id="customize-price" class="tpl-phone__dish-price">24,50 €</span>
+                                        <span id="customize-dish" class="tpl-phone__dish-name">{{ $tplFirst['dish'] ?? '' }}</span>
+                                        <span id="customize-price" class="tpl-phone__dish-price">{{ $tplFirst['price'] ?? '24,50 €' }}</span>
                                     </div>
-                                    <p id="customize-desc" class="tpl-phone__dish-desc">Reducción de Pedro Ximénez y patata confitada.</p>
+                                    <p id="customize-desc" class="tpl-phone__dish-desc">{{ $tplFirst['desc'] ?? '' }}</p>
                                 </div>
                             </article>
                             <article class="tpl-phone__dish tpl-phone__dish--2" aria-hidden="true">
@@ -366,7 +368,7 @@
                                         <span class="tpl-phone__dish-name tpl-phone__dish-name--muted">Miso Special</span>
                                         <span class="tpl-phone__dish-price">10,50 €</span>
                                     </div>
-                                    <p class="tpl-phone__dish-desc">Fermentación natural de soja blanca.</p>
+                                    <p class="tpl-phone__dish-desc">{{ __('landing.customize.dish2_desc') }}</p>
                                 </div>
                             </article>
 
@@ -419,7 +421,7 @@
                 <span class="material-symbols-outlined">chevron_left</span>
             </button>
 
-            <div id="wn-feat-slider" class="wn-feat-slider" role="list" data-feat-track>
+            <div id="wn-feat-slider" class="wn-feat-slider" role="list" tabindex="0" aria-label="{{ __('landing.features.title') }}" data-feat-track>
                 @foreach($featuresList as $i => $feat)
                     @php
                         $isHighlight = ! empty($feat['highlight']);
@@ -558,7 +560,7 @@
         </div>
 
         <div class="wn-process-slider-wrap max-w-6xl mx-auto" data-process-slider>
-            <button type="button" class="wn-process-slider__arrow wn-process-slider__arrow--prev md:hidden" data-process-prev aria-label="Paso anterior">
+            <button type="button" class="wn-process-slider__arrow wn-process-slider__arrow--prev md:hidden" data-process-prev aria-label="{{ __('landing.a11y.prev_step') }}">
                 <span class="material-symbols-outlined">chevron_left</span>
             </button>
             <div class="wn-process-steps md:grid md:grid-cols-3 md:gap-6 lg:gap-10 relative" data-process-track role="list">
@@ -641,10 +643,10 @@
                 </article>
                 @endif
             </div>
-            <button type="button" class="wn-process-slider__arrow wn-process-slider__arrow--next md:hidden" data-process-next aria-label="Siguiente paso">
+            <button type="button" class="wn-process-slider__arrow wn-process-slider__arrow--next md:hidden" data-process-next aria-label="{{ __('landing.a11y.next_step') }}">
                 <span class="material-symbols-outlined">chevron_right</span>
             </button>
-            <div class="wn-process-slider__dots md:hidden" data-process-dots role="tablist" aria-label="Pasos del proceso"></div>
+            <div class="wn-process-slider__dots md:hidden" data-process-dots role="tablist" aria-label="{{ __('landing.a11y.steps') }}" data-step-label="{{ __('landing.a11y.step') }}"></div>
         </div>
     </section>
 
@@ -782,11 +784,11 @@
                 </ul>
             </div>
             <div>
-                <h5 class="font-label-md font-semibold mb-3">Legal</h5>
+                <h5 class="font-label-md font-semibold mb-3">{{ __('landing.footer.legal') }}</h5>
                 <ul class="space-y-2 text-text-muted text-sm">
-                    <li><a href="{{ route('legal.privacy') }}" class="hover:text-primary">Política de privacidad</a></li>
-                    <li><a href="#" data-manage-cookies class="hover:text-primary">Gestionar cookies</a></li>
-                    <li><a href="{{ route('legal.terms') }}" class="hover:text-primary">Términos y condiciones</a></li>
+                    <li><a href="{{ route('legal.privacy') }}" class="hover:text-primary">{{ __('ai_assistant.footer.privacy') }}</a></li>
+                    <li><a href="#" data-manage-cookies class="hover:text-primary">{{ __('ai_assistant.footer.cookies') }}</a></li>
+                    <li><a href="{{ route('legal.terms') }}" class="hover:text-primary">{{ __('ai_assistant.footer.terms') }}</a></li>
                 </ul>
             </div>
             <div>
@@ -821,7 +823,7 @@
             <h2 id="suggestion-modal-title" class="font-headline text-headline-md">{{ __('landing.suggestion.title') }}</h2>
             <p class="text-label-md text-text-muted">{{ __('landing.suggestion.desc') }}</p>
         </div>
-        <form id="suggestion-form" action="{{ route('suggestion') }}" method="POST" class="landing-modal__form space-y-4">
+        <form id="suggestion-form" action="{{ route('suggestion') }}" method="POST" data-msg-sent="{{ __('landing.suggestion.sent') }}" data-msg-check="{{ __('landing.suggestion.check_fields') }}" data-msg-network="{{ __('landing.suggestion.network_error') }}" class="landing-modal__form space-y-4">
             @csrf
             <div>
                 <label for="suggestion-name" class="text-label-md text-on-surface-variant block mb-1">{{ __('landing.suggestion.name') }}</label>

@@ -572,10 +572,12 @@
     });
 
     // Slider de funciones: swipe/drag, flechas, dots y autoplay 5s
+    // Slider de funciones: scroll nativo con snap. Las flechas avanzan una tarjeta,
+    // los puntos representan las posiciones reales (no se puede «activar» una tarjeta
+    // que nunca llega a la izquierda) y no hay avance automático: el visitante manda.
     document.querySelectorAll('[data-feat-slider]').forEach(function (wrap) {
         const track = wrap.querySelector('[data-feat-track]');
         if (!track) return;
-
         const slides = Array.from(track.querySelectorAll('[data-feat-slide]'));
         if (!slides.length) return;
 
@@ -583,207 +585,79 @@
         const nextBtn = wrap.querySelector('[data-feat-next]');
         const dotsHost = wrap.parentElement ? wrap.parentElement.querySelector('[data-feat-dots]') : null;
         const dots = dotsHost ? Array.from(dotsHost.querySelectorAll('[data-feat-dot]')) : [];
-
         const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let current = 0;
-        let autoplayTimer = null;
-        let restartTimer = null;
-        const intervalMs = 5000;
 
-        // Coordenadas fiables: offsetLeft falla porque el wrap es position:relative
-        // y no coincide con el sistema de scroll del track.
-        function slideScrollLeft(slide) {
-            const trackRect = track.getBoundingClientRect();
-            const slideRect = slide.getBoundingClientRect();
-            return Math.round(track.scrollLeft + (slideRect.left - trackRect.left));
+        function step() {
+            if (slides.length < 2) return track.clientWidth;
+            return slides[1].getBoundingClientRect().left - slides[0].getBoundingClientRect().left;
         }
-
-        function indexFromScroll() {
-            const trackRect = track.getBoundingClientRect();
-            const center = trackRect.left + (trackRect.width / 2);
-            let best = 0;
-            let bestDist = Infinity;
-            slides.forEach(function (slide, i) {
-                const rect = slide.getBoundingClientRect();
-                const mid = rect.left + (rect.width / 2);
-                const dist = Math.abs(mid - center);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    best = i;
-                }
-            });
-            return best;
+        function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
+        function positions() { return Math.max(1, Math.ceil(maxScroll() / Math.max(1, step()) - 0.05) + 1); }
+        function currentIndex() {
+            const max = maxScroll();
+            if (max > 0 && track.scrollLeft >= max - 4) return positions() - 1;
+            return Math.round(track.scrollLeft / Math.max(1, step()));
         }
-
-        function updateActive(idx) {
-            current = idx;
+        function scrollToIndex(i) {
+            const left = Math.min(maxScroll(), Math.max(0, i * step()));
+            track.scrollTo({ left: left, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
+        function sync() {
+            const n = positions();
+            const idx = Math.min(currentIndex(), n - 1);
             dots.forEach(function (dot, i) {
+                dot.hidden = i >= n;
                 const active = i === idx;
                 dot.classList.toggle('is-active', active);
                 dot.setAttribute('aria-selected', active ? 'true' : 'false');
             });
-            if (prevBtn) prevBtn.setAttribute('aria-disabled', idx === 0 ? 'true' : 'false');
-            if (nextBtn) nextBtn.setAttribute('aria-disabled', idx === slides.length - 1 ? 'true' : 'false');
+            if (dotsHost) dotsHost.hidden = n < 2;
+            const atStart = track.scrollLeft <= 4;
+            const atEnd = track.scrollLeft >= maxScroll() - 4;
+            if (prevBtn) prevBtn.setAttribute('aria-disabled', atStart ? 'true' : 'false');
+            if (nextBtn) nextBtn.setAttribute('aria-disabled', atEnd ? 'true' : 'false');
         }
 
-        function goTo(idx, behavior) {
-            idx = ((idx % slides.length) + slides.length) % slides.length;
-            const slide = slides[idx];
-            if (!slide) return;
-            const left = Math.max(0, slideScrollLeft(slide));
-            if (typeof track.scrollTo === 'function') {
-                track.scrollTo({
-                    left: left,
-                    behavior: behavior || (reducedMotion ? 'auto' : 'smooth'),
-                });
-            } else {
-                track.scrollLeft = left;
-            }
-            updateActive(idx);
-        }
-
-        function nextSlide(loop) {
-            if (current >= slides.length - 1) {
-                if (loop) goTo(0);
-                return;
-            }
-            goTo(current + 1);
-        }
-
-        function prevSlide() {
-            goTo(current - 1);
-        }
-
-        function pauseAutoplay() {
-            if (autoplayTimer) {
-                clearInterval(autoplayTimer);
-                autoplayTimer = null;
-            }
-            if (restartTimer) {
-                clearTimeout(restartTimer);
-                restartTimer = null;
-            }
-        }
-
-        function startAutoplay() {
-            pauseAutoplay();
-            if (reducedMotion || slides.length < 2) return;
-            autoplayTimer = setInterval(function () { nextSlide(true); }, intervalMs);
-        }
-
-        function restartAutoplay() {
-            pauseAutoplay();
-            if (reducedMotion || slides.length < 2) return;
-            restartTimer = setTimeout(startAutoplay, 1200);
-        }
-
-        if (prevBtn) {
-            prevBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                prevSlide();
-                restartAutoplay();
-            });
-        }
-        if (nextBtn) {
-            nextBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                nextSlide(true);
-                restartAutoplay();
-            });
-        }
-
+        if (prevBtn) prevBtn.addEventListener('click', function (e) { e.preventDefault(); scrollToIndex(currentIndex() - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function (e) { e.preventDefault(); scrollToIndex(currentIndex() + 1); });
         dots.forEach(function (dot, i) {
-            dot.addEventListener('click', function (e) {
-                e.preventDefault();
-                goTo(i);
-                restartAutoplay();
-            });
+            dot.addEventListener('click', function (e) { e.preventDefault(); scrollToIndex(i); });
+        });
+        track.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); scrollToIndex(currentIndex() + 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); scrollToIndex(currentIndex() - 1); }
         });
 
-        let scrollSyncTimer = null;
+        let raf = null;
         track.addEventListener('scroll', function () {
-            if (scrollSyncTimer) clearTimeout(scrollSyncTimer);
-            scrollSyncTimer = setTimeout(function () {
-                updateActive(indexFromScroll());
-            }, 80);
+            if (raf) return;
+            raf = window.requestAnimationFrame(function () { raf = null; sync(); });
         }, { passive: true });
+        window.addEventListener('resize', sync);
 
-        // Drag con puntero (ratón / stylus). Touch nativo sigue usando overflow-x.
-        let isDown = false;
-        let startX = 0;
-        let startScroll = 0;
-        let movedDuringDrag = false;
-        let pointerId = null;
-
-        function onPointerDown(e) {
-            if (e.pointerType === 'touch') return;
-            if (e.button != null && e.button !== 0) return;
-            isDown = true;
-            movedDuringDrag = false;
-            pointerId = e.pointerId;
-            startX = e.clientX;
-            startScroll = track.scrollLeft;
-            track.classList.add('is-grabbing');
-            try {
-                track.setPointerCapture(e.pointerId);
-            } catch (err) { /* ignore */ }
-            pauseAutoplay();
-        }
-
-        function onPointerMove(e) {
-            if (!isDown || (pointerId != null && e.pointerId !== pointerId)) return;
+        // Arrastre con ratón en escritorio (en táctil manda el scroll nativo).
+        let down = false, startX = 0, startScroll = 0, moved = false;
+        track.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            down = true; moved = false; startX = e.clientX; startScroll = track.scrollLeft;
+        });
+        window.addEventListener('pointermove', function (e) {
+            if (!down) return;
             const dx = e.clientX - startX;
-            if (Math.abs(dx) > 4) movedDuringDrag = true;
-            track.scrollLeft = startScroll - dx;
-            if (movedDuringDrag) e.preventDefault();
-        }
-
-        function endDrag(e) {
-            if (!isDown) return;
-            if (e && pointerId != null && e.pointerId !== pointerId) return;
-            isDown = false;
-            pointerId = null;
-            track.classList.remove('is-grabbing');
-            if (movedDuringDrag) {
-                goTo(indexFromScroll());
-            }
-            restartAutoplay();
-        }
-
-        track.addEventListener('pointerdown', onPointerDown);
-        track.addEventListener('pointermove', onPointerMove);
-        track.addEventListener('pointerup', endDrag);
-        track.addEventListener('pointercancel', endDrag);
-        track.addEventListener('pointerleave', endDrag);
-
+            if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('is-grabbing'); }
+            if (moved) track.scrollLeft = startScroll - dx;
+        });
+        window.addEventListener('pointerup', function () {
+            if (!down) return;
+            down = false;
+            if (moved) { track.classList.remove('is-grabbing'); scrollToIndex(currentIndex()); }
+        });
         track.addEventListener('click', function (e) {
-            if (movedDuringDrag) {
-                e.preventDefault();
-                e.stopPropagation();
-                movedDuringDrag = false;
-            }
+            if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
         }, true);
 
-        // Pausa autoplay con interacción táctil nativa
-        track.addEventListener('touchstart', function () { pauseAutoplay(); }, { passive: true });
-        track.addEventListener('touchend', function () { restartAutoplay(); }, { passive: true });
-
-        wrap.addEventListener('mouseenter', pauseAutoplay);
-        wrap.addEventListener('mouseleave', startAutoplay);
-        wrap.addEventListener('focusin', pauseAutoplay);
-        wrap.addEventListener('focusout', startAutoplay);
-
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) pauseAutoplay();
-            else startAutoplay();
-        });
-
-        updateActive(0);
-        // Asegura overflow real tras layout (fuentes / flex)
-        window.requestAnimationFrame(function () {
-            goTo(0, 'auto');
-            startAutoplay();
-        });
+        sync();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
     });
 
     document.querySelectorAll('[data-process-slider]').forEach(function (wrap) {
@@ -807,7 +681,7 @@
                 dot.type = 'button';
                 dot.className = 'wn-process-slider__dot' + (i === 0 ? ' is-active' : '');
                 dot.setAttribute('data-process-dot', '');
-                dot.setAttribute('aria-label', 'Paso ' + (i + 1));
+                dot.setAttribute('aria-label', (dotsHost.getAttribute('data-step-label') || ':n').replace(':n', i + 1));
                 dotsHost.appendChild(dot);
             });
         }
@@ -1051,22 +925,20 @@
                 .then(function (result) {
                     if (result.ok) {
                         if (suggestionSuccess) {
-                            suggestionSuccess.textContent = result.data.message || '¡Gracias! Hemos recibido tu sugerencia.';
+                            suggestionSuccess.textContent = suggestionForm.getAttribute('data-msg-sent');
                             suggestionSuccess.classList.remove('hidden');
                         }
                         suggestionForm.reset();
                         setTimeout(closeSuggestionModal, 2200);
                     } else if (suggestionError) {
-                        const msg = (result.data && result.data.message)
-                            || (result.data && result.data.errors && Object.values(result.data.errors).flat().join(' '))
-                            || 'Revisa los campos e inténtalo de nuevo.';
+                        const msg = suggestionForm.getAttribute('data-msg-check');
                         suggestionError.textContent = msg;
                         suggestionError.classList.remove('hidden');
                     }
                 })
                 .catch(function () {
                     if (suggestionError) {
-                        suggestionError.textContent = 'No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.';
+                        suggestionError.textContent = suggestionForm.getAttribute('data-msg-network');
                         suggestionError.classList.remove('hidden');
                     }
                 })

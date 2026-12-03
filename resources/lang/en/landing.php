@@ -22,8 +22,20 @@ return [
     ],
 
     'hero' => [
+        'chips' => [
+            'lang' => 'Automatic language',
+            'qr' => 'Instant QR',
+            'photo' => 'From a photo or PDF',
+            'scan' => 'Accurate scanning',
+            'allergens_label' => 'ALLERGENS',
+            'allergens_value' => '14 per dish',
+            'changes_label' => 'CHANGES',
+            'changes_value' => 'Instant',
+            'free_label' => 'FREE PLAN',
+            'free_value' => '€0',
+        ],
         'badge_pill' => 'Instant AI digitalization',
-        'badge_tvpik' => '+ TVPik (Unlimited)',
+        'badge_tvpik' => '+ TVPik (Plus)',
         'badge_scan' => 'AI scan',
         'badge_qr' => 'Instant QR',
         'badge_lang' => 'Auto language',
@@ -143,6 +155,7 @@ return [
     ],
 
     'customize' => [
+        'dish2_desc' => 'Naturally fermented white soybean.',
         'badge' => 'Visual studio',
         'pick_title' => 'Choose a template',
         'title' => '',
@@ -209,14 +222,14 @@ return [
         'plan_plus' => 'Plus',
         'included_in' => 'Included in :plan plan',
         'items' => [
-            ['icon' => 'bolt', 't' => 'Instant updates', 'd' => 'Update prices, set menu of the day or mark a dish as sold out from your phone. The QR reflects the change immediately.', 'plan' => null],
-            ['icon' => 'print_disabled', 't' => 'Goodbye printing', 'd' => 'Forget reprinting menus every time an ingredient price changes or you switch seasonal offers.', 'plan' => null],
-            ['icon' => 'photo_camera', 't' => 'AI menu scan', 'd' => 'Photograph your paper menu or upload a PDF: AI organises sections, dishes and prices so you only review.', 'plan' => 'plus', 'free_note' => '1 successful scan on Free'],
-            ['icon' => 'language', 't' => 'Menu in your guest\'s language', 'd' => 'When they scan the QR, the menu opens in their phone\'s language. Pro includes 2 languages besides yours; Plus, as many as you want.', 'plan' => 'pro'],
-            ['icon' => 'videocam', 't' => 'Reels that sell', 'd' => 'Short videos on each dish: more appetite appeal, a modern menu and higher average ticket than a static photo.', 'plan' => 'plus'],
-            ['icon' => 'storefront', 't' => 'Multiple venues, one panel', 'd' => 'Manage several menus from one account: terrace, bar, tasting menu or second brand.', 'plan' => 'plus'],
-            ['icon' => 'health_and_safety', 't' => 'Clear allergens', 'd' => 'Tag allergens per dish and show them on the digital menu. Fewer questions at the table.', 'plan' => null],
-            ['icon' => 'qr_code_2', 't' => 'QR in seconds', 'd' => 'Generate and download codes for tables, bar or signage. No designer or printer needed.', 'plan' => null],
+            ['icon' => 'psychology', 't' => 'AI menu scan', 'd' => 'Photograph your menu or upload a PDF: AI sorts sections, dishes and prices automatically.', 'plan' => 'pro', 'free_note' => '1 free scan on Free', 'highlight' => true],
+            ['icon' => 'language', 't' => 'Your guest\'s language', 'd' => 'Guests see the menu in their phone\'s language. Pro includes 2 languages besides yours; Plus, as many as you want.', 'plan' => 'pro'],
+            ['icon' => 'videocam', 't' => 'Reels that sell', 'd' => 'A short video on every dish: a higher average ticket than with a static photo.', 'plan' => 'pro'],
+            ['icon' => 'tv', 't' => 'Menu on TV', 'd' => 'TVPik shows your menu on the venue\'s screens with templates designed to be read from across the room.', 'plan' => 'plus'],
+            ['icon' => 'bolt', 't' => 'Instant changes', 'd' => 'Update prices or mark dishes as sold out from your phone. The QR reflects the change immediately.', 'plan' => null],
+            ['icon' => 'qr_code_2', 't' => 'Dynamic QR', 'd' => 'Generate and download the code for tables, bar or signage in seconds.', 'plan' => null],
+            ['icon' => 'storefront', 't' => 'Multiple venues', 'd' => 'Manage terrace, bar and tasting menu from the same account and a single dashboard.', 'plan' => 'pro'],
+            ['icon' => 'health_and_safety', 't' => 'Clear allergens', 'd' => '14 allergens per dish with official icons. Fewer questions at the table, more peace of mind.', 'plan' => null],
         ],
     ],
 
@@ -246,7 +259,7 @@ return [
     ],
 
     'tvpik' => [
-        'badge' => 'Unlimited plan',
+        'badge' => 'Plus plan',
         'title' => 'Your menu on in-venue TVs',
         'subtitle' => 'Different on-screen possibilities — dish of the day, tapas, set menu, videos, full menu and more formats we keep adding — synced from Webnu and controlled with TVPik from your phone.',
         'stats_sales_label' => 'More in-venue sales',
@@ -259,7 +272,7 @@ return [
         'benefit2_desc' => 'Dish of the day, tapas board, set menu, dessert videos or the full menu: auto-rotation and a layout readable from across the room.',
         'benefit3_title' => 'Bar, dining room or terrace',
         'benefit3_desc' => 'One TV with the set menu at the bar, another with promos in the dining room. Same data, different content per screen.',
-        'pricing_link' => 'Included in Unlimited · add-on on Pro',
+        'pricing_link' => 'Included in Plus · add-on on Pro',
         'feat_sync_label' => 'Status',
         'feat_sync_value' => 'Synced',
         'feat_price_label' => 'Update',
@@ -331,37 +344,37 @@ return [
                 ],
                 'label' => 'Menu',
             ],
-        ],
-    ],
             [
                 'kind' => 'dual',
-                'label' => '2 Screens',
+                'label' => '2 screens',
                 'tag' => 'RECOMMENDED',
                 'title' => 'Premium Burger',
-                'price' => '12.90',
+                'price' => '€12.90',
                 'right_tag' => 'MENU',
                 'right_title' => 'Quick menu',
                 'sections' => [
                     [
                         'name' => 'BURGERS',
                         'items' => [
-                            ['name' => 'Classic Burger', 'price' => '9.90'],
-                            ['name' => 'Bacon Cheese', 'price' => '11.90'],
-                            ['name' => 'Premium', 'price' => '12.90'],
-                            ['name' => 'Veggie', 'price' => '10.50'],
+                            ['name' => 'Classic Burger', 'price' => '€9.90'],
+                            ['name' => 'Bacon Cheese', 'price' => '€11.90'],
+                            ['name' => 'Premium', 'price' => '€12.90'],
+                            ['name' => 'Veggie', 'price' => '€10.50'],
                         ],
                     ],
                     [
                         'name' => 'DRINKS',
                         'items' => [
-                            ['name' => 'Soft drink', 'price' => '2.50'],
-                            ['name' => 'Water', 'price' => '1.50'],
-                            ['name' => 'Beer', 'price' => '2.90'],
-                            ['name' => 'Coffee', 'price' => '1.80'],
+                            ['name' => 'Soft drink', 'price' => '€2.50'],
+                            ['name' => 'Water', 'price' => '€1.50'],
+                            ['name' => 'Beer', 'price' => '€2.90'],
+                            ['name' => 'Coffee', 'price' => '€1.80'],
                         ],
                     ],
                 ],
             ],
+        ],
+    ],
 
     'process' => [
         'badge' => 'Webnu exclusive',
@@ -437,6 +450,7 @@ return [
                 '<strong>3 languages</strong> with auto-translation',
                 'Premium templates',
                 'Chef suggestions',
+                'Printable menu <strong>PDF</strong>',
                 '<strong>5 AI imports</strong> per month',
                 'Your menu <strong>without Webnu branding</strong>',
                 'TVPik from <strong>2 screens</strong> (add-on)',
@@ -532,6 +546,7 @@ return [
     ],
 
     'footer' => [
+        'legal' => 'Legal',
         'tagline' => 'Technical hospitality for modern dining. Digital menu, AI and QR for restaurants that want operational control.',
         'product' => 'Product',
         'account' => 'Account',
@@ -539,6 +554,9 @@ return [
     ],
 
     'suggestion' => [
+        'sent' => 'Thank you! We have received your suggestion.',
+        'check_fields' => 'Please check the fields and try again.',
+        'network_error' => 'It could not be sent. Check your connection and try again.',
         'title' => 'Suggest an improvement',
         'desc' => 'Tell us what you are missing or what would make service easier. We read everything.',
         'name' => 'Your name',
@@ -567,5 +585,13 @@ return [
         'next' => 'Try another request',
         'works_with' => 'Works with',
         'plans' => 'Included in the Pro and Plus plans.',
+    ],
+    'a11y' => [
+        'prev_step' => 'Previous step',
+        'next_step' => 'Next step',
+        'steps' => 'Process steps',
+        'step' => 'Step :n',
+        'tv_templates' => 'Available TV templates',
+        'templates' => 'Templates',
     ],
 ];
