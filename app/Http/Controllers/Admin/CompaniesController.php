@@ -136,14 +136,20 @@ class CompaniesController extends Controller
             $plans->assertCanUseTemplate($request->user(), $newTemplate);
         }
 
-        if ($request->filled('slug')) {
+        // El formulario manda siempre la URL (los tres pasos son un único formulario):
+        // solo cuenta como cambio si es distinta de la actual. Si no, con la carta
+        // publicada (URL bloqueada) no se podría guardar nada más.
+        $requestedSlug = $request->filled('slug') ? $slugs->normalize($request->get('slug')) : null;
+        $slugChanged = $requestedSlug !== null && $requestedSlug !== (string) $company->slug;
+
+        if ($slugChanged) {
             if ($company->isPublicSlugLocked()) {
                 throw ValidationException::withMessages([
                     'slug' => ['La URL está bloqueada tras publicar. Contacta con soporte si necesitas cambiarla.'],
                 ]);
             }
 
-            $customSlug = $slugs->normalize($request->get('slug'));
+            $customSlug = $requestedSlug;
             $slugError = $slugs->validateCustomSlug($customSlug, $company->id);
             if ($slugError) {
                 throw ValidationException::withMessages(['slug' => [$slugError]]);

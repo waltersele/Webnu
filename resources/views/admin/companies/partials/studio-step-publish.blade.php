@@ -32,6 +32,10 @@
         <div class="card-body">
             <h6 class="fw-semibold mb-1">Conectar con SHOOW</h6>
             <p class="text-muted small mb-3">Las peticiones de mesa llegarán a tu panel de reservas de SHOOW para confirmarlas con un clic, y el cliente recibirá la confirmación. Crea la clave en SHOOW → Mi cuenta → Conectar con Webnu y pégala aquí. Sin clave, las peticiones siguen llegando por email.</p>
+            <p class="small mb-3">
+                ¿Aún no tienes SHOOW? <a href="{{ rtrim(config('services.shoow.url'), '/') }}/register" target="_blank" rel="noopener">Crea tu cuenta</a>.
+                ¿Ya la tienes? <a href="{{ rtrim(config('services.shoow.url'), '/') }}/profile" target="_blank" rel="noopener">Abre Mi cuenta en SHOOW</a> para crear la clave.
+            </p>
             @if($company->shoow_api_key)
                 <p class="small mb-2"><span class="badge bg-label-success">Conectado</span></p>
                 <div class="form-check mb-3">
@@ -62,11 +66,16 @@
                     maxlength="64"
                     autocomplete="off"
                     spellcheck="false"
+                    @if ($company->isPublicSlugLocked()) readonly @endif
                 >
                 <a href="{{ $company->publicUrl() }}" target="_blank" rel="noopener" class="btn btn-primary">Abrir</a>
             </div>
             @error('slug')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-            <p class="text-muted small mb-0">Solo minúsculas, números y guiones. Cambiarla invalida QR ya impresos con la URL anterior.</p>
+            @if ($company->isPublicSlugLocked())
+                <p class="text-muted small mb-0">La URL queda fija al publicar para no romper los QR impresos. Si necesitas cambiarla, escríbenos a soporte.</p>
+            @else
+                <p class="text-muted small mb-0">Solo minúsculas, números y guiones. Cambiarla invalida QR ya impresos con la URL anterior.</p>
+            @endif
         </div>
     </div>
 </div>
