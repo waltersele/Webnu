@@ -579,4 +579,11 @@ return [
         'submit' => 'Invia suggerimento',
         'close' => 'Chiudi',
     ],
+    'ai' => [
+        'badge' => 'Novità · Pro e Plus',
+        'title' => 'Cambia il tuo menù parlando con la tua IA',
+        'text' => 'Collega Webnu a Claude, ChatGPT o Gemini e chiedi le modifiche con parole tue: «aumenta tutti i caffè di 50 centesimi», «aggiungi la cheesecake ai Dolci». L\'IA prepara la modifica e tu la approvi con un clic.',
+        'cta' => 'Scopri come collegarla',
+        'nav' => 'Assistente IA',
+    ],
 ];

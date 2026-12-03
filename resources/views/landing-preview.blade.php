@@ -640,6 +640,23 @@
         </div>
     </section>
 
+    {{-- Asistente de IA (MCP): enlaza a /asistente-ia --}}
+    <section id="asistente-ia" class="py-12 md:py-16">
+        <div class="rounded-[2rem] border border-border-subtle bg-surface p-8 md:p-12 grid gap-8 md:grid-cols-2 items-center">
+            <div>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-label-sm font-bold uppercase tracking-wider text-primary">{{ __('landing.ai.badge') }}</span>
+                <h2 class="font-headline text-headline-lg md:text-headline-xl mt-4 mb-4">{{ __('landing.ai.title') }}</h2>
+                <p class="text-body-lg text-text-muted mb-6">{{ __('landing.ai.text') }}</p>
+                <a href="{{ route('ai-assistant.show') }}" data-wn-analytics-cta="home_ai_assistant" class="inline-block px-6 py-3 rounded-xl bg-primary-container text-on-primary font-semibold hover:opacity-90 transition-opacity">{{ __('landing.ai.cta') }}</a>
+            </div>
+            <div class="flex flex-wrap gap-3 justify-center md:justify-end" aria-hidden="true">
+                <span class="px-5 py-3 rounded-2xl bg-surface-container-lowest border border-border-subtle font-headline text-headline-sm">Claude</span>
+                <span class="px-5 py-3 rounded-2xl bg-surface-container-lowest border border-border-subtle font-headline text-headline-sm">ChatGPT</span>
+                <span class="px-5 py-3 rounded-2xl bg-surface-container-lowest border border-border-subtle font-headline text-headline-sm">Gemini</span>
+            </div>
+        </div>
+    </section>
+
     {{-- Precios (Free, Pro, Plus) desde config/plans.php --}}
     @php
         $landingPricingPlans = $landingPricingPlans ?? [];
@@ -769,6 +786,7 @@
                     <li><a href="#tvpik" class="hover:text-primary">{{ __('landing.nav.tvpik') }}</a></li>
                     <li><a href="#process" class="hover:text-primary">{{ __('landing.nav.scan') }}</a></li>
                     <li><a href="#pricing" class="hover:text-primary">{{ __('landing.nav.pricing') }}</a></li>
+                    <li><a href="{{ route('ai-assistant.show') }}" class="hover:text-primary">{{ __('landing.ai.nav') }}</a></li>
                     <li><a href="{{ route('blog.hub') }}" class="hover:text-primary">Blog</a></li>
                 </ul>
             </div>

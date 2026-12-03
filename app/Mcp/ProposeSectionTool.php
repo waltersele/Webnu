@@ -34,6 +34,8 @@ class ProposeSectionTool extends ProposeTool
 
     public function call(array $arguments, McpPrincipal $principal): array
     {
+        $this->assertPaidPlan($principal);
+
         $company = $this->company($arguments, $principal);
 
         return $this->proposalResponse($principal, $this->proposals()->sectionChange(

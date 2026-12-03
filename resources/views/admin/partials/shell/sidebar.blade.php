@@ -211,6 +211,20 @@
         </a>
     @endif
 
+    {{-- Asistente IA (MCP): instrucciones para conectar Claude, ChatGPT o Gemini --}}
+    @php
+        $aiActive = request()->is('admin/asistente-ia*');
+    @endphp
+    <a href="{{ route('admin.ai-assistant') }}"
+       class="wn-shell-nav {{ $aiActive ? 'is-active' : '' }}"
+       aria-label="Asistente IA"
+       @if($aiActive) aria-current="page" @endif>
+        <span class="wn-shell-nav__icon">
+            <i class="ti ti-message-chatbot"></i>
+        </span>
+        <span class="wn-shell-nav__label">Asistente IA</span>
+    </a>
+
     {{-- Propuestas del asistente (solo si hay pendientes) --}}
     @php
         $pendingProposals = $user ? \App\McpProposal::visibleTo($user)->pending()->count() : 0;

@@ -551,4 +551,11 @@ return [
         'submit' => 'Enviar sugerencia',
         'close' => 'Cerrar',
     ],
+    'ai' => [
+        'badge' => 'Nuevo · Pro y Plus',
+        'title' => 'Cambia tu carta hablando con tu IA',
+        'text' => 'Conecta Webnu con Claude, ChatGPT o Gemini y pídele los cambios en tus palabras: «sube los cafés 50 céntimos», «añade la tarta de queso a Postres». La IA prepara el cambio y tú lo apruebas con un clic.',
+        'cta' => 'Ver cómo se conecta',
+        'nav' => 'Asistente IA',
+    ],
 ];

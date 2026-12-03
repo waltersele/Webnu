@@ -10,6 +10,8 @@ use Colorful\Saas\Modules\Mcp\McpPrincipal;
 /** La carta de un negocio con ids, para poder proponer cambios. Solo lectura. */
 class MenuDetailTool implements McpTool
 {
+    use RequiresPaidPlan;
+
     use ResolvesCompany;
 
     public function name(): string
@@ -49,6 +51,8 @@ class MenuDetailTool implements McpTool
 
     public function call(array $arguments, McpPrincipal $principal): array
     {
+        $this->assertPaidPlan($principal);
+
         $company = $this->company($arguments, $principal);
 
         $sections = Section::where('company_id', $company->id)->orderBy('order')

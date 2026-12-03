@@ -579,4 +579,11 @@ return [
         'submit' => 'Envoyer la suggestion',
         'close' => 'Fermer',
     ],
+    'ai' => [
+        'badge' => 'Nouveau · Pro et Plus',
+        'title' => 'Modifiez votre carte en parlant à votre IA',
+        'text' => 'Connectez Webnu à Claude, ChatGPT ou Gemini et demandez vos changements avec vos mots : « augmente tous les cafés de 50 centimes », « ajoute le cheesecake aux Desserts ». L\'IA prépare le changement et vous l\'approuvez en un clic.',
+        'cta' => 'Voir comment le connecter',
+        'nav' => 'Assistant IA',
+    ],
 ];

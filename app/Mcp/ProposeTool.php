@@ -8,6 +8,8 @@ use Colorful\Saas\Contracts\McpTool;
 /** Base de las herramientas que crean borradores: nunca cambian la carta por sí mismas. */
 abstract class ProposeTool implements McpTool
 {
+    use RequiresPaidPlan;
+
     use ResolvesCompany;
 
     public function scope(): string

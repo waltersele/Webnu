@@ -54,6 +54,10 @@ class AdminController extends Controller
             'profileSteps'     => $profileSteps,
             'profileProgress'  => $profileProgress,
             'showProfileWizard' => $showProfileWizard,
+            // Aviso del asistente de IA (se cierra con una cookie).
+            'aiAssistantBanner' => request()->cookie(\App\Http\Controllers\AiAssistantController::BANNER_COOKIE)
+                ? null
+                : ['paid' => \App\Mcp\AssistantAccess::userHasPaidPlan($user)],
         ]);
     }
 
