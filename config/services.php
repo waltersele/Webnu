@@ -5,6 +5,9 @@ return [
     // Panel de reservas SHOOW (suite): las peticiones de mesa de la carta llegan allí.
     'shoow' => [
         'url' => env('SHOOW_URL', 'https://shoow.app'),
+        // Secreto compartido con SHOOW (WEBNU_PARTNER_SECRET allí) para conectar en un clic.
+        // Se puede poner también en /panel/ajustes → SHOOW.
+        'partner_secret' => env('SHOOW_PARTNER_SECRET'),
     ],
 
     /*

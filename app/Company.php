@@ -20,6 +20,7 @@ class Company extends Model
 
     protected $casts = [
         'shoow_api_key' => 'encrypted',
+        'shoow_connected_at' => 'datetime',
         'theme_settings' => 'array',
         'enabled_locales' => 'array',
         'daily_highlights' => 'array',

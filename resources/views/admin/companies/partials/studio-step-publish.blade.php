@@ -28,24 +28,54 @@
         </div>
     </div>
 
-    <div class="card border mb-4">
+    @php($shoowStatus = $shoowStatus ?? ($company->shoow_api_key ? 'unknown' : 'disconnected'))
+    @php($shoowUrl = rtrim((string) config('services.shoow.url'), '/'))
+    <div class="card border mb-4" id="wn-shoow-card" data-shoow-status="{{ $shoowStatus }}">
         <div class="card-body">
-            <h6 class="fw-semibold mb-1">Conectar con SHOOW</h6>
-            <p class="text-muted small mb-3">Las peticiones de mesa llegarán a tu panel de reservas de SHOOW para confirmarlas con un clic, y el cliente recibirá la confirmación. Crea la clave en SHOOW → Mi cuenta → Conectar con Webnu y pégala aquí. Sin clave, las peticiones siguen llegando por email.</p>
-            <p class="small mb-3">
-                ¿Aún no tienes SHOOW? <a href="{{ rtrim(config('services.shoow.url'), '/') }}/register" target="_blank" rel="noopener">Crea tu cuenta</a>.
-                ¿Ya la tienes? <a href="{{ rtrim(config('services.shoow.url'), '/') }}/profile" target="_blank" rel="noopener">Abre Mi cuenta en SHOOW</a> para crear la clave.
-            </p>
-            @if($company->shoow_api_key)
-                <p class="small mb-2"><span class="badge bg-label-success">Conectado</span></p>
-                <div class="form-check mb-3">
+            <h6 class="fw-semibold mb-1">Reservas con SHOOW</h6>
+            @if (session('shoow-connected'))
+                <div class="alert alert-success small py-2 mb-3">{{ session('shoow-connected') }}</div>
+            @endif
+            @if (session('shoow-error'))
+                <div class="alert alert-danger small py-2 mb-3">{{ session('shoow-error') }}</div>
+            @endif
+
+            @if ($shoowStatus === 'disconnected')
+                <p class="text-muted small mb-3">Conecta tu carta con SHOOW y las peticiones de mesa llegarán a tu panel de reservas, con tus horas libres, tus mesas y la confirmación al cliente. Si ya tienes cuenta en SHOOW, entra con ella; si no, se crea en un minuto con los datos de tu carta. Sin conectar, las peticiones siguen llegando por email.</p>
+                <a href="{{ route('admin.shoow.start', ['company' => $company->id]) }}" class="btn btn-primary" data-shoow-connect>Conectar con SHOOW</a>
+            @else
+                <p class="small mb-2">
+                    @switch($shoowStatus)
+                        @case('ready')
+                            <span class="badge bg-label-success">Conectado · recibiendo reservas</span>
+                            @break
+                        @case('pending_onboarding')
+                            <span class="badge bg-label-warning">Conectado · termina tu alta en SHOOW</span>
+                            @break
+                        @case('revoked')
+                            <span class="badge bg-label-danger">La conexión ya no es válida</span>
+                            @break
+                        @default
+                            <span class="badge bg-label-secondary">Conectado</span>
+                    @endswitch
+                </p>
+
+                @if ($shoowStatus === 'pending_onboarding')
+                    <p class="text-muted small mb-3">Falta poner tu horario y aforo en SHOOW. Hasta entonces, las peticiones siguen llegando por email.</p>
+                    <a href="{{ $shoowUrl }}/onboarding" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Terminar el alta en SHOOW</a>
+                @elseif ($shoowStatus === 'revoked')
+                    <p class="text-muted small mb-3">Se desconectó desde SHOOW. Vuelve a conectar para recibir allí las reservas; mientras, llegan por email.</p>
+                    <a href="{{ route('admin.shoow.start', ['company' => $company->id]) }}" class="btn btn-primary btn-sm" data-shoow-connect>Volver a conectar</a>
+                @else
+                    <a href="{{ $shoowUrl }}/dashboard" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">Abrir SHOOW</a>
+                @endif
+
+                <p class="text-muted small mt-3 mb-2">Consejo: instala SHOOW en tu móvil (ábrelo y pulsa «Instalar app») para ver las reservas al momento.</p>
+                <div class="form-check mb-0">
                     <input type="checkbox" class="form-check-input" name="shoow_disconnect" value="1" id="company-shoow-disconnect">
-                    <label class="form-check-label small" for="company-shoow-disconnect">Desconectar SHOOW</label>
+                    <label class="form-check-label small" for="company-shoow-disconnect">Desconectar SHOOW al guardar</label>
                 </div>
             @endif
-            <label class="form-label" for="company-shoow-key">{{ $company->shoow_api_key ? 'Cambiar la clave' : 'Clave de SHOOW' }}</label>
-            <input type="password" class="form-control @error('shoow_api_key') is-invalid @enderror" name="shoow_api_key" id="company-shoow-key" placeholder="sk_..." autocomplete="off">
-            @error('shoow_api_key')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
     </div>
 

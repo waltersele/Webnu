@@ -246,6 +246,12 @@ Route::post('admin/stop-impersonating', 'Admin\\PlatformUsersController@stopImpe
     ->name('admin.platform.users.stop-impersonating')
     ->middleware(['auth', 'noindex']);
 
+// Conectar con SHOOW en un clic (ida y vuelta; SHOOW enlaza aquí desde su perfil).
+Route::group(['prefix' => 'integraciones/shoow', 'namespace' => 'Admin', 'middleware' => ['auth', 'saas.2fa', 'not.suspended', 'subscribed', 'noindex']], function () {
+    Route::get('start', 'ShoowConnectController@start')->middleware('throttle:20,1')->name('admin.shoow.start');
+    Route::get('callback', 'ShoowConnectController@callback')->middleware('throttle:20,1')->name('admin.shoow.callback');
+});
+
 Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['auth', 'saas.2fa', 'not.suspended', 'subscribed', 'onboarding.complete', 'selected.company', 'noindex']], function () {
     Route::get('/', 'AdminController@index')->name('admin.dashboard');
     Route::post('profile-wizard/dismiss', 'ProfileWizardController@dismiss')->name('admin.profile-wizard.dismiss');
