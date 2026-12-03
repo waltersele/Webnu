@@ -691,15 +691,20 @@
                         @foreach($plan['features'] as $feature)
                             @php
                                 $plainFeature = trim(strip_tags($feature));
-                                $isNegative = (bool) preg_match('/^(sin|no\s|without|no\s+)/i', $plainFeature);
+                                $isNegative = (bool) preg_match('/^(sin|no|without|sans|ohne|senza|sense)\s/iu', $plainFeature);
+                                $isLead = str_ends_with($plainFeature, ':');
                             @endphp
+                            @if($isLead)
+                                <li class="text-label-sm font-semibold text-text-muted">{!! $feature !!}</li>
+                            @else
                             <li class="flex gap-2 items-start">
                                 <span class="material-symbols-outlined text-[18px] shrink-0 {{ $isNegative ? 'text-text-muted' : 'text-success-green' }}" style="font-variation-settings: 'FILL' 1;">{{ $isNegative ? 'close' : 'check_circle' }}</span>
                                 <span class="{{ $isNegative ? 'text-text-muted' : '' }}">{!! $feature !!}</span>
                             </li>
+                            @endif
                         @endforeach
                     </ul>
-                    <a href="{{ $plan['cta_url'] ?? $registerUrl }}" data-wn-analytics-cta="plan_{{ $plan['key'] ?? 'unknown' }}" class="w-full rounded-lg text-center text-label-md font-semibold transition-colors {{ $isHighlight ? 'py-3 bg-primary-container text-on-primary hover:opacity-90' : 'py-3 border border-border-subtle hover:bg-surface-container' }}">{{ $plan['cta'] }}</a>
+                    <a href="{{ $plan['cta_url'] ?? $registerUrl }}" data-wn-analytics-cta="plan_{{ $plan['id'] ?? 'unknown' }}" class="w-full rounded-lg text-center text-label-md font-semibold transition-colors {{ $isHighlight ? 'py-3 bg-primary-container text-on-primary hover:opacity-90' : 'py-3 border border-border-subtle hover:bg-surface-container' }}">{{ $plan['cta'] }}</a>
                 </div>
             @endforeach
         </div>

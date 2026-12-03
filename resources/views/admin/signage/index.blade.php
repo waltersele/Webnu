@@ -82,10 +82,10 @@
             </div>
             @component('admin.partials.plan-feature-lock', [
                 'feature' => 'tvpik',
-                'message' => 'Muestra tu carta Webnu en las TVs del local con el plan Plus o add-on TVPik en Pro.',
+                'message' => 'Muestra tu carta Webnu en las TVs del local con el plan Plus.',
             ])
             <div class="card-body">
-                <p class="text-muted mb-1">Plus (19,90 €/mes) incluye carta + 1 pantalla. Pro + TV desde 2 pantallas (ej. 25,90 €/mes con 2 TVs).</p>
+                <p class="text-muted mb-1">Plus (19,90 €/mes) incluye carta + 1 pantalla.</p>
                 <p class="text-muted small mb-0">Más pantallas: de 2 a 3, 8 € cada una; de 4 a 5, 7 €; de 6 a 20, 6 €.</p>
                 <div class="input-group mb-3">
                     <input type="text" class="form-control" readonly value="••••••••••••••••••••••••••••••••">

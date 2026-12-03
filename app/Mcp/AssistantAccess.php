@@ -7,11 +7,11 @@ use App\User;
 use Colorful\Saas\Modules\Mcp\McpPrincipal;
 
 /**
- * Quién puede usar el asistente de IA (MCP): planes Pro y Plus. La prueba gratuita cuenta como Pro.
+ * Quién puede usar el asistente de IA (MCP): planes Pro, Plus y Franquicias. La prueba gratuita cuenta como Pro.
  */
 final class AssistantAccess
 {
-    public const PAID_PLANS = ['pro', 'plus'];
+    public const PAID_PLANS = ['pro', 'plus', 'franchise'];
 
     public static function userHasPaidPlan(User $user): bool
     {

@@ -97,7 +97,7 @@ return [
             'stat' => 'IA',
             'stat_caption' => 'ordena platos y precios por ti',
             'body' => 'Sube una foto o PDF de tu carta y deja que la IA monte secciones y platos en minutos.',
-            'perks' => ['Escaneos ilimitados en Pro', 'Revisión antes de publicar'],
+            'perks' => ['5 escaneos al mes en Pro, ilimitados en Plus', 'Revisión antes de publicar'],
             'cta' => 'Desbloquear escaneo IA con Pro',
         ],
         'product_photos' => [
