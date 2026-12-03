@@ -33,6 +33,7 @@
         $shoowUrl = rtrim((string) config('services.shoow.url'), '/');
     @endphp
     <div class="card border mb-4" id="wn-shoow-card" data-shoow-status="{{ $shoowStatus }}">
+        <style>#wn-shoow-card .btn{text-transform:none}</style>
         <div class="card-body">
             <h6 class="fw-semibold mb-1">Reservas con SHOOW</h6>
             @if (session('shoow-connected'))
