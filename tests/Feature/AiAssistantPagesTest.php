@@ -97,6 +97,40 @@ class AiAssistantPagesTest extends TestCase
         }
     }
 
+    public function test_la_portada_deja_probar_el_asistente_justo_despues_del_hero(): void
+    {
+        foreach (array_keys(AiAssistantController::LOCALE_PATHS) as $locale) {
+            $html = $this->withHeader('Accept-Language', 'es-ES')
+                ->get(\App\Support\LandingLocale::homeUrl($locale))
+                ->assertOk()
+                ->assertSee('href="#asistente-ia"', false)
+                ->assertSee(__('landing.ai.hero_notice', [], $locale))
+                ->assertSee(__('landing.ai.title', [], $locale))
+                ->assertSee('data-wn-ai-accept', false)
+                ->getContent();
+
+            foreach (__('ai_assistant.demo.steps', [], $locale) as $step) {
+                $this->assertStringContainsString(e($step['ask']), $html, "Falta una petición en $locale");
+            }
+
+            // Orden: hero → asistente → demos de carta.
+            $hero = strpos($html, 'id="inicio"');
+            $ai = strpos($html, 'id="asistente-ia"');
+            $demos = strpos($html, 'id="demos-carta"');
+            $this->assertTrue($hero < $ai && $ai < $demos, "El asistente no va tras el hero en $locale");
+            $this->assertSame(1, substr_count($html, 'id="asistente-ia"'), "Sección duplicada en $locale");
+        }
+    }
+
+    public function test_los_textos_nuevos_de_la_portada_estan_en_los_seis_idiomas(): void
+    {
+        $base = array_keys((require lang_path('es/landing.php'))['ai']);
+        foreach (array_keys(AiAssistantController::LOCALE_PATHS) as $locale) {
+            $keys = array_keys((require lang_path($locale . '/landing.php'))['ai']);
+            $this->assertSame([], array_values(array_diff($base, $keys)), "Faltan textos en $locale");
+        }
+    }
+
     public function test_el_sitemap_incluye_la_pagina(): void
     {
         $this->get('/sitemap.xml')->assertOk()->assertSee('/asistente-ia')->assertSee('/en/ai-assistant')->assertSee('/de/ki-assistent')->assertSee('/ca/assistent-ia');
