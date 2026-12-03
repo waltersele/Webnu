@@ -50,7 +50,7 @@
         function buildPath() {
             var slug = slugInput ? slugify(slugInput.value) : slugify(nameInput ? nameInput.value : '');
             if (!slug) {
-                slug = 'tu-carta';
+                slug = root.getAttribute('data-url-placeholder') || 'tu-carta';
             }
             if (mode === 'nested') {
                 var owner = ownerInput ? slugify(ownerInput.value) : 'tu-negocio';
@@ -77,7 +77,8 @@
                 return;
             }
             var path = buildPath();
-            if (path.indexOf('tu-carta') !== -1 || path.indexOf('tu-negocio') !== -1) {
+            var placeholder = root.getAttribute('data-url-placeholder') || 'tu-carta';
+            if (path.indexOf(placeholder) !== -1 || path.indexOf('tu-carta') !== -1 || path.indexOf('tu-negocio') !== -1) {
                 statusEl.textContent = '';
                 statusEl.className = 'wn-url-preview__status';
                 return;

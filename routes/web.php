@@ -126,7 +126,7 @@ Route::get('carta/{slug}', function ($slug) {
 
 Route::get('account/suspended', function () {
     return view('auth.account-suspended');
-})->name('account.suspended')->middleware('noindex');
+})->name('account.suspended')->middleware(['noindex', 'account.locale']);
 
 Route::get('tv/{companySlug}/sync.json', 'TvMenuController@sync')->name('tv.sync');
 Route::get('tv/{companySlug}', 'TvMenuController@show')->name('tv.show');
@@ -381,7 +381,7 @@ Route::group(['prefix' => 'comercial', 'namespace' => 'Sales', 'middleware' => [
     });
 });
 
-Route::group(['middleware' => ['noindex']], function () {
+Route::group(['middleware' => ['noindex', 'account.locale']], function () {
     Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
     Route::post('login', 'Auth\LoginController@login');
     Route::get('auth/google', 'Auth\GoogleAuthController@redirect')->name('auth.google.redirect');

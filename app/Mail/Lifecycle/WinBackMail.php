@@ -6,7 +6,7 @@ class WinBackMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return '¿Volvemos? Tu carta digital te espera';
+        return __('mail.subjects.win_back');
     }
 
     protected function templateName(): string

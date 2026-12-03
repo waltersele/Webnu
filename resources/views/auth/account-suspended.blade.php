@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Cuenta suspendida · Webnu</title>
+    <title>{{ __('account.suspended.title') }} · Webnu</title>
     <link rel="icon" type="image/png" href="{{ \App\PlatformSetting::brandUrl('favicon') }}" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
@@ -46,19 +46,16 @@
 </head>
 <body>
     <div class="card">
-        <h1>Tu cuenta está suspendida</h1>
-        <p>
-            No puedes acceder al panel mientras la cuenta esté suspendida.
-            Si tenías un periodo de prueba o una suscripción de pago, reactiva tu plan para volver a publicar tus cartas.
-        </p>
-        <p>Si crees que se trata de un error, escríbenos a {{ \App\PlatformSetting::contactPublicEmail() }}.</p>
+        <h1>{{ __('account.suspended.heading') }}</h1>
+        <p>{{ __('account.suspended.body') }}</p>
+        <p>{{ __('account.suspended.contact', ['email' => \App\PlatformSetting::contactPublicEmail()]) }}</p>
         <div class="actions">
             @auth
-                <a href="{{ route('admin.billing') }}" class="btn btn-primary">Ver facturación</a>
+                <a href="{{ route('admin.billing') }}" class="btn btn-primary">{{ __('account.suspended.billing') }}</a>
             @else
-                <a href="{{ route('login') }}" class="btn btn-primary">Iniciar sesión</a>
+                <a href="{{ route('login') }}" class="btn btn-primary">{{ __('account.login.title') }}</a>
             @endauth
-            <a href="{{ url('/') }}" class="btn btn-secondary">Ir a webnu.es</a>
+            <a href="{{ \App\Support\LandingLocale::homeUrl(app()->getLocale()) }}" class="btn btn-secondary">{{ __('account.suspended.home') }}</a>
         </div>
     </div>
 </body>

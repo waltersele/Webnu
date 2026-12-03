@@ -4,6 +4,7 @@ namespace App;
 
 use App\Services\UserPlanService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -17,7 +18,7 @@ use Colorful\Saas\Auth\Concerns\HasSaasUserNotes;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 
-class User extends Authenticatable implements HasSaasAccount, SaasBillable, FilamentUser
+class User extends Authenticatable implements HasSaasAccount, SaasBillable, FilamentUser, HasLocalePreference
 {
     use HasFactory, Notifiable, HasRoles, Billable, HasTwoFactorAuthentication, HasSaasUserNotes, \Laravel\Sanctum\HasApiTokens;
 
@@ -42,6 +43,7 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
         'manual_plan_key', 'manual_plan_until', 'manual_plan_note',
         'phone', 'legal_name', 'tax_id', 'billing_address', 'billing_postal_code', 'billing_city', 'billing_country',
         'suspended_at', 'suspended_reason', 'suspension_snapshot', 'suspended_by',
+        'locale',
     ];
 
     /**
@@ -98,6 +100,15 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
     }
 
     //Sobrescribimos el metodo de envio de email para que coja formato a nuestro gusto
+    /**
+     * Idioma de los emails al cliente. Sin idioma guardado (usuarios antiguos)
+     * se usa el de la petición en curso (pantallas de acceso) o español.
+     */
+    public function preferredLocale(): ?string
+    {
+        return \App\Support\LandingLocale::isSupported($this->locale) ? $this->locale : null;
+    }
+
     public function sendPasswordResetNotification($token)
     {
         $this->notify(new CustomResetPasswordNotification($token));

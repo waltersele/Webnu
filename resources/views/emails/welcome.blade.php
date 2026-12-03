@@ -1,6 +1,6 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Bienvenido a Webnu')
+@section('title', __('mail.welcome.title'))
 
 @section('content')
 @php
@@ -9,24 +9,21 @@
     $onboardingUrl = url('/admin/onboarding');
 @endphp
 
-<h1>Hola {{ $name }}, bienvenido a Webnu</h1>
+<h1>{{ __('mail.welcome.heading', ['name' => $name]) }}</h1>
 
 <p>
-    Ya tienes tu cuenta lista. Durante <strong>{{ $days }} días</strong> disfrutas de
-    <strong>Pro gratis</strong>: plantillas, escaneos IA, vídeos y traducciones según el plan Pro.
+    {!! __('mail.welcome.intro', ['days' => $days]) !!}
 </p>
 
 <p>
-    El siguiente paso es completar el onboarding y <strong>publicar tu carta con QR</strong>
-    (unos minutos).
+    {!! __('mail.welcome.next_step') !!}
 </p>
 
 <p class="actions">
-    <a href="{{ $onboardingUrl }}" class="btn">Continuar onboarding</a>
+    <a href="{{ $onboardingUrl }}" class="btn">{{ __('mail.welcome.cta') }}</a>
 </p>
 
 <p>
-    Cuando termine la prueba pasarás al plan <strong>Free</strong> automáticamente
-    (tu carta publicada sigue online). Puedes activar Pro o Plus cuando quieras desde Ajustes.
+    {!! __('mail.welcome.after_trial') !!}
 </p>
 @endsection

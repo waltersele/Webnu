@@ -18,5 +18,9 @@ abstract class TestCase extends BaseTestCase
             'platform.deleted_users_path' => $dir . '/deleted-users',
             'logging.channels.account_deletions.path' => $dir . '/account-deletions.log',
         ]);
+
+        // Visitante por defecto: navegador en español (webnu.es). Los tests de
+        // idiomas fijan su propia cabecera Accept-Language.
+        $this->withHeader('Accept-Language', 'es-ES,es;q=0.9');
     }
 }

@@ -83,7 +83,7 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        $businessName = trim($data['business_name'] ?? '') ?: 'Mi restaurante';
+        $businessName = trim($data['business_name'] ?? '') ?: __('account.register.default_business');
         $companyName = trim($data['company_name'] ?? '') ?: $businessName;
         $accountSlugs = app(AccountSlugService::class);
         $companySlugs = app(CompanySlugService::class);
@@ -115,6 +115,7 @@ class RegisterController extends Controller
             'onboarding_step' => 1,
             'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 14)),
             'trial_plan_key' => config('plans.trial_tier', 'pro'),
+            'locale' => app()->getLocale(),
         ]);
 
         $company = Company::create([

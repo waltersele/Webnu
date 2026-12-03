@@ -6,7 +6,7 @@ class SubscriptionCanceledMail extends SubscriptionMail
 {
     protected function subjectLine(): string
     {
-        return 'Tu suscripción de Webnu ha sido cancelada';
+        return __('mail.subjects.subscription_canceled');
     }
 
     protected function templateName(): string

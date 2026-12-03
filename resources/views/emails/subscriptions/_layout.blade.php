@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -28,8 +28,8 @@
         @yield('content')
 
         <div class="meta">
-            ¿Dudas? Escríbenos a <a href="mailto:{{ $supportEmail }}">{{ $supportEmail }}</a>.<br>
-            <a href="{{ $panelUrl }}">Entrar al panel</a> · <a href="{{ $billingUrl }}">Facturación</a>
+            {!! __('mail.layout.questions', ['email' => '<a href="mailto:'.e($supportEmail).'">'.e($supportEmail).'</a>']) !!}<br>
+            <a href="{{ $panelUrl }}">{{ __('mail.layout.panel') }}</a> · <a href="{{ $billingUrl }}">{{ __('mail.layout.billing') }}</a>
         </div>
     </div>
 </div>

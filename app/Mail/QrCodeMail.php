@@ -26,10 +26,9 @@ class QrCodeMail extends Mailable
 
     public function build()
     {
-        $subject = 'Tu QR de Webnu — ' . $this->company->name;
-        if ($this->copies > 1) {
-            $subject .= ' (' . $this->copies . ' por hoja)';
-        }
+        $subject = $this->copies > 1
+            ? __('mail.subjects.qr_code_copies', ['company' => $this->company->name, 'copies' => $this->copies])
+            : __('mail.subjects.qr_code', ['company' => $this->company->name]);
 
         return $this->subject($subject)
             ->view('emails.qr-code')

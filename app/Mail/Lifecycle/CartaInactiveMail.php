@@ -6,7 +6,7 @@ class CartaInactiveMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return 'Tu carta aún no está visible al escanear el QR';
+        return __('mail.subjects.carta_inactive');
     }
 
     protected function templateName(): string

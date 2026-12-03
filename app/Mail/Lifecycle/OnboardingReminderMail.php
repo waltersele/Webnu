@@ -6,7 +6,7 @@ class OnboardingReminderMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return 'Te falta un paso para publicar tu carta';
+        return __('mail.subjects.onboarding_reminder');
     }
 
     protected function templateName(): string

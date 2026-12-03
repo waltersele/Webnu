@@ -148,7 +148,7 @@ class QrController extends Controller
             $filename = $this->qrFilenameForContext($ctx, $copies, 'pdf');
 
             // Reutilizamos el mailable con una "company-like" envoltura mínima.
-            Mail::to($user->email)->send(new QrCodeMail(
+            Mail::to($user)->send(new QrCodeMail(
                 $this->companyForMail($ctx),
                 $binary,
                 $filename,
@@ -250,7 +250,7 @@ class QrController extends Controller
             $binary = $pdf->Output('', 'S');
             $filename = $this->qrFilenameForContext($ctx, $copies, 'pdf');
 
-            Mail::to($user->email)->send(new QrCodeMail(
+            Mail::to($user)->send(new QrCodeMail(
                 $this->companyForMail($ctx),
                 $binary,
                 $filename,
@@ -412,7 +412,7 @@ class QrController extends Controller
             $binary = $pdf->Output('', 'S');
             $filename = $this->qrFilename($company, $copies, 'pdf');
 
-            Mail::to($user->email)->send(new QrCodeMail($company, $binary, $filename, $copies));
+            Mail::to($user)->send(new QrCodeMail($company, $binary, $filename, $copies));
 
             return response()->json([
                 'ok' => true,

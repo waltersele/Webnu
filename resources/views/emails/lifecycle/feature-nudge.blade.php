@@ -1,10 +1,14 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Función recomendada')
+@section('title', __('mail.lifecycle.feature_nudge.title'))
 
 @section('content')
-    <h1>{{ $context['subject'] ?? 'Una función que te puede ayudar' }}</h1>
-    <p>{{ $context['body'] ?? 'Hay una función de Webnu que aún no has usado y puede mejorar tu carta.' }}</p>
+@php
+    $nudgeSubject = ! empty($context['subject_key']) ? __($context['subject_key']) : ($context['subject'] ?? __('mail.lifecycle.feature_nudge.heading'));
+    $nudgeBody = ! empty($context['body_key']) ? __($context['body_key']) : ($context['body'] ?? __('mail.lifecycle.feature_nudge.body'));
+@endphp
+    <h1>{{ $nudgeSubject }}</h1>
+    <p>{{ $nudgeBody }}</p>
     <div class="actions">
         <a class="btn" href="{{ $ctaUrl }}">{{ $ctaLabel }}</a>
     </div>

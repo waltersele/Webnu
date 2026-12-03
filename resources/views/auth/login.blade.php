@@ -1,16 +1,16 @@
 @extends('layouts.auth-materio')
 
-@section('title', 'Iniciar sesión')
+@section('title', __('account.login.title'))
 
 @section('content')
     <a href="{{ route('home') }}" class="webnu-auth-back">
-        <i class="icon-base ri ri-arrow-left-s-line"></i> Volver al inicio
+        <i class="icon-base ri ri-arrow-left-s-line"></i> {{ __('account.login.back_home') }}
     </a>
 
     <div class="card webnu-auth-card">
         <div class="card-body">
-            <h1 class="webnu-auth-heading">Iniciar sesión</h1>
-            <p class="webnu-auth-subheading">Accede a tu panel de carta digital</p>
+            <h1 class="webnu-auth-heading">{{ __('account.login.title') }}</h1>
+            <p class="webnu-auth-subheading">{{ __('account.login.subtitle') }}</p>
 
             @php
                 $googleOAuthReady = \App\PlatformSetting::hasGoogleOAuth();
@@ -31,16 +31,16 @@
                         <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                         <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                     </svg>
-                    Continuar con Google
+                    {{ __('account.login.google') }}
                 </a>
-                <div class="webnu-auth-divider" role="presentation"><span>o</span></div>
+                <div class="webnu-auth-divider" role="presentation"><span>{{ __('account.login.or') }}</span></div>
             @endif
 
             <form method="POST" action="{{ route('login') }}" class="webnu-auth-form">
                 @csrf
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label">{{ __('account.email') }}</label>
                     <div class="input-group input-group-merge @error('email') has-validation @enderror">
                         <input
                             type="email"
@@ -48,7 +48,7 @@
                             name="email"
                             class="form-control @error('email') is-invalid @enderror"
                             value="{{ old('email') }}"
-                            placeholder="tu@restaurante.com"
+                            placeholder="{{ __('account.email_placeholder') }}"
                             required
                             autocomplete="email"
                             autofocus
@@ -61,7 +61,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label">Contraseña</label>
+                    <label for="password" class="form-label">{{ __('account.password') }}</label>
                     <div class="input-group input-group-merge @error('password') has-validation @enderror">
                         <input
                             type="password"
@@ -88,24 +88,24 @@
                             name="remember"
                             {{ old('remember') ? 'checked' : '' }}
                         >
-                        <label class="form-check-label" for="remember">Recordar contraseña</label>
+                        <label class="form-check-label" for="remember">{{ __('account.login.remember') }}</label>
                     </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary d-grid w-100 waves-effect waves-light">
-                    Entrar
+                    {{ __('account.login.submit') }}
                 </button>
             </form>
 
             @if (Route::has('password.request'))
                 <div class="webnu-auth-footer-links">
-                    <a href="{{ route('password.request') }}">¿Olvidaste la contraseña?</a>
+                    <a href="{{ route('password.request') }}">{{ __('account.login.forgot') }}</a>
                 </div>
             @endif
 
             @if (Route::has('register'))
                 <div class="webnu-auth-footer-links">
-                    ¿No tienes cuenta? <a href="{{ route('register') }}" data-testid="login-register-link">Crea tu carta gratis</a>
+                    {{ __('account.login.no_account') }} <a href="{{ route('register') }}" data-testid="login-register-link">{{ __('account.login.create_free') }}</a>
                 </div>
             @endif
         </div>

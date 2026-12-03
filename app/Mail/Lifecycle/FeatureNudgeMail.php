@@ -6,7 +6,11 @@ class FeatureNudgeMail extends LifecycleMail
 {
     protected function subjectLine(): string
     {
-        return (string) ($this->context['subject'] ?? 'Una función de Webnu que aún no has usado');
+        if (! empty($this->context['subject_key'])) {
+            return (string) __($this->context['subject_key']);
+        }
+
+        return (string) ($this->context['subject'] ?? __('mail.subjects.feature_nudge'));
     }
 
     protected function templateName(): string

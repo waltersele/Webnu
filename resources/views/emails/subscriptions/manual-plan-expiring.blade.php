@@ -1,6 +1,6 @@
 @extends('emails.subscriptions._layout')
 
-@section('title', 'Tu plan de cortesía termina pronto')
+@section('title', __('mail.subscriptions.manual_plan_expiring.title'))
 
 @section('content')
 @php
@@ -9,28 +9,27 @@
     $daysLeft = $endsAt ? max(0, (int) now()->diffInDays($endsAt, false)) : null;
 @endphp
 
-<h1>Hola {{ $name }}, tu plan de cortesía está a punto de terminar</h1>
+<h1>{{ __('mail.subscriptions.manual_plan_expiring.heading', ['name' => $name]) }}</h1>
 
 <p>
-    El plan especial que te asignamos en Webnu
     @if($daysLeft !== null && $daysLeft > 0)
-        termina en <strong>{{ $daysLeft }} {{ $daysLeft === 1 ? 'día' : 'días' }}</strong>
+        {!! __('mail.subscriptions.manual_plan_expiring.ends_in', ['days' => e(trans_choice('mail.days', $daysLeft))]) !!}
     @elseif($endsAt)
-        termina el <strong>{{ $endsAt->format('d/m/Y') }}</strong>
+        {!! __('mail.subscriptions.manual_plan_expiring.ends_on', ['date' => e($endsAt->format(__('mail.date_format')))]) !!}
     @else
-        está a punto de terminar
-    @endif.
+        {{ __('mail.subscriptions.manual_plan_expiring.ending') }}
+    @endif
 </p>
 
 <p>
-    Cuando finalice volverás al plan base de tu cuenta. Si quieres mantener las funciones premium activas, puedes contratar una suscripción ahora.
+    {{ __('mail.subscriptions.manual_plan_expiring.after') }}
 </p>
 
 <p class="actions">
-    <a href="{{ $billingUrl }}" class="btn">Contratar suscripción</a>
+    <a href="{{ $billingUrl }}" class="btn">{{ __('mail.subscriptions.manual_plan_expiring.cta') }}</a>
 </p>
 
 <p>
-    Tu carta, productos y configuración no se pierden. Solo cambian los límites de tu plan.
+    {{ __('mail.subscriptions.manual_plan_expiring.data_kept') }}
 </p>
 @endsection

@@ -146,6 +146,11 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'business_name' => 'business name',
+        'company_name' => 'menu name',
+        'company_slug' => 'menu URL',
+        'privacy_policy' => 'the privacy policy',
+    ],
 
 ];

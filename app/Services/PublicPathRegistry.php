@@ -97,7 +97,7 @@ class PublicPathRegistry
     public function validatePathAvailable(string $path, array $except = []): ?string
     {
         if (! $this->isPathAvailable($path, $except)) {
-            return 'Esa URL ya está en uso. Prueba con otra variante.';
+            return __('account.slug.taken');
         }
 
         return null;
