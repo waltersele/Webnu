@@ -5,7 +5,7 @@
 <div class="wn-menu-shell wn-menu-shell--deck wn-deck">
     @include('themes.partials.language-switcher')
 
-    <header class="wn-deck-brand">
+    <header class="wn-deck-brand wn-brand-fit{{ $company->background_header ? ' wn-brand-bg' : '' }}"@if($company->background_header) style="--wn-hero-image: url('{{ url('img/' . ltrim($company->background_header, '/')) }}');"@endif>
         @if($company->logo)
             <img class="wn-deck-brand__logo" src="{{ url('img/' . ltrim($company->logo, '/')) }}" alt="{{ $company->name }}">
         @endif

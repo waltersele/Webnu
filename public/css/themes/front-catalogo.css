@@ -130,7 +130,8 @@ body.wn-theme-catalogo {
 .wn-card-catalogo__body {
   flex: 1;
   min-width: 0;
-  padding: 0.75rem 2.25rem 0.75rem 0.85rem;
+  /* Sitio del corazón (min. 40px, a .55rem del borde) para que no pise el texto. */
+  padding: 0.75rem calc(40px + 1.1rem) 0.75rem 0.85rem;
   display: flex;
   flex-direction: column;
   justify-content: center;

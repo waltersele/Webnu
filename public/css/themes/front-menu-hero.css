@@ -287,3 +287,125 @@
     height: 48px;
   }
 }
+
+/* Plantillas compactas (minimal_bar): franja con la imagen de fondo y el logo grande. */
+.wn-compact-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  padding: max(1rem, env(safe-area-inset-top, 0px)) 1rem 1rem;
+  overflow: hidden;
+  background-color: var(--wn-surface);
+  background-image: var(--wn-hero-image, none);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: var(--wn-hero-focal-x, 50%) var(--wn-hero-focal-y, 40%);
+}
+
+.wn-compact-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, calc(var(--wn-hero-overlay-strength, 0.72) * 0.45));
+}
+
+.wn-compact-banner--overlay-light::before {
+  background: rgba(255, 255, 255, calc(var(--wn-hero-overlay-strength, 0.72) * 0.45));
+}
+
+.wn-compact-banner__logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 88px;
+  max-width: 70%;
+  object-fit: contain;
+  border-radius: 10px;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+}
+
+.wn-compact-banner__name {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 800;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.wn-compact-banner--overlay-light .wn-compact-banner__name {
+  color: #111;
+  text-shadow: none;
+}
+
+/* Sin imagen de fondo: el logo en la barra con su proporción. */
+.wn-modern-header__logo--fit {
+  height: 40px;
+  max-height: 40px;
+  width: auto;
+  max-width: min(200px, 60vw);
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+@media (min-width: 768px) {
+  .wn-compact-banner {
+    min-height: 180px;
+  }
+
+  .wn-compact-banner__logo {
+    max-height: 110px;
+  }
+
+  .wn-modern-header__logo--fit {
+    height: 48px;
+    max-height: 48px;
+  }
+}
+
+/*
+ * Cabeceras propias de rail, deck, grid, harbor, lista y swipe: el logo con su proporción
+ * (no en un cuadrado o círculo de 48–64 px donde un logo apaisado se queda diminuto)
+ * y, si el negocio ha subido imagen de fondo, la cabecera la usa.
+ */
+body .wn-brand-fit img[class$='-brand__logo'] {
+  width: auto;
+  height: auto;
+  max-height: 72px;
+  max-width: min(240px, 70vw);
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+body .wn-brand-fit.wn-brand-bg {
+  position: relative;
+  padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+  padding-bottom: 1.25rem;
+  background-color: var(--wn-surface);
+  background-image:
+    linear-gradient(rgba(0, 0, 0, calc(var(--wn-hero-overlay-strength, 0.72) * 0.55)), rgba(0, 0, 0, calc(var(--wn-hero-overlay-strength, 0.72) * 0.7))),
+    var(--wn-hero-image);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: var(--wn-hero-focal-x, 50%) var(--wn-hero-focal-y, 40%);
+}
+
+body .wn-brand-fit.wn-brand-bg img[class$='-brand__logo'] {
+  max-height: 88px;
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+}
+
+body .wn-brand-fit.wn-brand-bg h1,
+body .wn-brand-fit.wn-brand-bg p {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}

@@ -14,14 +14,15 @@ class MenuHeroSystemTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_catalogo_template_renders_logo_chip_in_header(): void
+    public function test_catalogo_template_renders_logo_in_header(): void
     {
         $company = $this->createMenuCompany('catalogo', true);
 
         $response = $this->get(route('public.company', ['companySlug' => $company->slug]));
 
         $response->assertOk();
-        $response->assertSee('wn-menu-hero__logo-chip', false);
+        // Logo con su proporción (antes, chip cuadrado de 44 px donde se veía diminuto).
+        $response->assertSee('wn-modern-header__logo--fit', false);
         $response->assertSee('wn-modern-header', false);
     }
 
