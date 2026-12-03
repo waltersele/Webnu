@@ -106,7 +106,7 @@ class ShoowBookingClient
                     'source' => 'webnu',
                     // Idioma de la carta en la que pidió: SHOOW le escribe en ese idioma si lo tiene.
                     'locale' => filled($data['locale'] ?? null) ? substr((string) $data['locale'], 0, 5) : null,
-                    'external_id' => 'webnu-'.Str::uuid(),
+                    'external_id' => 'webnu-'.(filled($data['form_id'] ?? null) ? $data['form_id'] : Str::uuid()),
                 ], fn ($value) => $value !== null && $value !== ''));
 
             if ($response->successful()) {

@@ -284,4 +284,36 @@ class ShoowTableReservationTest extends TestCase
         $this->assertStringContainsString('href="https://shoow.app/pay/abc"', $html);
         $this->assertStringContainsString('Pagar la señal', $html);
     }
+
+    public function test_retrying_the_same_form_sends_the_same_id(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'confirmed'], 201)]);
+        $company = $this->connected();
+        $formId = (string) \Illuminate\Support\Str::uuid();
+
+        $this->post(route('table_reservation'), $this->form($company, ['form_id' => $formId]));
+        $this->post(route('table_reservation'), $this->form($company, ['form_id' => $formId]));
+
+        $ids = Http::recorded()->map(fn ($pair) => $pair[0]['external_id'])->unique()->values()->all();
+        $this->assertSame(['webnu-'.$formId], $ids);
+    }
+
+    public function test_form_id_must_be_a_uuid_and_party_is_required(): void
+    {
+        $company = $this->connected();
+
+        $this->post(route('table_reservation'), $this->form($company, ['form_id' => 'otra-cosa']))->assertSessionHasErrors('form_id');
+        $this->post(route('table_reservation'), $this->form($company, ['party_size' => '']))->assertSessionHasErrors('party_size');
+        $this->post(route('table_reservation'), $this->form($company, ['party_size' => 0]))->assertSessionHasErrors('party_size');
+    }
+
+    public function test_menu_form_carries_a_form_id_and_requires_the_party(): void
+    {
+        $company = $this->company();
+        $html = $this->get(route('public.company', ['companySlug' => $company->slug]))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/name="form_id" value="[0-9a-f-]{36}"/', $html);
+        $this->assertMatchesRegularExpression('/name="party_size"[^>]*required/', $html);
+    }
 }
