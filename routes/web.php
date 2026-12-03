@@ -407,8 +407,12 @@ Route::get('{locale}/blog/{slug}', 'BlogController@show')
 
 // Generador de carta de alérgenos (URL dueña de «carta/tabla/plantilla de alérgenos»).
 Route::get('carta-alergenos', 'AllergenMenuController@show')->name('carta-alergenos.show');
-Route::get('asistente-ia', 'AiAssistantController@show')->name('ai-assistant.show');
-Route::get('en/ai-assistant', 'AiAssistantController@showEnglish')->name('ai-assistant.show.en');
+// Página del asistente de IA, una dirección por idioma de la web.
+foreach (\App\Http\Controllers\AiAssistantController::LOCALE_PATHS as $aiLocale => $aiPath) {
+    Route::get(ltrim($aiPath, '/'), 'AiAssistantController@show')
+        ->defaults('locale', $aiLocale)
+        ->name(\App\Http\Controllers\AiAssistantController::routeName($aiLocale));
+}
 Route::post('carta-alergenos/crear', 'AllergenMenuController@create')->name('carta-alergenos.create')->middleware('throttle:10,1');
 Route::get('carta-alergenos/pdf/{registration}', 'AllergenMenuController@pdf')->name('carta-alergenos.pdf')->where('registration', '[0-9]+')->middleware(['signed', 'noindex']);
 

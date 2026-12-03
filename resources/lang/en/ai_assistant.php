@@ -44,6 +44,7 @@ return [
             'cheesecake' => 'Cheesecake',
             'flan' => 'Homemade flan',
         ],
+        'step_labels' => ['Prices', 'New dish', 'New section'],
         'allergens' => 'Gluten · Egg · Milk',
         'steps' => [
             ['ask' => 'Raise every coffee by 50 cents.', 'reply' => 'I have prepared 3 price changes in Coffee. They are waiting in Proposals.'],

@@ -46,6 +46,42 @@ class AiAssistantPagesTest extends TestCase
         $this->assertSame(['WebPage', 'BreadcrumbList', 'HowTo', 'FAQPage'], $types);
     }
 
+    public function test_los_seis_idiomas_con_su_canonical_y_todos_los_hreflang(): void
+    {
+        $titles = ['es' => 'IA para tu restaurante', 'en' => 'AI for your restaurant menu', 'fr' => 'IA pour votre restaurant', 'de' => 'KI für dein Restaurant', 'it' => 'IA per il tuo ristorante', 'ca' => 'IA per al teu restaurant'];
+
+        foreach (AiAssistantController::LOCALE_PATHS as $locale => $path) {
+            $res = $this->get($path)->assertOk();
+            $res->assertSee('<html class="scroll-smooth" lang="' . $locale . '">', false)
+                ->assertSee($titles[$locale], false)
+                ->assertSee('<link rel="canonical" href="' . url($path) . '"/>', false)
+                ->assertSee('hreflang="x-default" href="' . url('/asistente-ia') . '"', false);
+            foreach (AiAssistantController::LOCALE_PATHS as $other => $otherPath) {
+                $res->assertSee('hreflang="' . $other . '" href="' . url($otherPath) . '"', false);
+            }
+        }
+    }
+
+    public function test_ninguna_traduccion_le_falta_una_clave(): void
+    {
+        $flatten = function (array $a, string $prefix = '') use (&$flatten): array {
+            $keys = [];
+            foreach ($a as $k => $v) {
+                $keys[] = $prefix . $k;
+                if (is_array($v) && ! array_is_list($v)) {
+                    $keys = array_merge($keys, $flatten($v, $prefix . $k . '.'));
+                }
+            }
+
+            return $keys;
+        };
+        $base = $flatten(require lang_path('es/ai_assistant.php'));
+        foreach (array_keys(AiAssistantController::LOCALE_PATHS) as $locale) {
+            $keys = $flatten(require lang_path($locale . '/ai_assistant.php'));
+            $this->assertSame([], array_values(array_diff($base, $keys)), "Faltan claves en $locale");
+        }
+    }
+
     public function test_la_version_espanola_sigue_en_espanol(): void
     {
         $this->get('/asistente-ia')->assertOk()
@@ -56,13 +92,14 @@ class AiAssistantPagesTest extends TestCase
 
     public function test_la_portada_enlaza_al_asistente(): void
     {
-        $this->get('/?lang=es')->assertOk()->assertSee(route('ai-assistant.show'));
-        $this->get('/?lang=en')->assertOk()->assertSee(route('ai-assistant.show.en'));
+        foreach (array_keys(AiAssistantController::LOCALE_PATHS) as $locale) {
+            $this->get('/?lang=' . $locale)->assertOk()->assertSee(url(AiAssistantController::LOCALE_PATHS[$locale]));
+        }
     }
 
     public function test_el_sitemap_incluye_la_pagina(): void
     {
-        $this->get('/sitemap.xml')->assertOk()->assertSee('/asistente-ia')->assertSee('/en/ai-assistant');
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/asistente-ia')->assertSee('/en/ai-assistant')->assertSee('/de/ki-assistent')->assertSee('/ca/assistent-ia');
     }
 
     public function test_panel_con_plan_de_pago(): void

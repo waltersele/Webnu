@@ -5,11 +5,11 @@
     @php
         $t = fn (string $key) => __('ai_assistant.' . $key);
         $isEs = $locale === 'es';
-        $price = fn (int $cents) => $isEs
+        $price = fn (int $cents) => $locale !== 'en'
             ? number_format($cents / 100, 2, ',', '.') . ' €'
             : '€' . number_format($cents / 100, 2);
-        $registerUrl = route('register') . '?utm_source=webnu&utm_medium=landing&utm_campaign=asistente-ia' . ($isEs ? '' : '&lang=en');
-        $otherLocale = $isEs ? 'en' : 'es';
+        $registerUrl = route('register') . '?utm_source=webnu&utm_medium=landing&utm_campaign=asistente-ia' . ($isEs ? '' : '&lang=' . $locale);
+        $stepLabels = __('ai_assistant.demo.step_labels');
         $steps = __('ai_assistant.demo.steps');
         $faq = __('ai_assistant.faq.items');
         $how = __('ai_assistant.how.items');
@@ -65,8 +65,8 @@
             radial-gradient(1100px 520px at 78% 30%, rgba(0, 74, 198, .55), transparent 65%),
             radial-gradient(700px 400px at 10% 110%, rgba(0, 53, 148, .6), transparent 70%),
             linear-gradient(180deg, var(--ai-ink) 0%, var(--ai-ink-2) 100%); }
-        .ai-stage__grid { position: relative; display: grid; gap: 40px; padding: 40px 0 56px; align-items: center; }
-        @media (min-width: 1024px) { .ai-stage__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding: 72px 0 88px; } }
+        .ai-stage__grid { position: relative; display: grid; gap: 40px; padding-top: 40px; padding-bottom: 56px; align-items: center; }
+        @media (min-width: 1024px) { .ai-stage__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding-top: 72px; padding-bottom: 88px; } }
         .ai-lang { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(180, 197, 255, .25); font-size: .8rem; font-weight: 700; }
         .ai-lang a, .ai-lang span { padding: .3rem .7rem; border-radius: 999px; color: rgba(255, 255, 255, .75); text-decoration: none; }
         .ai-lang span[aria-current] { background: #fff; color: var(--ai-blue-deep); }
@@ -194,7 +194,7 @@
         .ai-final p { color: rgba(232, 237, 255, .85); margin: 18px auto 30px; max-width: 56ch; line-height: 1.6; }
 
         .ai-foot { background: var(--ai-ground); border-top: 1px solid var(--ai-line); }
-        .ai-foot__in { display: flex; flex-direction: column; gap: 16px; justify-content: space-between; padding: 36px 0; font-size: .9rem; color: var(--ai-muted); }
+        .ai-foot__in { display: flex; flex-direction: column; gap: 16px; justify-content: space-between; padding-top: 36px; padding-bottom: 36px; font-size: .9rem; color: var(--ai-muted); }
         @media (min-width: 768px) { .ai-foot__in { flex-direction: row; } }
         .ai-foot a { color: inherit; text-decoration: none; margin-right: 22px; }
         .ai-foot a:hover { color: var(--ai-blue); }
@@ -293,7 +293,7 @@
                 <div class="ai-steps" role="group" aria-label="{{ $t('demo.label') }}">
                     @foreach ($steps as $i => $step)
                         <button type="button" class="ai-step" data-ai-step="{{ $i }}" aria-pressed="{{ $loop->last ? 'true' : 'false' }}" data-ask="{{ $step['ask'] }}" data-reply="{{ $step['reply'] }}" data-title="{{ [$t('demo.sections.coffee'), $t('demo.items.croquetas'), $t('demo.sections.desserts')][$i] }}">
-                            <span class="ai-step__fill" data-ai-fill></span><span>{{ $i + 1 }} · {{ [$isEs ? 'Precios' : 'Prices', $isEs ? 'Plato nuevo' : 'New dish', $isEs ? 'Sección nueva' : 'New section'][$i] }}</span>
+                            <span class="ai-step__fill" data-ai-fill></span><span>{{ $i + 1 }} · {{ $stepLabels[$i] }}</span>
                         </button>
                     @endforeach
                 </div>

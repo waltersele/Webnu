@@ -44,6 +44,7 @@ return [
             'cheesecake' => 'Tarta de queso',
             'flan' => 'Flan casero',
         ],
+        'step_labels' => ['Precios', 'Plato nuevo', 'Sección nueva'],
         'allergens' => 'Gluten · Huevo · Lácteos',
         'steps' => [
             ['ask' => 'Sube 50 céntimos todos los cafés.', 'reply' => 'He preparado 3 cambios de precio en Cafés. Te esperan en Propuestas.'],

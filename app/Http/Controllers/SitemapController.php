@@ -21,8 +21,9 @@ class SitemapController extends Controller
         ];
 
         $urls[] = ['loc' => $baseUrl . '/carta-alergenos', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $lastmod];
-        $urls[] = ['loc' => $baseUrl . '/asistente-ia', 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => $lastmod];
-        $urls[] = ['loc' => $baseUrl . '/en/ai-assistant', 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => $lastmod];
+        foreach (\App\Http\Controllers\AiAssistantController::LOCALE_PATHS as $aiPath) {
+            $urls[] = ['loc' => $baseUrl . $aiPath, 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => $lastmod];
+        }
 
         foreach (array_keys(config('seo_landings', [])) as $seoSlug) {
             $urls[] = ['loc' => $baseUrl . '/' . $seoSlug, 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $lastmod];

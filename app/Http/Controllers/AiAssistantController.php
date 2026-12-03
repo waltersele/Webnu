@@ -20,7 +20,28 @@ class AiAssistantController extends Controller
     }
 
     /** Direcciones públicas por idioma (hreflang). */
-    public const LOCALE_PATHS = ['es' => '/asistente-ia', 'en' => '/en/ai-assistant'];
+    public const LOCALE_PATHS = [
+        'es' => '/asistente-ia',
+        'en' => '/en/ai-assistant',
+        'fr' => '/fr/assistant-ia',
+        'de' => '/de/ki-assistent',
+        'it' => '/it/assistente-ia',
+        'ca' => '/ca/assistent-ia',
+    ];
+
+    /** Nombre de ruta de la página en un idioma (el español conserva «ai-assistant.show»). */
+    public static function routeName(string $locale): string
+    {
+        return $locale === 'es' ? 'ai-assistant.show' : 'ai-assistant.show.' . $locale;
+    }
+
+    /** URL de la página para un idioma de la web; inglés si no hay versión. */
+    public static function urlFor(?string $locale): string
+    {
+        $locale = array_key_exists((string) $locale, self::LOCALE_PATHS) ? $locale : 'en';
+
+        return route(self::routeName($locale));
+    }
 
     public function show(string $locale = 'es')
     {
@@ -36,11 +57,6 @@ class AiAssistantController extends Controller
             'locale' => $locale,
             'mcpUrl' => self::mcpUrl(),
         ]);
-    }
-
-    public function showEnglish()
-    {
-        return $this->show('en');
     }
 
     public function admin(Request $request)
