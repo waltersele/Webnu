@@ -7,7 +7,7 @@
      data-tv-show
      data-tv-autoplay="{{ $isHero ? 'false' : 'true' }}"
      aria-roledescription="carousel"
-     aria-label="Plantillas TV disponibles">
+     aria-label="{{ __('landing.a11y.tv_templates') }}">
 
     <div class="landing-tv-show__frame">
         <div class="landing-tv-show__bezel">
@@ -186,7 +186,7 @@
             <button type="button" class="landing-tv-show__nav landing-tv-show__nav--prev" data-tv-prev aria-label="{{ __('landing.tvpik.nav_prev') }}">
                 <span class="material-symbols-outlined">chevron_left</span>
             </button>
-            <div class="landing-tv-show__dots" role="tablist" aria-label="Plantillas">
+            <div class="landing-tv-show__dots" role="tablist" aria-label="{{ __('landing.a11y.templates') }}">
                 @foreach($slides as $idx => $slide)
                     <button type="button"
                             class="landing-tv-show__dot {{ $idx === 0 ? 'is-active' : '' }}"

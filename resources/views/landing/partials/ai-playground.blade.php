@@ -14,11 +14,12 @@
     $aiAccept = $aiT('accept');
 @endphp
 <style>
-    .hero-ai-notice { display: inline-flex; align-items: center; gap: 8px; padding: 6px 2px; color: #004ac6; font-weight: 600; font-size: .95rem; text-decoration: none; }
+    .hero-ai-notice { display: inline-flex; align-items: flex-start; gap: 8px; padding: 6px 2px; color: #004ac6; font-weight: 600; font-size: .95rem; text-decoration: none; }
     .hero-ai-notice__text { text-decoration: underline; text-decoration-color: rgba(0, 74, 198, .35); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: text-decoration-color .2s; }
     .hero-ai-notice:hover .hero-ai-notice__text { text-decoration-color: currentColor; }
     .hero-ai-notice__icon { font-size: 20px; }
-    .hero-ai-notice__arrow { font-size: 18px; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+    .hero-ai-notice__end { white-space: nowrap; }
+    .hero-ai-notice__arrow { font-size: 18px; margin-left: 4px; vertical-align: -4px; text-decoration: none; display: inline-block; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
     .hero-ai-notice:hover .hero-ai-notice__arrow { transform: translateY(3px); }
     .wn-ai { --ai-ink: #0a1433; --ai-ink-2: #0f2160; --ai-blue: #004ac6; --ai-blue-deep: #003594; --ai-sky: #b4c5ff; --ai-text: #141b2b; --ai-muted: #5b6477; --ai-line: #e5e7eb; --ai-ok: #15803d; --ai-ok-bg: #dcfce7; --ai-wait: #92400e; --ai-wait-bg: #fef3c7; --ai-ease: cubic-bezier(.16, 1, .3, 1); scroll-margin-top: 88px; }
     .wn-ai__stage { position: relative; overflow: hidden; color: #fff; border-radius: 28px; padding: 32px 18px 28px; background:

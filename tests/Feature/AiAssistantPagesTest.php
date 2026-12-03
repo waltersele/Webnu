@@ -104,7 +104,7 @@ class AiAssistantPagesTest extends TestCase
                 ->get(\App\Support\LandingLocale::homeUrl($locale))
                 ->assertOk()
                 ->assertSee('href="#asistente-ia"', false)
-                ->assertSee(__('landing.ai.hero_notice', [], $locale))
+                ->assertSeeText(__('landing.ai.hero_notice', [], $locale))
                 ->assertSee(__('landing.ai.title', [], $locale))
                 ->assertSee('data-wn-ai-accept', false)
                 ->getContent();

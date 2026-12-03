@@ -231,6 +231,17 @@
             align-items: flex-start;
             gap: 0.15em;
         }
+        /* La frase rotativa puede ocupar dos líneas en pantallas estrechas */
+        .hero-cycle--slide { display: grid; width: 100%; }
+        .hero-cycle--slide .hero-cycle__measure { white-space: normal; }
+        .hero-cycle--slide .hero-cycle__item { white-space: normal; right: 0; }
+    }
+    /* Barra superior en pantallas estrechas: solo la bandera y el botón sin partir */
+    .landing-nav-login { white-space: nowrap; }
+    @media (max-width: 420px) {
+        .landing-lang-select__label { display: none; }
+        nav .landing-nav-login { padding-left: .75rem; padding-right: .75rem; }
+        nav .landing-nav-actions { gap: .5rem; }
     }
     @media (prefers-reduced-motion: reduce) {
         .hero-cycle--slide .hero-cycle__item,
@@ -552,8 +563,13 @@
     .hero-chips-row .hero-chip.is-visible {
         pointer-events: auto;
     }
-    @media (max-width: 767px) {
-        /* En móvil los chips van en fila debajo del teléfono */
+    @media (min-width: 1024px) and (max-width: 1279px) {
+        /* Portátiles pequeños: los chips orbitan más cerca para no salirse de la pantalla */
+        .hero-chip--b { left: calc(50% - 126px - 112px); }
+        .hero-chip--c { right: calc(50% - 126px - 112px); }
+    }
+    @media (max-width: 1023px) {
+        /* Móvil y tablet: los chips van en fila debajo del teléfono */
         .hero-chips-row {
             position: static;
             display: flex;
@@ -2499,7 +2515,6 @@
         -ms-overflow-style: none;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
-        touch-action: pan-x;
         overscroll-behavior-x: contain;
         cursor: grab;
     }
@@ -2624,6 +2639,7 @@
     }
     .wn-feat-slider.is-grabbing .wn-feat-card { pointer-events: none; }
 
+    .wn-feat-slider__dots[hidden], .wn-feat-slider__dot[hidden] { display: none; }
     .wn-feat-slider__dots {
         display: flex;
         justify-content: center;
