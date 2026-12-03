@@ -60,11 +60,12 @@ class GoogleAuthController extends Controller
                 'onboarding_step' => 1,
                 'trial_ends_at' => now()->addDays((int) config('plans.trial_days', 14)),
                 'trial_plan_key' => config('plans.trial_tier', 'pro'),
+                'locale' => app()->getLocale(),
                 'email_verified_at' => now(),
             ]);
 
             $company = Company::create([
-                'name' => 'Mi restaurante',
+                'name' => __('account.register.default_business'),
                 'slug' => app(CompanySlugService::class)->generatePlaceholderSlug(),
                 'template' => 'lumiere',
                 'menu_type' => 1,

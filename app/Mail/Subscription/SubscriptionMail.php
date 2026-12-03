@@ -29,6 +29,11 @@ abstract class SubscriptionMail extends Mailable
     {
         $this->recipient = $recipient;
         $this->context = $context;
+
+        // Idioma del cliente (sin idioma guardado, el de la petición en curso o español).
+        if ($locale = $recipient->preferredLocale()) {
+            $this->locale($locale);
+        }
     }
 
     abstract protected function subjectLine(): string;

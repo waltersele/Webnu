@@ -149,6 +149,10 @@ return [
     */
 
     'attributes' => [
+        'business_name'         => 'nombre del negocio',
+        'company_name'          => 'nombre de la carta',
+        'company_slug'          => 'URL de la carta',
+        'privacy_policy'        => 'la política de privacidad',
         'address'               => 'dirección',
         'age'                   => 'edad',
         'body'                  => 'contenido',

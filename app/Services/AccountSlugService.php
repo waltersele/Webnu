@@ -61,7 +61,7 @@ class AccountSlugService
         }
 
         if (! $this->isAvailable($slug, $exceptUserId)) {
-            return 'Esa URL ya está en uso. Prueba con otra variante.';
+            return __('account.slug.taken');
         }
 
         return null;

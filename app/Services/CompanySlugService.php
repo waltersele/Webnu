@@ -139,19 +139,19 @@ class CompanySlugService
         $slug = $this->normalize($slug);
 
         if (strlen($slug) < 2 || strlen($slug) > 64) {
-            return 'La URL debe tener entre 2 y 64 caracteres.';
+            return __('account.slug.length');
         }
 
         if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
-            return 'Usa solo letras minúsculas, números y guiones.';
+            return __('account.slug.chars');
         }
 
         if ($this->isReserved($slug)) {
-            return 'Esa URL está reservada. Elige otra.';
+            return __('account.slug.reserved');
         }
 
         if (! $this->isAvailable($slug, $exceptCompanyId)) {
-            return 'Esa URL ya está en uso. Prueba con otra variante.';
+            return __('account.slug.taken');
         }
 
         return null;

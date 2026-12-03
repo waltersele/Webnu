@@ -1,23 +1,23 @@
 @extends('layouts.auth-materio')
 
-@section('title', 'Nueva contraseña')
+@section('title', __('account.reset.title'))
 
 @section('content')
     <a href="{{ route('login') }}" class="webnu-auth-back">
-        <i class="icon-base ri ri-arrow-left-s-line"></i> Volver al inicio de sesión
+        <i class="icon-base ri ri-arrow-left-s-line"></i> {{ __('account.back_to_login') }}
     </a>
 
     <div class="card webnu-auth-card">
         <div class="card-body">
-            <h1 class="webnu-auth-heading">Nueva contraseña</h1>
-            <p class="webnu-auth-subheading">Elige una contraseña segura para tu cuenta.</p>
+            <h1 class="webnu-auth-heading">{{ __('account.reset.title') }}</h1>
+            <p class="webnu-auth-subheading">{{ __('account.reset.subtitle') }}</p>
 
             <form method="POST" action="{{ route('password.update') }}" class="webnu-auth-form">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label">{{ __('account.email') }}</label>
                     <div class="input-group input-group-merge @error('email') has-validation @enderror">
                         <input
                             id="email"
@@ -25,7 +25,7 @@
                             name="email"
                             class="form-control @error('email') is-invalid @enderror"
                             value="{{ $email ?? old('email') }}"
-                            placeholder="tu@restaurante.com"
+                            placeholder="{{ __('account.email_placeholder') }}"
                             required
                             autocomplete="email"
                             autofocus
@@ -38,7 +38,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="password" class="form-label">Contraseña</label>
+                    <label for="password" class="form-label">{{ __('account.password') }}</label>
                     <div class="input-group input-group-merge @error('password') has-validation @enderror">
                         <input
                             id="password"
@@ -57,7 +57,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="password-confirm" class="form-label">Confirmar contraseña</label>
+                    <label for="password-confirm" class="form-label">{{ __('account.password_confirm') }}</label>
                     <div class="input-group input-group-merge">
                         <input
                             id="password-confirm"
@@ -73,7 +73,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary d-grid w-100 waves-effect waves-light">
-                    Cambiar contraseña
+                    {{ __('account.reset.submit') }}
                 </button>
             </form>
         </div>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es" data-assets-path="{{ asset('materio/') }}/">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-assets-path="{{ asset('materio/') }}/">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Acceso') — {{ config('app.name', 'Webnu') }}</title>
+    <title>@yield('title', __('account.access')) — {{ config('app.name', 'Webnu') }}</title>
     <link rel="icon" type="image/png" href="{{ \App\PlatformSetting::brandUrl('favicon') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,12 +38,12 @@
             <div class="webnu-auth-cover__overlay"></div>
             <div class="webnu-auth-cover__content">
                 <img src="{{ \App\PlatformSetting::brandUrl('logo') }}" alt="Webnu" class="webnu-auth-cover__logo">
-                <h1 class="webnu-auth-cover__title">Tu carta digital, siempre actualizada</h1>
-                <p class="webnu-auth-cover__lead">Gestiona menús, QR, pantallas TVPik y pedidos desde un panel pensado para hostelería.</p>
+                <h1 class="webnu-auth-cover__title">{{ __('account.cover.title') }}</h1>
+                <p class="webnu-auth-cover__lead">{{ __('account.cover.lead') }}</p>
                 <ul class="webnu-auth-cover__features">
-                    <li><i class="icon-base ri ri-qr-code-line"></i><span>Códigos QR listos para imprimir</span></li>
-                    <li><i class="icon-base ri ri-tv-line"></i><span>Carta en pantallas del local con TVPik</span></li>
-                    <li><i class="icon-base ri ri-edit-line"></i><span>Cambios ilimitados en tiempo real</span></li>
+                    <li><i class="icon-base ri ri-qr-code-line"></i><span>{{ __('account.cover.features')[0] }}</span></li>
+                    <li><i class="icon-base ri ri-tv-line"></i><span>{{ __('account.cover.features')[1] }}</span></li>
+                    <li><i class="icon-base ri ri-edit-line"></i><span>{{ __('account.cover.features')[2] }}</span></li>
                 </ul>
             </div>
         </div>
@@ -53,7 +53,7 @@
             <div class="webnu-auth-cover__overlay"></div>
             <div class="webnu-auth-cover__content">
                 <img src="{{ \App\PlatformSetting::brandUrl('logo') }}" alt="Webnu" class="webnu-auth-cover__logo">
-                <h1 class="webnu-auth-cover__title">Tu carta digital</h1>
+                <h1 class="webnu-auth-cover__title">{{ __('account.cover.title_short') }}</h1>
             </div>
         </div>
 
