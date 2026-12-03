@@ -1,0 +1,94 @@
+# Tareas puntuales en el servidor de Webnu por SSH (misma conexión que deploy.yml).
+# Se lanza a mano. Solo hay tareas fijas: no se puede ejecutar ningún comando libre.
+# - backup-img: copia public/img en storage/backups/img-<fecha>.tar.gz (antes de cambios de esquema).
+# - trim-logos-dry-run: lista qué logos se recortarían, sin tocar nada.
+# - trim-logos: recorta el borde liso de los logos (guarda antes el original en negocios/originales/).
+name: Server task
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Destino
+        type: choice
+        options: [staging, production]
+        required: true
+      task:
+        description: Tarea
+        type: choice
+        options: [backup-img, trim-logos-dry-run, trim-logos]
+        required: true
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  task:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 30
+    env:
+      TASK: ${{ inputs.task }}
+      SITE: ${{ inputs.target == 'production' && '~/public_html/webnu.es' || '~/public_html/staging.webnu.es' }}
+    steps:
+      - name: Preparar SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+
+      - name: Comprobar la huella del servidor
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+          # La misma huella fijada que en deploy.yml.
+          PINNED: SHA256:+fLd9opwJENLbBYtnJKNhIXMHI75vP0ez19ztX1MYiU
+        run: |
+          H="${HOST#*@}"
+          ssh-keyscan -T 15 -t ed25519 "$H" 2>/dev/null > /tmp/scan
+          GOT=$(ssh-keygen -lf /tmp/scan 2>/dev/null | awk '{print $2}' || true)
+          echo "Huella recibida: ${GOT:-ninguna}"
+          if [ "$GOT" != "$PINNED" ]; then
+            echo "::error::La huella del servidor no coincide con la fijada. No se continúa."
+            exit 1
+          fi
+          cp /tmp/scan ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Copia de public/img
+        if: ${{ inputs.task == 'backup-img' }}
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes -o ServerAliveInterval=30 "$HOST" 'set -euo pipefail
+            cd '"$SITE"'
+            mkdir -p storage/backups
+            NEED=$(( $(du -sk public/img | cut -f1) * 2 ))
+            FREE=$(df -Pk storage/backups | awk "NR==2{print \$4}")
+            echo "public/img: $((NEED / 2)) KB · libre: $FREE KB"
+            if [ "$FREE" -lt "$NEED" ]; then echo "No hay espacio para la copia (hace falta el doble de public/img)."; exit 1; fi
+            F="storage/backups/img-$(date +%Y%m%d-%H%M%S).tar.gz"
+            tar czf "$F" public/img
+            tar tzf "$F" > /dev/null
+            ls -lh "$F"'
+
+      - name: Logos (ensayo)
+        if: ${{ inputs.task == 'trim-logos-dry-run' }}
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "cd $SITE && php artisan webnu:trim-logos --dry-run"
+
+      - name: Logos (recortar)
+        if: ${{ inputs.task == 'trim-logos' }}
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "cd $SITE && php artisan webnu:trim-logos"
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -f ~/.ssh/deploy
