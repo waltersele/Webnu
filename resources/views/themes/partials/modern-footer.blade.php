@@ -24,6 +24,7 @@
         @if($company->mobile_phone)<a href="tel:{{ $company->mobile_phone }}">@include('themes.partials.icons.svg-mobile') {{ $company->mobile_phone }}</a>@endif
         @if($company->email)<a href="mailto:{{ $company->email }}">@include('themes.partials.icons.svg-envelope') {{ $company->email }}</a>@endif
         @if($company->web)<a href="{{ $company->web }}" target="_blank" rel="noopener">@include('themes.partials.icons.svg-globe') Web</a>@endif
+        @include('themes.partials.reservation-link', ['withIcon' => true])
     </div>
     @if($company->schedule)
         <p class="wn-modern-footer__meta">@include('themes.partials.icons.svg-clock') {{ $company->schedule }}</p>

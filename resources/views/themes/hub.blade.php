@@ -177,6 +177,10 @@
         .wn-hub-footer {
             margin-top: 40px;
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
             font-size: 12px;
             color: var(--wn-hub-muted);
         }
@@ -272,9 +276,12 @@
             </section>
         @endif
 
-        @if(! empty($showWebnuBadge))
+        @if(! empty($showWebnuBadge) || ($company->reservation ?? false))
             <footer class="wn-hub-footer">
-                Hecho con <a href="https://webnu.es" target="_blank" rel="noopener">webnu.es</a>
+                @include('themes.partials.reservation-link')
+                @if(! empty($showWebnuBadge))
+                    <span>Hecho con <a href="https://webnu.es" target="_blank" rel="noopener">webnu.es</a></span>
+                @endif
             </footer>
         @endif
     </main>

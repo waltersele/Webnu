@@ -229,6 +229,10 @@
         .wn-pmenu-footer {
             margin-top: 36px;
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
             font-size: 12px;
             color: var(--wn-menu-muted);
         }
@@ -337,13 +341,15 @@
             <div class="wn-pmenu-empty">Este menú aún no tiene platos.</div>
         @endif
 
-        @if(! empty($showWebnuBadge))
+        @if(! empty($showWebnuBadge) || ($company->reservation ?? false))
             <footer class="wn-pmenu-footer">
-                Hecho con <a href="https://webnu.es" target="_blank" rel="noopener">webnu.es</a>
+                @include('themes.partials.reservation-link')
+                @if(! empty($showWebnuBadge))
+                    <span>Hecho con <a href="https://webnu.es" target="_blank" rel="noopener">webnu.es</a></span>
+                @endif
             </footer>
         @endif
     </main>
-    @include('themes.partials.reservation-modal')
     @if(!empty($showSuspendedOverlay))
         @include('themes.partials.suspended-overlay')
     @endif

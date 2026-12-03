@@ -35,6 +35,17 @@ class QrController extends Controller
 
         $ctx = $this->companyContext($company);
 
+        // QR de la página de reservas (/{slug}/reservar): solo PNG, el PDF es el cartel de la carta.
+        if ($request->query('target') === 'reservation') {
+            abort_unless($company->reservation, 404);
+
+            return $this->renderPngForUrl(
+                route('public.company.reservation', ['companySlug' => $company->slug]),
+                $ctx['slug'] . '-reservas',
+                $forceDownload,
+            );
+        }
+
         if ($request->query('format') === 'png') {
             return $this->renderPngForUrl($menuUrl, $ctx['slug'], $forceDownload);
         }

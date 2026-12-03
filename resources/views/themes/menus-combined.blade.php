@@ -204,6 +204,7 @@
         }
         .wn-pmenu-footer {
             margin-top: 36px; text-align: center; font-size: 12px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
             color: var(--wn-menu-muted);
         }
         .wn-pmenu-footer a {
@@ -335,9 +336,12 @@
             @endforeach
         @endif
 
-        @if(! empty($showWebnuBadge))
+        @if(! empty($showWebnuBadge) || ($company->reservation ?? false))
             <footer class="wn-pmenu-footer">
-                Hecho con <a href="https://webnu.es" target="_blank" rel="noopener">webnu.es</a>
+                @include('themes.partials.reservation-link')
+                @if(! empty($showWebnuBadge))
+                    <span>Hecho con <a href="https://webnu.es" target="_blank" rel="noopener">webnu.es</a></span>
+                @endif
             </footer>
         @endif
     </main>
@@ -375,7 +379,6 @@
         sections.forEach(function (s) { observer.observe(s); });
     })();
     </script>
-    @include('themes.partials.reservation-modal')
     @if(!empty($showSuspendedOverlay))
         @include('themes.partials.suspended-overlay')
     @endif

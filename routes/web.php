@@ -421,6 +421,11 @@ Route::get('@{ownerSlug}', 'PagesController@ownerHub')
     ->name('public.owner.hub');
 
 // Nueva URL pública canónica: /{companySlug}/{menuSlug}
+// Página de reserva de mesa (la carta solo la enlaza desde el pie).
+Route::get('{companySlug}/reservar', 'PagesController@reservationPage')
+    ->where('companySlug', '(?!oauth\b)[a-z0-9][a-z0-9-]*')
+    ->name('public.company.reservation');
+
 Route::get('{companySlug}/{menuSlug}', 'PagesController@publicCompanyMenu')
     // /oauth/* es del conector de Claude (OAuth del núcleo), no una carta.
     ->where('companySlug', '(?!oauth\b)[a-z0-9][a-z0-9-]*')

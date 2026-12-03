@@ -64,6 +64,7 @@ return [
             'reservation_too_soon' => 'El restaurante pide reservar con al menos :hours horas de antelación. Elige otra hora.',
             'reservation_too_far' => 'Solo se puede reservar con hasta :days días de antelación.',
             'reservation_call' => 'Llamar',
+            'reservation_back' => 'Ver la carta',
         ],
         'en' => [
             'allergens' => 'Allergens',
@@ -113,6 +114,7 @@ return [
             'reservation_too_soon' => 'The restaurant asks for at least :hours hours notice. Choose another time.',
             'reservation_too_far' => 'Bookings can only be made up to :days days ahead.',
             'reservation_call' => 'Call',
+            'reservation_back' => 'View the menu',
         ],
         'fr' => [
             'allergens' => 'Allergènes',
@@ -162,6 +164,7 @@ return [
             'reservation_too_soon' => 'Le restaurant demande de réserver au moins :hours heures à l\'avance. Choisissez une autre heure.',
             'reservation_too_far' => 'Les réservations sont possibles jusqu\'à :days jours à l\'avance.',
             'reservation_call' => 'Appeler',
+            'reservation_back' => 'Voir la carte',
         ],
         'de' => [
             'allergens' => 'Allergene',
@@ -211,6 +214,7 @@ return [
             'reservation_too_soon' => 'Das Restaurant bittet um mindestens :hours Stunden Vorlauf. Wählen Sie eine andere Uhrzeit.',
             'reservation_too_far' => 'Reservierungen sind nur bis zu :days Tage im Voraus möglich.',
             'reservation_call' => 'Anrufen',
+            'reservation_back' => 'Speisekarte ansehen',
         ],
         'it' => [
             'allergens' => 'Allergeni',
@@ -260,6 +264,7 @@ return [
             'reservation_too_soon' => 'Il ristorante chiede di prenotare con almeno :hours ore di anticipo. Scegli un altro orario.',
             'reservation_too_far' => 'Si può prenotare solo fino a :days giorni prima.',
             'reservation_call' => 'Chiama',
+            'reservation_back' => 'Vedi il menù',
         ],
         'pt' => [
             'allergens' => 'Alergénios',
@@ -309,6 +314,7 @@ return [
             'reservation_too_soon' => 'O restaurante pede pelo menos :hours horas de antecedência. Escolha outra hora.',
             'reservation_too_far' => 'Só é possível reservar com até :days dias de antecedência.',
             'reservation_call' => 'Ligar',
+            'reservation_back' => 'Ver o menu',
         ],
         'ca' => [
             'allergens' => 'Al·lèrgens',
@@ -358,6 +364,7 @@ return [
             'reservation_too_soon' => 'El restaurant demana reservar amb almenys :hours hores d\'antelació. Tria una altra hora.',
             'reservation_too_far' => 'Només es pot reservar amb fins a :days dies d\'antelació.',
             'reservation_call' => 'Trucar',
+            'reservation_back' => 'Veure la carta',
         ],
         'ru' => [
             'allergens' => 'Аллергены',
@@ -407,6 +414,7 @@ return [
             'reservation_too_soon' => 'Ресторан просит бронировать не позднее чем за :hours ч. Выберите другое время.',
             'reservation_too_far' => 'Бронировать можно не более чем за :days дн.',
             'reservation_call' => 'Позвонить',
+            'reservation_back' => 'Посмотреть меню',
         ],
     ],
 

@@ -23,7 +23,7 @@
             </div>
             <div>
                 <label class="form-check-label fw-semibold d-block mb-1" for="company-reservation-switch">Reservas desde la carta</label>
-                <p class="text-muted small mb-0">Muestra el botón para que los clientes reserven mesa desde la carta digital.</p>
+                <p class="text-muted small mb-0">Añade un enlace discreto «Reservar mesa» al pie de la carta y activa tu página de reservas, que puedes compartir en Google, Instagram o WhatsApp.</p>
             </div>
         </div>
     </div>
@@ -76,6 +76,29 @@
             @else
                 <p class="text-muted small mb-0">Solo minúsculas, números y guiones. Cambiarla invalida QR ya impresos con la URL anterior.</p>
             @endif
+
+            @if ($company->reservation && filled($company->slug))
+                @php $reservationUrl = route('public.company.reservation', ['companySlug' => $company->slug]); @endphp
+                <hr class="my-3">
+                <label class="form-label" for="company-reservation-url">Página de reservas</label>
+                <div class="input-group mb-2">
+                    <input type="text" id="company-reservation-url" class="form-control font-monospace" value="{{ $reservationUrl }}" readonly>
+                    <button type="button" class="btn btn-outline-secondary" data-copy-target="#company-reservation-url">Copiar</button>
+                    <a href="{{ $reservationUrl }}" target="_blank" rel="noopener" class="btn btn-primary">Abrir</a>
+                </div>
+                <p class="text-muted small mb-2">Separada de la carta: compártela en Google, Instagram o WhatsApp. La carta solo la enlaza desde el pie.</p>
+                <a href="{{ route('admin.qrgenerator', ['company' => $company->id, 'target' => 'reservation', 'download' => 1]) }}" class="btn btn-sm btn-outline-primary">Descargar QR de reservas</a>
+            @endif
         </div>
     </div>
 </div>
+<script>
+document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var input = document.querySelector(btn.getAttribute('data-copy-target'));
+        if (!input) { return; }
+        var done = function () { var t = btn.textContent; btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = t; }, 1500); };
+        if (navigator.clipboard) { navigator.clipboard.writeText(input.value).then(done); } else { input.select(); document.execCommand('copy'); done(); }
+    });
+});
+</script>
