@@ -8,6 +8,7 @@ use App\Http\Controllers\Concerns\ShowsSuspendedPublicPage;
 use App\PlatformSetting;
 use App\Services\MenuService;
 use App\Services\PublicUrlRedirectService;
+use App\Services\MenuLocaleService;
 use App\Services\ShoowBookingClient;
 use App\Services\UserPlanService;
 use Illuminate\Http\Request;
@@ -461,6 +462,28 @@ class PagesController extends Controller
      * Horas libres para el formulario de reserva de la carta (vía SHOOW).
      * connected=false: el negocio no usa SHOOW o no responde, se pide la hora a mano.
      */
+    /**
+     * Página de reserva de mesa: /{companySlug}/reservar. La carta solo enlaza aquí
+     * (pie de página); el restaurante también la puede compartir sola.
+     */
+    public function reservationPage(Request $request, MenuLocaleService $locales, string $companySlug)
+    {
+        $company = Company::where('slug', $companySlug)->with('user')->first();
+
+        if (! $company || ! $company->reservation || $this->shouldShowSuspendedOverlay($request, $company)) {
+            abort(404);
+        }
+
+        $menuLocale = $locales->resolveMenuLocale($request, $company);
+        $menuUrl = count($locales->publicLocalesForCompany($company)) > 1
+            ? $locales->menuUrl($company, $menuLocale)
+            : $company->publicUrl();
+
+        return response()
+            ->view('themes.reservation', compact('company', 'menuLocale', 'menuUrl'))
+            ->header('Cache-Control', 'no-cache, private');
+    }
+
     public function table_availability(Request $request, ShoowBookingClient $shoow)
     {
         $data = $request->validate([

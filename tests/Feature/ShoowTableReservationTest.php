@@ -111,37 +111,56 @@ class ShoowTableReservationTest extends TestCase
         $this->post(route('table_reservation'), $this->form($company, ['company_id' => null]))->assertSessionHasErrors('company_id');
     }
 
-    public function test_menu_shows_the_booking_form_in_the_guest_language(): void
+    public function test_reservation_page_shows_the_form_in_the_guest_language(): void
     {
         $company = $this->company(['default_locale' => 'en']);
 
-        $this->get(route('public.company', ['companySlug' => $company->slug]))
+        $this->get(route('public.company.reservation', ['companySlug' => $company->slug]))
             ->assertOk()
-            ->assertSee('Book a table')
+            ->assertSee('Table booking')
+            ->assertSee('View the menu')
             ->assertSee('action="'.route('table_reservation').'"', false)
             ->assertSee('name="locale" value="en"', false);
     }
 
-    public function test_every_menu_template_shows_the_booking_button(): void
+    public function test_every_menu_template_links_to_the_reservation_page_without_a_form(): void
     {
         $company = $this->company();
+        $link = route('public.company.reservation', ['companySlug' => $company->slug]);
 
         foreach (array_keys(config('company_templates.templates', [])) as $template) {
             $company->forceFill(['template' => $template])->save();
 
+            // La carta se lee en la mesa: solo un enlace en el pie, sin formulario ni botón flotante.
             $this->get(route('public.company', ['companySlug' => $company->slug]))
                 ->assertOk()
-                ->assertSee('data-wn-res-open', false);
+                ->assertSee($link, false)
+                ->assertSee('data-wn-res-link', false)
+                ->assertDontSee('wn-res-fab', false)
+                ->assertDontSee('<dialog', false)
+                ->assertDontSee('action="'.route('table_reservation').'"', false);
         }
     }
 
-    public function test_menu_hides_the_booking_form_when_reservations_are_off(): void
+    public function test_reservations_off_hides_the_link_and_the_page(): void
     {
         $company = $this->company(['reservation' => false]);
 
         $this->get(route('public.company', ['companySlug' => $company->slug]))
             ->assertOk()
-            ->assertDontSee('wn-res-dialog');
+            ->assertDontSee('data-wn-res-link', false);
+        $this->get(route('public.company.reservation', ['companySlug' => $company->slug]))->assertNotFound();
+        $this->get('/no-existe-esta-carta/reservar')->assertNotFound();
+    }
+
+    public function test_reservation_qr_is_a_png_of_the_reservation_page(): void
+    {
+        $company = $this->company();
+
+        $this->actingAs($company->user)
+            ->get(route('admin.qrgenerator', ['company' => $company->id, 'target' => 'reservation']))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
     }
 
     public function test_confirmation_message_uses_the_guest_language(): void
@@ -171,7 +190,7 @@ class ShoowTableReservationTest extends TestCase
             && (int) $request['party_size'] === 4
             && $request->hasHeader('Authorization', 'Bearer sk_test_1234567890abc'));
 
-        $this->get(route('public.company', ['companySlug' => $company->slug]))->assertSee('data-wn-res-live', false);
+        $this->get(route('public.company.reservation', ['companySlug' => $company->slug]))->assertSee('data-wn-res-live', false);
     }
 
     public function test_availability_falls_back_to_manual_time(): void
@@ -184,7 +203,7 @@ class ShoowTableReservationTest extends TestCase
         $this->getJson(route('table_reservation.availability', ['company_id' => $company->id, 'date' => $date]))
             ->assertExactJson(['connected' => false, 'open' => true, 'times' => []]);
         Http::assertNothingSent();
-        $this->get(route('public.company', ['companySlug' => $company->slug]))->assertDontSee('data-wn-res-live', false);
+        $this->get(route('public.company.reservation', ['companySlug' => $company->slug]))->assertDontSee('data-wn-res-live', false);
 
         // SHOOW caído: también hora a mano.
         $company->shoow_api_key = 'sk_test_1234567890abc';
@@ -221,7 +240,7 @@ class ShoowTableReservationTest extends TestCase
             ->assertJsonPath('reason', 'party_too_large')
             ->assertJsonPath('limits.max_party', 10);
 
-        $this->get(route('public.company', ['companySlug' => $company->slug]))->assertSee('href="tel:911223344"', false);
+        $this->get(route('public.company.reservation', ['companySlug' => $company->slug]))->assertSee('href="tel:911223344"', false);
     }
 
     public function test_key_is_stored_encrypted_and_hidden(): void
@@ -274,12 +293,12 @@ class ShoowTableReservationTest extends TestCase
             ->assertSessionMissing('table-reservation-pay');
     }
 
-    public function test_menu_shows_the_pay_button_after_redirect(): void
+    public function test_reservation_page_shows_the_pay_button_after_redirect(): void
     {
         $company = $this->connected();
 
         $html = $this->withSession(['table-reservation-ok' => 'ok', 'table-reservation-pay' => 'https://shoow.app/pay/abc'])
-            ->get('/'.$company->slug)->getContent();
+            ->get('/'.$company->slug.'/reservar')->getContent();
 
         $this->assertStringContainsString('href="https://shoow.app/pay/abc"', $html);
         $this->assertStringContainsString('Pagar la señal', $html);
