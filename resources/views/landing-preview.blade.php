@@ -143,6 +143,11 @@
                     {{ __('landing.hero.cta_demos_short') }}
                 </a>
             </div>
+            <a href="#asistente-ia" data-wn-analytics-cta="hero_ai_notice" class="hero-ai-notice">
+                <span class="material-symbols-outlined hero-ai-notice__icon" aria-hidden="true">forum</span>
+                <span class="hero-ai-notice__text">{{ __('landing.ai.hero_notice') }}</span>
+                <span class="material-symbols-outlined hero-ai-notice__arrow" aria-hidden="true">arrow_downward</span>
+            </a>
         </div>
 
         {{-- Mockup móvil con cocktail Negroni + chips flotantes --}}
@@ -262,6 +267,9 @@
             </div>{{-- /.hero-chips-row --}}
         </div>
     </section>
+
+    {{-- Asistente de IA (MCP): el visitante lo prueba (simulado) --}}
+    @include('landing.partials.ai-playground')
 
     {{-- Cartas reales + Estudio visual unificados --}}
     <section id="demos-carta" class="py-12 md:py-20">
@@ -637,23 +645,6 @@
                 <span class="material-symbols-outlined">chevron_right</span>
             </button>
             <div class="wn-process-slider__dots md:hidden" data-process-dots role="tablist" aria-label="Pasos del proceso"></div>
-        </div>
-    </section>
-
-    {{-- Asistente de IA (MCP): enlaza a /asistente-ia --}}
-    <section id="asistente-ia" class="py-12 md:py-16">
-        <div class="rounded-[2rem] border border-border-subtle bg-surface p-8 md:p-12 grid gap-8 md:grid-cols-2 items-center">
-            <div>
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-label-sm font-bold uppercase tracking-wider text-primary">{{ __('landing.ai.badge') }}</span>
-                <h2 class="font-headline text-headline-lg md:text-headline-xl mt-4 mb-4">{{ __('landing.ai.title') }}</h2>
-                <p class="text-body-lg text-text-muted mb-6">{{ __('landing.ai.text') }}</p>
-                <a href="{{ \App\Http\Controllers\AiAssistantController::urlFor(app()->getLocale()) }}" data-wn-analytics-cta="home_ai_assistant" class="inline-block px-6 py-3 rounded-xl bg-primary-container text-on-primary font-semibold hover:opacity-90 transition-opacity">{{ __('landing.ai.cta') }}</a>
-            </div>
-            <div class="flex flex-wrap gap-3 justify-center md:justify-end" aria-hidden="true">
-                <span class="px-5 py-3 rounded-2xl bg-surface-container-lowest border border-border-subtle font-headline text-headline-sm">Claude</span>
-                <span class="px-5 py-3 rounded-2xl bg-surface-container-lowest border border-border-subtle font-headline text-headline-sm">ChatGPT</span>
-                <span class="px-5 py-3 rounded-2xl bg-surface-container-lowest border border-border-subtle font-headline text-headline-sm">Gemini</span>
-            </div>
         </div>
     </section>
 
