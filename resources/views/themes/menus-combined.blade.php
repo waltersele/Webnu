@@ -375,6 +375,7 @@
         sections.forEach(function (s) { observer.observe(s); });
     })();
     </script>
+    @include('themes.partials.reservation-modal')
     @if(!empty($showSuspendedOverlay))
         @include('themes.partials.suspended-overlay')
     @endif

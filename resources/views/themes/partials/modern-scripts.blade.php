@@ -145,6 +145,7 @@ $(function () {
 @endif
 <script src="{{ asset('js/webnu-card-reels.js') }}" defer></script>
 <script src="{{ asset('js/webnu-logo-autocontrast.js') }}" defer></script>
+@include('themes.partials.reservation-modal')
 @if(!empty($showSuspendedOverlay))
     @include('themes.partials.suspended-overlay')
 @endif

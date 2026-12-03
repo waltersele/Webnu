@@ -468,23 +468,28 @@ class PagesController extends Controller
             'hour' => 'nullable|string|max:20',
             'party_size' => 'nullable|integer|min:1|max:500',
             'notes' => 'nullable|string|max:1000',
+            'locale' => 'nullable|string|max:10',
         ]);
+
+        $locales = app(\App\Services\MenuLocaleService::class);
+        $locale = array_key_exists((string) ($data['locale'] ?? ''), config('menu_locales.supported', [])) ? $data['locale'] : 'es';
+        $say = fn (string $key) => $locales->uiLabel('reservation_' . $key, $locale);
 
         // El negocio sale de la base, no del formulario: antes el email de destino
         // venía en un campo oculto y se podía cambiar para enviar correos a cualquiera.
         $company = Company::query()->whereKey($data['company_id'])->where('reservation', true)->first();
 
         if ($company === null) {
-            return back()->with('table-reservation-failure', 'Este restaurante no acepta reservas desde la carta.');
+            return back()->with('table-reservation-failure', $say('unavailable'));
         }
 
         // Conectado a SHOOW: la petición llega a su panel de reservas.
         if ($shoow->send($company, $data)) {
-            return back()->with('table-reservation-ok', 'Solicitud enviada. El restaurante te confirmará la reserva.');
+            return back()->with('table-reservation-ok', $say('ok'));
         }
 
         if (blank($company->email)) {
-            return back()->with('table-reservation-failure', 'Este restaurante no tiene email de contacto configurado.');
+            return back()->with('table-reservation-failure', $say('failure'));
         }
 
         try {
@@ -500,9 +505,9 @@ class PagesController extends Controller
         } catch (\Exception $e) {
             report($e);
 
-            return back()->with('table-reservation-failure', 'Se ha producido un error al enviar la reserva');
+            return back()->with('table-reservation-failure', $say('failure'));
         }
 
-        return back()->with('table-reservation-ok', 'Reserva enviada correctamente, le llamaremos para confirmar su reserva.');
+        return back()->with('table-reservation-ok', $say('ok_mail'));
     }
 }

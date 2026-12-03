@@ -58,7 +58,7 @@ class ShoowTableReservationTest extends TestCase
         $company->shoow_api_key = 'sk_test_1234567890abc';
         $company->save();
 
-        $this->post(route('table_reservation'), $this->form($company))
+        $this->post(route('table_reservation'), $this->form($company, ['locale' => 'en']))
             ->assertSessionHas('table-reservation-ok');
 
         Http::assertSent(function (HttpRequest $request) {
@@ -67,6 +67,7 @@ class ShoowTableReservationTest extends TestCase
                 && $request['source'] === 'webnu'
                 && $request['time'] === '21:00'
                 && $request['party_size'] === 4
+                && $request['locale'] === 'en'
                 && str_starts_with((string) $request['external_id'], 'webnu-');
         });
         Mail::assertNothingSent();
@@ -108,6 +109,48 @@ class ShoowTableReservationTest extends TestCase
 
         $this->post(route('table_reservation'), $this->form($company, ['date' => now()->subDay()->toDateString()]))->assertSessionHasErrors('date');
         $this->post(route('table_reservation'), $this->form($company, ['company_id' => null]))->assertSessionHasErrors('company_id');
+    }
+
+    public function test_menu_shows_the_booking_form_in_the_guest_language(): void
+    {
+        $company = $this->company(['default_locale' => 'en']);
+
+        $this->get(route('public.company', ['companySlug' => $company->slug]))
+            ->assertOk()
+            ->assertSee('Book a table')
+            ->assertSee('action="'.route('table_reservation').'"', false)
+            ->assertSee('name="locale" value="en"', false);
+    }
+
+    public function test_every_menu_template_shows_the_booking_button(): void
+    {
+        $company = $this->company();
+
+        foreach (array_keys(config('company_templates.templates', [])) as $template) {
+            $company->forceFill(['template' => $template])->save();
+
+            $this->get(route('public.company', ['companySlug' => $company->slug]))
+                ->assertOk()
+                ->assertSee('data-wn-res-open', false);
+        }
+    }
+
+    public function test_menu_hides_the_booking_form_when_reservations_are_off(): void
+    {
+        $company = $this->company(['reservation' => false]);
+
+        $this->get(route('public.company', ['companySlug' => $company->slug]))
+            ->assertOk()
+            ->assertDontSee('wn-res-dialog');
+    }
+
+    public function test_confirmation_message_uses_the_guest_language(): void
+    {
+        Mail::fake();
+        $company = $this->company();
+
+        $this->post(route('table_reservation'), $this->form($company, ['locale' => 'en']))
+            ->assertSessionHas('table-reservation-ok', 'Booking sent. The restaurant will call you to confirm it.');
     }
 
     public function test_key_is_stored_encrypted_and_hidden(): void

@@ -20,7 +20,7 @@ class ShoowBookingClient
     }
 
     /**
-     * @param  array{name: string, phone: string, email?: ?string, date?: ?string, hour?: ?string, party_size?: ?int, notes?: ?string}  $data
+     * @param  array{name: string, phone: string, email?: ?string, date?: ?string, hour?: ?string, party_size?: ?int, notes?: ?string, locale?: ?string}  $data
      */
     public function send(Company $company, array $data): bool
     {
@@ -41,6 +41,8 @@ class ShoowBookingClient
                     'party_size' => $data['party_size'] ?? null,
                     'notes' => $data['notes'] ?? null,
                     'source' => 'webnu',
+                    // Idioma de la carta en la que pidió: SHOOW le escribe en ese idioma si lo tiene.
+                    'locale' => filled($data['locale'] ?? null) ? substr((string) $data['locale'], 0, 5) : null,
                     'external_id' => 'webnu-'.Str::uuid(),
                 ], fn ($value) => $value !== null && $value !== ''));
 
