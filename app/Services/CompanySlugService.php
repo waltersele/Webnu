@@ -32,6 +32,9 @@ class CompanySlugService
         'tu-carta-gratis',
         // Conector de Claude (OAuth del MCP).
         'oauth',
+        // Portada por idioma (/en, /fr…) y página del asistente de IA.
+        'es', 'en', 'fr', 'de', 'it', 'ca', 'pt',
+        'asistente-ia',
     ];
 
     public function normalize(string $value): string

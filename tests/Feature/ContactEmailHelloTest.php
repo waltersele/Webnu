@@ -13,10 +13,10 @@ class ContactEmailHelloTest extends TestCase
 
     public function test_la_landing_no_muestra_hola_y_franquicias_usa_el_email_del_panel(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->withHeader('Accept-Language', 'es-ES')->get('/')->assertOk()->getContent();
         $this->assertStringNotContainsString('hola@webnu.es', $html);
 
         PlatformSetting::setValue('contact_public_email', 'franquicias@webnu.es');
-        $this->assertStringContainsString('franquicias@webnu.es', $this->get('/')->getContent());
+        $this->assertStringContainsString('franquicias@webnu.es', $this->withHeader('Accept-Language', 'es-ES')->get('/')->getContent());
     }
 }

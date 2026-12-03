@@ -11,6 +11,7 @@ use App\Services\PublicUrlRedirectService;
 use App\Services\MenuLocaleService;
 use App\Services\ShoowBookingClient;
 use App\Services\UserPlanService;
+use App\Support\LandingLocale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -64,18 +65,66 @@ class PagesController extends Controller
         return $this->renderPublicMenu($company, $menuSlug, optional($company->user)->slug);
     }
 
+    /**
+     * «/» es la portada en español (webnu.es) y la versión por defecto para
+     * Google. Si el visitante prefiere otro idioma (elección guardada o idioma
+     * del navegador), se le lleva a su carpeta: /en, /fr, /de, /it, /ca.
+     */
     public function index(Request $request)
     {
-        $locale = $this->resolveLandingLocale($request);
+        $default = LandingLocale::default();
+        $query = $request->query('lang');
+
+        // Direcciones antiguas ?lang=xx → su carpeta. ?lang=es guarda la elección.
+        if (is_string($query) && LandingLocale::isSupported($query)) {
+            $rest = $request->except('lang');
+            $suffix = $rest ? '?' . http_build_query($rest) : '';
+
+            if ($query === $default) {
+                return redirect(url('/') . $suffix, 302)
+                    ->withCookie($this->landingLocaleCookie($default));
+            }
+
+            return redirect(LandingLocale::homeUrl($query) . $suffix, 301);
+        }
+
+        $preferred = LandingLocale::preferred($request);
+        if ($preferred !== $default) {
+            $suffix = $request->getQueryString() ? '?' . $request->getQueryString() : '';
+
+            return redirect(LandingLocale::homeUrl($preferred) . $suffix, 302)
+                ->header('Vary', 'Accept-Language, Cookie');
+        }
+
+        return $this->renderLandingHome($request, $default)
+            ->header('Vary', 'Accept-Language, Cookie');
+    }
+
+    /** Portada en /en, /fr, /de, /it, /ca. */
+    public function localizedHome(MenuService $menuService, Request $request, string $landingLocale)
+    {
+        // Red de seguridad: si una carta antigua ya usaba este slug, sigue funcionando.
+        if (Company::where('slug', $landingLocale)->exists()) {
+            return $this->publicCompanyHub($menuService, $request, $landingLocale);
+        }
+
+        return $this->renderLandingHome($request, $landingLocale);
+    }
+
+    private function renderLandingHome(Request $request, string $locale)
+    {
         $data = array_merge(
-            $this->landingViewData($request),
+            $this->landingViewData($request, $locale),
             ['contactPublicEmail' => PlatformSetting::contactPublicEmail()]
         );
 
-        $response = response()->view('landing-preview', $data);
-        $cookieName = config('landing.cookie_name', 'webnu_landing_lang');
+        return response()->view('landing-preview', $data)
+            ->withCookie($this->landingLocaleCookie($locale));
+    }
 
-        return $response->cookie($cookieName, $locale, 60 * 24 * 365, null, null, false, false);
+    private function landingLocaleCookie(string $locale)
+    {
+        return cookie(LandingLocale::cookieName(), $locale, 60 * 24 * 365, null, null, false, false);
     }
 
     public function landingPreview()

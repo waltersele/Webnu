@@ -9,10 +9,9 @@
     $ogImage = $ogImage ?? \App\PlatformSetting::brandUrl('og');
     $ogType = $ogType ?? 'website';
     if (! isset($canonicalUrl)) {
-        $canonicalUrl = url('/');
-        if (isset($locale) && $locale && empty($alternateLocaleUrls)) {
-            $canonicalUrl = url('/?lang=' . $locale);
-        }
+        $canonicalUrl = (isset($locale) && $locale && empty($alternateLocaleUrls))
+            ? \App\Support\LandingLocale::homeUrl($locale)
+            : url('/');
     }
 @endphp
 <meta name="description" content="{{ $landingDescription }}"/>
@@ -42,13 +41,10 @@
     @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ route('blog.hub') }}"/>
 @elseif(isset($landingLocales, $locale))
-    @php
-        $homeUrl = url('/');
-    @endphp
     @foreach($landingLocales as $code => $meta)
-        <link rel="alternate" hreflang="{{ $meta['hreflang'] ?? $code }}" href="{{ $homeUrl }}?lang={{ $code }}"/>
+        <link rel="alternate" hreflang="{{ $meta['hreflang'] ?? $code }}" href="{{ \App\Support\LandingLocale::homeUrl($code) }}"/>
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ $homeUrl }}?lang={{ config('landing.fallback_locale', 'en') }}"/>
+    <link rel="alternate" hreflang="x-default" href="{{ url('/') }}"/>
 @endif
 <link rel="icon" type="image/png" href="{{ \App\PlatformSetting::brandUrl('favicon') }}"/>
 <meta name="theme-color" content="#004ac6">

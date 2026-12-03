@@ -36,7 +36,7 @@ class LandingTailwindCssTest extends TestCase
     public function test_las_paginas_publicas_cargan_el_css_compilado(): void
     {
         foreach (['/', '/register', '/es/blog', '/legal/privacidad'] as $path) {
-            $html = $this->get($path)->assertOk()->getContent();
+            $html = $this->withHeader('Accept-Language', 'es-ES')->get($path)->assertOk()->getContent();
             $this->assertStringContainsString('css/landing-tailwind.css', $html, $path);
             $this->assertStringNotContainsString('cdn.tailwindcss.com', $html, $path);
         }

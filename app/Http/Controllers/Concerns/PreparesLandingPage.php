@@ -13,34 +13,10 @@ trait PreparesLandingPage
         return array_keys(config('landing.locales', []));
     }
 
+    /** Idioma preferido del visitante (cookie o navegador). Ver LandingLocale. */
     protected function resolveLandingLocale(Request $request): string
     {
-        $supported = $this->landingSupportedLocales();
-        $fallback = config('landing.fallback_locale', 'en');
-
-        $query = $request->query('lang');
-        if (is_string($query) && in_array($query, $supported, true)) {
-            return $query;
-        }
-
-        $cookieName = config('landing.cookie_name', 'webnu_landing_lang');
-        $cookie = $request->cookie($cookieName);
-        if (is_string($cookie) && in_array($cookie, $supported, true)) {
-            return $cookie;
-        }
-
-        $accept = $request->header('Accept-Language');
-        if (! is_string($accept) || trim($accept) === '') {
-            return config('landing.default', 'es');
-        }
-
-        $preferred = $request->getPreferredLanguage($supported);
-
-        if (is_string($preferred) && in_array($preferred, $supported, true)) {
-            return $preferred;
-        }
-
-        return $fallback;
+        return \App\Support\LandingLocale::preferred($request);
     }
 
     /** @return list<array<string, mixed>> */
@@ -167,9 +143,9 @@ trait PreparesLandingPage
     }
 
     /** @return array<string, mixed> */
-    protected function landingViewData(Request $request): array
+    protected function landingViewData(Request $request, ?string $locale = null): array
     {
-        $locale = $this->resolveLandingLocale($request);
+        $locale = $locale ?? $this->resolveLandingLocale($request);
         App::setLocale($locale);
 
         $demoUrls = [

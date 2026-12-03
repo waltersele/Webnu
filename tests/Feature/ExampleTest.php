@@ -11,7 +11,7 @@ class ExampleTest extends TestCase
 
     public function testBasicTest(): void
     {
-        $response = $this->get('/');
+        $response = $this->withHeader('Accept-Language', 'es-ES')->get('/');
 
         $response->assertOk();
     }
