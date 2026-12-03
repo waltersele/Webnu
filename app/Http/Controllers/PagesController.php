@@ -507,7 +507,16 @@ class PagesController extends Controller
 
         // Conectado a SHOOW: la petición llega a su panel de reservas.
         if ($shoow->send($company, $data)) {
-            return back()->with('table-reservation-ok', $say('ok'));
+            $result = $shoow->result() ?? ['status' => 'pending', 'payment_url' => null];
+
+            // Reserva automática en SHOOW: confirmada al momento, o a la espera de la señal.
+            return match ($result['status']) {
+                'confirmed' => back()->with('table-reservation-ok', $say('confirmed')),
+                'awaiting_payment' => back()
+                    ->with('table-reservation-ok', $say('awaiting_payment'))
+                    ->with('table-reservation-pay', $result['payment_url']),
+                default => back()->with('table-reservation-ok', $say('ok')),
+            };
         }
 
         // Fuera de las reglas del restaurante (grupo, antelación): no se manda por email.

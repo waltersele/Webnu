@@ -6,6 +6,7 @@
     $wnRes = fn (string $key) => $wnResLabels->uiLabel('reservation_' . $key, $wnResLocale);
     $wnResOk = session('table-reservation-ok');
     $wnResKo = session('table-reservation-failure');
+    $wnResPay = session('table-reservation-pay');
     // Conectado a SHOOW: el formulario muestra las horas libres para la fecha y el grupo.
     $wnResLive = app(\App\Services\ShoowBookingClient::class)->isConnected($company);
     $wnResPhone = $company->phone ?: $company->mobile_phone;
@@ -36,13 +37,20 @@
     .wn-res-send{min-height:48px;border:0;border-radius:12px;background:#111;color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
     .wn-res-toast{position:fixed;left:16px;right:16px;bottom:80px;z-index:1041;max-width:480px;margin:0 auto;padding:14px 16px;border-radius:12px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
     .wn-res-toast.is-ok{background:#e7f6ee;color:#0f5132}
+    .wn-res-pay{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;border-radius:10px;background:#0f5132;color:#fff;font-weight:600;text-decoration:none}
+    .wn-res-pay:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
     .wn-res-toast.is-ko{background:#fdecec;color:#842029}
 </style>
 
 <button type="button" class="wn-res-fab" data-wn-res-open aria-haspopup="dialog" aria-controls="wn-res-dialog">{{ $wnRes('cta') }}</button>
 
 @if($wnResOk || $wnResKo)
-    <div class="wn-res-toast {{ $wnResOk ? 'is-ok' : 'is-ko' }}" role="status">{{ $wnResOk ?: $wnResKo }}</div>
+    <div class="wn-res-toast {{ $wnResOk ? 'is-ok' : 'is-ko' }}" role="status">
+        {{ $wnResOk ?: $wnResKo }}
+        @if($wnResOk && $wnResPay)
+            <a class="wn-res-pay" href="{{ $wnResPay }}" rel="noopener">{{ $wnRes('pay') }}</a>
+        @endif
+    </div>
 @endif
 
 <dialog id="wn-res-dialog" class="wn-res-dialog" aria-labelledby="wn-res-title">

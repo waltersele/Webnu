@@ -235,4 +235,53 @@ class ShoowTableReservationTest extends TestCase
         $this->assertSame('sk_test_1234567890abc', $company->fresh()->shoow_api_key);
         $this->assertArrayNotHasKey('shoow_api_key', $company->fresh()->toArray());
     }
+
+    private function connected(): Company
+    {
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        return $company;
+    }
+
+    public function test_automatic_booking_says_it_is_confirmed(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'confirmed'], 201)]);
+
+        $this->post(route('table_reservation'), $this->form($this->connected(), ['locale' => 'en']))
+            ->assertSessionHas('table-reservation-ok', 'Booking confirmed. We have sent you the details.')
+            ->assertSessionMissing('table-reservation-pay');
+        Mail::assertNothingSent();
+    }
+
+    public function test_group_deposit_shows_the_payment_link(): void
+    {
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'awaiting_payment', 'payment_url' => 'https://shoow.app/pay/abc'], 201)]);
+
+        $this->post(route('table_reservation'), $this->form($this->connected()))
+            ->assertSessionHas('table-reservation-ok', 'Hay mesa para ti. Para confirmar la reserva, paga la señal.')
+            ->assertSessionHas('table-reservation-pay', 'https://shoow.app/pay/abc');
+    }
+
+    public function test_payment_link_must_be_https_or_it_falls_back_to_request_sent(): void
+    {
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'awaiting_payment', 'payment_url' => 'javascript:alert(1)'], 201)]);
+
+        $this->post(route('table_reservation'), $this->form($this->connected()))
+            ->assertSessionHas('table-reservation-ok', 'Solicitud enviada. El restaurante te confirmará la reserva.')
+            ->assertSessionMissing('table-reservation-pay');
+    }
+
+    public function test_menu_shows_the_pay_button_after_redirect(): void
+    {
+        $company = $this->connected();
+
+        $html = $this->withSession(['table-reservation-ok' => 'ok', 'table-reservation-pay' => 'https://shoow.app/pay/abc'])
+            ->get('/'.$company->slug)->getContent();
+
+        $this->assertStringContainsString('href="https://shoow.app/pay/abc"', $html);
+        $this->assertStringContainsString('Pagar la señal', $html);
+    }
 }

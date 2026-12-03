@@ -17,6 +17,20 @@ class ShoowBookingClient
     /** Motivo del último rechazo por reglas del restaurante (party_too_large, too_soon, too_far) y sus límites. */
     private ?array $rejection = null;
 
+    /** @var array{status: string, payment_url: ?string}|null */
+    private ?array $result = null;
+
+    /**
+     * Qué ha hecho SHOOW con la última petición: pending (solicitud), confirmed (reserva automática)
+     * o awaiting_payment (reserva a la espera de la señal, con payment_url).
+     *
+     * @return array{status: string, payment_url: ?string}|null
+     */
+    public function result(): ?array
+    {
+        return $this->result;
+    }
+
     /** @return array{reason: string, limits: array<string, mixed>}|null */
     public function rejection(): ?array
     {
@@ -71,6 +85,7 @@ class ShoowBookingClient
     public function send(Company $company, array $data): bool
     {
         $this->rejection = null;
+        $this->result = null;
 
         if (! $this->isConnected($company) || blank($data['date'] ?? null)) {
             return false;
@@ -95,6 +110,17 @@ class ShoowBookingClient
                 ], fn ($value) => $value !== null && $value !== ''));
 
             if ($response->successful()) {
+                $status = $response->json('status');
+                $paymentUrl = $response->json('payment_url');
+                $this->result = [
+                    'status' => in_array($status, ['confirmed', 'awaiting_payment'], true) ? $status : 'pending',
+                    'payment_url' => is_string($paymentUrl) && str_starts_with($paymentUrl, 'https://') ? $paymentUrl : null,
+                ];
+
+                if ($this->result['status'] === 'awaiting_payment' && $this->result['payment_url'] === null) {
+                    $this->result['status'] = 'pending';
+                }
+
                 return true;
             }
 
