@@ -51,7 +51,7 @@
     @empty
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body text-muted">
-                No tienes propuestas pendientes. Si conectas Webnu a Claude, los cambios que le pidas aparecerán aquí para que los revises.
+                No tienes propuestas pendientes. Cuando le pidas cambios al asistente (ChatGPT, Claude o Gemini), los aceptas diciéndole «sí» en el chat o aquí.
             </div>
         </div>
     @endforelse
