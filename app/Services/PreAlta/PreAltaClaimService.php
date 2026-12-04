@@ -121,7 +121,7 @@ class PreAltaClaimService
                 'user_id' => $user->id,
                 'message' => $e->getMessage(),
             ]);
-            throw new \RuntimeException('No se pudieron migrar las imágenes. Inténtalo de nuevo o contacta con soporte.');
+            throw new \RuntimeException('No se pudieron migrar las imágenes. Inténtalo de nuevo o escríbenos a '.\App\PlatformSetting::contactPublicEmail().'.');
         }
 
         Cookie::queue(Cookie::forever('selected_company', $company->id));

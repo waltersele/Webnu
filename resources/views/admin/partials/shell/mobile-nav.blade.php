@@ -186,6 +186,12 @@
                 <i class="ti ti-settings"></i>
                 <span class="flex-grow-1">Mi negocio</span>
             </a>
+
+            {{-- Soporte --}}
+            <a href="mailto:{{ \App\PlatformSetting::contactPublicEmail() }}" class="wn-shell-offcanvas-link">
+                <i class="ti ti-mail"></i>
+                <span class="flex-grow-1">Soporte <small class="text-muted">· {{ \App\PlatformSetting::contactPublicEmail() }}</small></span>
+            </a>
         </nav>
     </div>
 </div>
