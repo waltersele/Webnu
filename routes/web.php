@@ -317,6 +317,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
 
     // Borradores del asistente (MCP): se aplican solo al aceptarlos.
     Route::get('propuestas', 'ProposalsController@index')->name('admin.proposals.index');
+    Route::post('propuestas/aceptar-todas', 'ProposalsController@approveAll')->name('admin.proposals.approve-all');
     Route::post('propuestas/{proposal}/aceptar', 'ProposalsController@approve')->name('admin.proposals.approve');
     Route::post('propuestas/{proposal}/descartar', 'ProposalsController@reject')->name('admin.proposals.reject');
     Route::get('asistente-ia', [\App\Http\Controllers\AiAssistantController::class, 'admin'])->name('admin.ai-assistant');

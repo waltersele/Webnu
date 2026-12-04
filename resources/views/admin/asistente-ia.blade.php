@@ -23,7 +23,7 @@
             <ol class="mb-0 ps-3">
                 <li class="mb-1">Conectas Webnu a tu asistente con la dirección de abajo y entras con tu cuenta.</li>
                 <li class="mb-1">Le pides cambios: «sube los cafés 50 céntimos», «añade la tarta de queso a Postres», «crea la carta de Navidad».</li>
-                <li>Cada cambio te espera en <a href="{{ route('admin.proposals.index') }}">Propuestas</a>. Nada se publica hasta que pulsas <strong>Aceptar</strong>.</li>
+                <li>El asistente te enseña cada cambio y te pregunta si lo aplica: dile <strong>«sí»</strong> en el chat y queda publicado. Si prefieres, también los tienes en <a href="{{ route('admin.proposals.index') }}">Propuestas</a>. Nada se publica sin tu sí.</li>
             </ol>
         </div>
     </div>

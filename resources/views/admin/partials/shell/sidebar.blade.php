@@ -225,25 +225,23 @@
         <span class="wn-shell-nav__label">Asistente IA</span>
     </a>
 
-    {{-- Propuestas del asistente (solo si hay pendientes) --}}
+    {{-- Propuestas del asistente: siempre en primer nivel, con el número de pendientes --}}
     @php
         $pendingProposals = $user ? \App\McpProposal::visibleTo($user)->pending()->count() : 0;
         $proposalsActive = request()->is('admin/propuestas*');
     @endphp
-    @if($pendingProposals > 0 || $proposalsActive)
-        <a href="{{ route('admin.proposals.index') }}"
-           class="wn-shell-nav {{ $proposalsActive ? 'is-active' : '' }}"
-           aria-label="Propuestas"
-           @if($proposalsActive) aria-current="page" @endif>
-            <span class="wn-shell-nav__icon">
-                <i class="ti ti-sparkles"></i>
-            </span>
-            <span class="wn-shell-nav__label">Propuestas</span>
-            @if($pendingProposals > 0)
-                <span class="wn-shell-nav__badge">{{ $pendingProposals }}</span>
-            @endif
-        </a>
-    @endif
+    <a href="{{ route('admin.proposals.index') }}"
+       class="wn-shell-nav {{ $proposalsActive ? 'is-active' : '' }}"
+       aria-label="Propuestas"
+       @if($proposalsActive) aria-current="page" @endif>
+        <span class="wn-shell-nav__icon">
+            <i class="ti ti-sparkles"></i>
+        </span>
+        <span class="wn-shell-nav__label">Propuestas</span>
+        @if($pendingProposals > 0)
+            <span class="wn-shell-nav__badge" aria-label="{{ $pendingProposals }} pendientes">{{ $pendingProposals }}</span>
+        @endif
+    </a>
 
     {{-- Mi negocio --}}
     <a href="{{ $businessUrl }}"

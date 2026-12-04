@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('page_title', 'Propuestas')
-@section('page_subtitle', 'Cambios que te propone el asistente para tu carta. No se aplica nada hasta que lo aceptas.')
+@section('page_subtitle', 'Cambios que te propone el asistente para tu carta. No se aplica nada hasta que lo aceptas, aquí o diciéndole «sí» en el chat.')
 
 @section('content')
 <div class="wn-proposals-page">
@@ -10,6 +10,16 @@
     @endif
     @if (session('error'))
         <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
+    @if ($pending->count() > 1)
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <span class="text-muted small">{{ $pending->count() }} cambios pendientes</span>
+            <form method="POST" action="{{ route('admin.proposals.approve-all') }}">
+                @csrf
+                <button type="submit" class="btn btn-primary"><i class="ti ti-checks me-1"></i> Aceptar todas</button>
+            </form>
+        </div>
     @endif
 
     @forelse ($pending as $p)
@@ -41,7 +51,7 @@
     @empty
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body text-muted">
-                No tienes propuestas pendientes. Si conectas Webnu a Claude, los cambios que le pidas aparecerán aquí para que los revises.
+                No tienes propuestas pendientes. Cuando le pidas cambios al asistente (ChatGPT, Claude o Gemini), los aceptas diciéndole «sí» en el chat o aquí.
             </div>
         </div>
     @endforelse

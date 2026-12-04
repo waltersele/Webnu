@@ -32,6 +32,29 @@ class ProposalsController extends Controller
             : back()->with('error', 'No se ha aplicado: ' . $proposal->fresh()->result);
     }
 
+    /** Aplica de una vez todas las pendientes que ve esta persona (las más antiguas primero). */
+    public function approveAll(Request $request, ProposalService $service)
+    {
+        $pending = McpProposal::visibleTo($request->user())->pending()->oldest('id')->limit(50)->get();
+        if ($pending->isEmpty()) {
+            return back()->with('error', 'No hay propuestas pendientes.');
+        }
+
+        $failed = [];
+        foreach ($pending as $proposal) {
+            if (! $service->approve($proposal, $request->user())) {
+                $failed[] = $proposal->title . ': ' . $proposal->fresh()->result;
+            }
+        }
+
+        $applied = $pending->count() - count($failed);
+        $message = $applied === 1 ? '1 cambio aplicado en tu carta.' : "{$applied} cambios aplicados en tu carta.";
+
+        return $failed === []
+            ? back()->with('success', $message)
+            : back()->with('success', $message)->with('error', 'No se han aplicado: ' . implode(' · ', $failed));
+    }
+
     public function reject(Request $request, McpProposal $proposal, ProposalService $service)
     {
         $this->authorizeProposal($request, $proposal);

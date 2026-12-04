@@ -350,12 +350,14 @@ return [
             \App\Mcp\MyMenusTool::class,
             \App\Mcp\MenuDetailTool::class,
             \App\Mcp\ProposalsListTool::class,
-            // Escritura: solo crean borradores; una persona los acepta en Propuestas.
+            // Escritura: solo crean borradores; la persona los acepta en el chat o en Propuestas.
             \App\Mcp\ProposeProductUpdateTool::class,
             \App\Mcp\ProposeProductCreateTool::class,
             \App\Mcp\ProposePriceChangesTool::class,
             \App\Mcp\ProposeSectionTool::class,
             \App\Mcp\ProposeMenuCreateTool::class,
+            // Aplicar o descartar borradores desde el chat, tras el «sí» de la persona.
+            \App\Mcp\ReviewProposalsTool::class,
         ],
     ],
 
