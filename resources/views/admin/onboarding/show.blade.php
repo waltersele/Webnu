@@ -53,7 +53,11 @@
                         <li><i class="ri-check-line"></i> Sin tarjeta · Plan {{ $plan['label'] ?? 'Gratis' }}</li>
                     @endif
                     <li><i class="ri-check-line"></i> Plantillas profesionales listas</li>
-                    <li><i class="ri-check-line"></i> Carta multilingüe para clientes internacionales</li>
+                    @if(!empty($planPresentation['trial_active']) || !empty(($plan ?? [])['translation']))
+                        <li><i class="ri-check-line"></i> Carta multilingüe para clientes internacionales</li>
+                    @else
+                        <li><i class="ri-check-line"></i> Alérgenos y QR listos para tus mesas</li>
+                    @endif
                 </ul>
                 <a href="{{ route('admin.onboarding', ['step' => $companyHasIdentity ? 3 : 2]) }}" class="wn-onb-btn wn-onb-btn--primary">
                     Empezar configuración <i class="ri-arrow-right-line"></i>

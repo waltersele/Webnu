@@ -43,7 +43,7 @@ class PlanCheckoutTest extends TestCase
 
         $this->assertStringContainsString('value="pro_monthly"', $html);
         $this->assertStringContainsString('value="plus_monthly"', $html);
-        $this->assertStringContainsString('Contratar Pro', $html);
+        $this->assertStringContainsString('Seguir con Pro', $html);
         $this->assertStringNotContainsString('action="' . route('admin.billing.portal') . '"', $html);
     }
 

@@ -16,6 +16,7 @@
         product_photos: 'ri-image-line',
         pdf_menu: 'ri-file-pdf-line',
         tvpik: 'ri-tv-line',
+        assistant: 'ri-chat-smile-2-line',
     };
 
     function tierLabel(tier) {

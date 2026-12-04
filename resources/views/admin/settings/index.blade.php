@@ -102,7 +102,7 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('materio/css/webnu-upgrade-modal.css') }}">
-<link rel="stylesheet" href="{{ asset('materio/css/webnu-settings.css') }}">
+<link rel="stylesheet" href="{{ asset('materio/css/webnu-settings.css') }}?v={{ @filemtime(public_path('materio/css/webnu-settings.css')) }}">
 @endpush
 
 @push('scripts')
