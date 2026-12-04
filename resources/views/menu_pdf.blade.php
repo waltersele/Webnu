@@ -200,7 +200,12 @@
 </head>
 <body>
     <header class="menu-pdf-header">
-        <img src="{{ \App\PlatformSetting::brandUrl('logo') }}" alt="Webnu">
+        {{-- Planes de pago: el logo del local, nunca el de Webnu. --}}
+        @if (!empty($showWebnuBadge))
+            <img src="{{ \App\PlatformSetting::brandUrl('logo') }}" alt="Webnu">
+        @elseif ($company->logo)
+            <img src="{{ url('img/' . ltrim($company->logo, '/')) }}" alt="{{ $company->name }}">
+        @endif
         <div class="menu-pdf-header__meta">
             <p class="menu-pdf-header__title">{{ $company->name }}</p>
             <p class="menu-pdf-header__url">{{ $company->publicUrl() }}</p>

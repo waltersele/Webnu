@@ -43,6 +43,6 @@
     @endif
     @include('themes.partials.webnu-badge', ['showWebnuBadge' => $showWebnuBadge ?? false])
     @if(empty($showWebnuBadge))
-        <p class="wn-modern-footer__copy">© Webnu</p>
+        <p class="wn-modern-footer__copy">© {{ now()->year }} {{ $company->name }}</p>
     @endif
 </footer>
