@@ -243,6 +243,14 @@
         nav .landing-nav-login { padding-left: .75rem; padding-right: .75rem; }
         nav .landing-nav-actions { gap: .5rem; }
     }
+    /* Móviles muy estrechos (320–374 px): logo, idioma y menú más compactos para que quepa el botón de menú */
+    @media (max-width: 374px) {
+        nav .landing-brand-logo { height: 1.6rem; }
+        nav .landing-nav-actions { gap: .375rem; }
+        nav .landing-lang-select__trigger { padding-left: .4rem; padding-right: .4rem; }
+        nav .landing-nav-login { padding-left: .6rem; padding-right: .6rem; }
+        nav .wn-menu__toggle { width: 2.25rem; height: 2.25rem; }
+    }
     @media (prefers-reduced-motion: reduce) {
         .hero-cycle--slide .hero-cycle__item,
         .hero-cycle--typewriter .hero-cycle__cursor { transition: none; animation: none; }

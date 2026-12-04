@@ -20,6 +20,8 @@ return [
         'install_app_title' => 'Webnu auf deinem Gerät installieren',
         'panel' => 'Mein Dashboard',
         'language' => 'Sprache',
+        'menu' => 'Menü',
+        'menu_close' => 'Menü schließen',
     ],
 
     'hero' => [

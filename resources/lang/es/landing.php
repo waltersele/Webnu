@@ -19,6 +19,8 @@ return [
         'install_app_title' => 'Instalar Webnu en tu dispositivo',
         'panel' => 'Mi panel',
         'language' => 'Idioma',
+        'menu' => 'Menú',
+        'menu_close' => 'Cerrar menú',
     ],
 
     'hero' => [

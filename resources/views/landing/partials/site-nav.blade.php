@@ -12,11 +12,18 @@
     <a href="{{ $home }}" class="inline-flex items-center shrink-0" title="Webnu">
         @include('partials.brand-logo', ['brandKey' => 'logo', 'brandClass' => 'landing-brand-logo'])
     </a>
+    @php
+        $siteNavLinks = [
+            [$home.'#demos-carta', __('landing.nav.examples')],
+            [$home.'#funciones', __('landing.nav.features')],
+            [$home.'#process', __('landing.nav.scan')],
+            [$home.'#pricing', __('landing.nav.pricing')],
+        ];
+    @endphp
     <div class="hidden md:flex items-center gap-8">
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="{{ $home }}#demos-carta">{{ __('landing.nav.examples') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="{{ $home }}#funciones">{{ __('landing.nav.features') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="{{ $home }}#process">{{ __('landing.nav.scan') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="{{ $home }}#pricing">{{ __('landing.nav.pricing') }}</a>
+        @foreach($siteNavLinks as [$navHref, $navLabel])
+            <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="{{ $navHref }}">{{ $navLabel }}</a>
+        @endforeach
     </div>
     <div class="flex items-center gap-3">
         @auth
@@ -25,5 +32,10 @@
             <a href="{{ route('login') }}" class="hidden md:inline-flex px-4 py-2 text-text-muted hover:text-primary text-label-md">{{ __('landing.nav.login') }}</a>
             <a href="{{ $registerUrl }}" data-wn-analytics-cta="nav_register" class="px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md hover:opacity-90 transition-opacity font-medium">{{ $navCta }}</a>
         @endauth
+        @include('landing.partials.nav-menu', [
+            'navLinks' => $siteNavLinks,
+            'navExtraLinks' => auth()->check() ? [] : [[route('login'), __('landing.nav.login')]],
+            'navBreakpoint' => 'md',
+        ])
     </div>
 </nav>
