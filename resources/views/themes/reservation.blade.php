@@ -46,7 +46,9 @@
 
     <a class="wn-res-back" href="{{ $menuUrl }}">← {{ $wnSay('back') }}</a>
 
-    <p class="wn-res-foot"><a href="https://webnu.es" rel="noopener">Webnu</a></p>
+    @if(!empty($showWebnuBadge))
+        <p class="wn-res-foot"><a href="https://webnu.es" rel="noopener">Webnu</a></p>
+    @endif
 </main>
 </body>
 </html>

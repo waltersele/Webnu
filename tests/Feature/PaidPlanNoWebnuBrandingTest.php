@@ -56,4 +56,18 @@ class PaidPlanNoWebnuBrandingTest extends TestCase
 
         $this->get('/' . $company->slug)->assertOk()->assertSee('alt="Webnu"', false);
     }
+
+    public function test_pagina_de_reservar_de_pro_no_enlaza_a_webnu(): void
+    {
+        $company = $this->company('pro', ['reservation' => true]);
+
+        $this->get('/' . $company->slug . '/reservar')->assertOk()->assertDontSee('href="https://webnu.es"', false);
+    }
+
+    public function test_pagina_de_reservar_de_free_si_enlaza_a_webnu(): void
+    {
+        $company = $this->company('free', ['reservation' => true]);
+
+        $this->get('/' . $company->slug . '/reservar')->assertOk()->assertSee('href="https://webnu.es"', false);
+    }
 }
