@@ -170,15 +170,16 @@
                 <span class="flex-grow-1">Asistente IA</span>
             </a>
 
-            {{-- Propuestas del asistente (solo si hay pendientes) --}}
+            {{-- Propuestas del asistente: siempre visibles, con el número de pendientes --}}
             @php($pendingProposalsMobile = auth()->user() ? \App\McpProposal::visibleTo(auth()->user())->pending()->count() : 0)
-            @if($pendingProposalsMobile > 0)
-                <a href="{{ route('admin.proposals.index') }}"
-                   class="wn-shell-offcanvas-link {{ request()->is('admin/propuestas*') ? 'is-active' : '' }}">
-                    <i class="ti ti-sparkles"></i>
-                    <span class="flex-grow-1">Propuestas ({{ $pendingProposalsMobile }})</span>
-                </a>
-            @endif
+            <a href="{{ route('admin.proposals.index') }}"
+               class="wn-shell-offcanvas-link {{ request()->is('admin/propuestas*') ? 'is-active' : '' }}">
+                <i class="ti ti-sparkles"></i>
+                <span class="flex-grow-1">Propuestas</span>
+                @if($pendingProposalsMobile > 0)
+                    <span class="wn-shell-offcanvas-badge">{{ $pendingProposalsMobile }}</span>
+                @endif
+            </a>
 
             {{-- Mi negocio --}}
             <a href="{{ $settingsUrl }}"

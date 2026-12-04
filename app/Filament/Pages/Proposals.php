@@ -14,9 +14,10 @@ class Proposals extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Webnu';
+    // Primer nivel del menú (sin grupo), justo después del inicio.
+    protected static string|\UnitEnum|null $navigationGroup = null;
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = -1;
 
     protected static ?string $navigationLabel = 'Propuestas';
 
