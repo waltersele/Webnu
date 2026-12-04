@@ -1,6 +1,6 @@
 @extends('admin.layout')
 
-@section('page_title', 'Configuración')
+@section('page_title', 'Ajustes')
 @section('page_subtitle', 'Tu cuenta, facturación y preferencias')
 
 @section('content')
