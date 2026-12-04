@@ -582,8 +582,12 @@ class PagesController extends Controller
             ? $locales->menuUrl($company, $menuLocale)
             : $company->publicUrl();
 
+        $showWebnuBadge = $company->user
+            ? app(UserPlanService::class)->shouldShowWebnuBadge($company->user)
+            : false;
+
         return response()
-            ->view('themes.reservation', compact('company', 'menuLocale', 'menuUrl'))
+            ->view('themes.reservation', compact('company', 'menuLocale', 'menuUrl', 'showWebnuBadge'))
             ->header('Cache-Control', 'no-cache, private');
     }
 
