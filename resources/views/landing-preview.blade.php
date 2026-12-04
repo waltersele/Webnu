@@ -67,13 +67,20 @@
     <a href="#inicio" class="inline-flex items-center shrink-0" title="Webnu">
         @include('partials.brand-logo', ['brandKey' => 'logo', 'brandClass' => 'landing-brand-logo'])
     </a>
+    @php
+        $landingNavLinks = [
+            ['#demos-carta', __('landing.nav.examples')],
+            ['#funciones', __('landing.nav.features')],
+            ['#reels', __('landing.nav.reels')],
+            ['#tvpik', __('landing.nav.tvpik')],
+            ['#process', __('landing.nav.scan')],
+            ['#pricing', __('landing.nav.pricing')],
+        ];
+    @endphp
     <div class="hidden lg:flex items-center gap-8">
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#demos-carta">{{ __('landing.nav.examples') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#funciones">{{ __('landing.nav.features') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#reels">{{ __('landing.nav.reels') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#tvpik">{{ __('landing.nav.tvpik') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#process">{{ __('landing.nav.scan') }}</a>
-        <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="#pricing">{{ __('landing.nav.pricing') }}</a>
+        @foreach($landingNavLinks as [$navHref, $navLabel])
+            <a class="text-text-muted hover:text-primary transition-colors text-label-md" href="{{ $navHref }}">{{ $navLabel }}</a>
+        @endforeach
     </div>
     <div class="landing-nav-actions flex items-center gap-3">
         @include('landing.partials.language-selector')
@@ -82,6 +89,7 @@
         @else
             <a href="{{ $loginUrl }}" class="landing-nav-login px-5 py-2 rounded-lg bg-primary-container text-on-primary text-label-md hover:opacity-90 transition-opacity font-medium">{{ __('landing.nav.login') }}</a>
         @endif
+        @include('landing.partials.nav-menu', ['navLinks' => $landingNavLinks, 'navBreakpoint' => 'lg'])
     </div>
 </nav>
 

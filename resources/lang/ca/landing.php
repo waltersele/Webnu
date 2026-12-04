@@ -20,6 +20,8 @@ return [
         'install_app_title' => 'Instal·la Webnu al teu dispositiu',
         'panel' => 'El meu panell',
         'language' => 'Idioma',
+        'menu' => 'Menú',
+        'menu_close' => 'Tanca el menú',
     ],
 
     'hero' => [
