@@ -6,11 +6,11 @@
 
 .wn-settings-nav {
   display: flex;
-  gap: 18px;
-  align-items: flex-end;
-  padding-bottom: 8px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  gap: 4px;
+  align-items: stretch;
+  padding: 0;
+  margin: 0 0 20px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -28,12 +28,16 @@
   border: 0;
   background: transparent;
   color: #475569;
-  padding: 10px 0;
+  padding: 12px 14px;
+  margin-bottom: -1px; /* el subrayado activo pisa la línea base */
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  border-radius: 8px 8px 0 0;
   border-bottom: 2px solid transparent;
   transition: color 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
@@ -41,6 +45,17 @@
 
 .wn-settings-nav__btn:hover {
   color: #0f172a;
+  background: rgba(15, 23, 42, 0.03);
+}
+
+.wn-settings-nav__btn:focus-visible {
+  outline: 2px solid var(--wn-blue, #378add);
+  outline-offset: -2px;
+}
+
+/* El tema añade 20 px a .tab-content: el contenido debe alinear con las pestañas. */
+.wn-settings > .tab-content {
+  padding: 0;
 }
 
 .wn-settings-nav__btn.is-active,
@@ -50,8 +65,16 @@
 }
 
 .wn-settings-nav__btn i {
-  font-size: 1.15rem;
-  opacity: 0.9;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+@media (max-width: 575.98px) {
+  .wn-settings-nav__btn {
+    padding: 10px 10px;
+    font-size: 0.875rem;
+    gap: 6px;
+  }
 }
 
 .wn-settings-section-title {

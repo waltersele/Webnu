@@ -121,11 +121,11 @@
                     @endif
                 </li>
                 <li><hr class="dropdown-divider"></li>
-                <li>
-                    <a class="dropdown-item" href="{{ $billingUrl }}">
-                        <i class="ti ti-settings me-2"></i> Configuración
-                    </a>
-                </li>
+                {{-- Las mismas secciones que las pestañas de Ajustes --}}
+                <li><a class="dropdown-item" href="{{ route('admin.settings', ['tab' => 'perfil']) }}"><i class="ti ti-user me-2"></i> Perfil</a></li>
+                <li><a class="dropdown-item" href="{{ route('admin.settings', ['tab' => 'facturacion']) }}"><i class="ti ti-receipt me-2"></i> Facturación</a></li>
+                <li><a class="dropdown-item" href="{{ route('admin.settings', ['tab' => 'plan']) }}"><i class="ti ti-crown me-2"></i> Plan</a></li>
+                <li><a class="dropdown-item" href="{{ route('admin.settings', ['tab' => 'app']) }}"><i class="ti ti-device-mobile me-2"></i> App</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form method="POST" action="{{ route('logout') }}">
