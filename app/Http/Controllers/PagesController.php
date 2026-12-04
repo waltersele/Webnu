@@ -613,7 +613,7 @@ class PagesController extends Controller
     {
         $data = $request->validate([
             'company_id' => 'required|integer',
-            'email' => 'nullable|email|max:255',
+            'email' => 'nullable|string|max:255',
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:50',
             'date' => 'required|date|after_or_equal:today',
@@ -635,6 +635,15 @@ class PagesController extends Controller
 
         if ($company === null) {
             return back()->with('table-reservation-failure', $say('unavailable'));
+        }
+
+        // Teléfono y email (si lo deja) con formato válido, con el aviso en el idioma de la carta.
+        if (! self::validReservationPhone($data['phone'])) {
+            return back()->withInput()->with('table-reservation-failure', $say('invalid_phone'));
+        }
+
+        if (filled($data['email'] ?? null) && Validator::make(['email' => $data['email']], ['email' => 'email:rfc,strict'])->fails()) {
+            return back()->withInput()->with('table-reservation-failure', $say('invalid_email'));
         }
 
         // Conectado a SHOOW: la petición llega a su panel de reservas.
@@ -684,5 +693,29 @@ class PagesController extends Controller
         }
 
         return back()->with('table-reservation-ok', $say('ok_mail'));
+    }
+
+    /**
+     * Teléfono de una reserva de mesa: solo cifras y los separadores habituales
+     * (+, espacios, guiones, puntos, paréntesis), de 9 a 15 cifras. Un número
+     * español sin prefijo debe empezar por 6, 7, 8 o 9.
+     */
+    private static function validReservationPhone(string $phone): bool
+    {
+        $phone = trim($phone);
+
+        if (preg_match('/^[0-9+\s\-.()]+$/', $phone) !== 1) {
+            return false;
+        }
+
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        if (strlen($digits) < 9 || strlen($digits) > 15) {
+            return false;
+        }
+
+        $international = str_starts_with($phone, '+') || str_starts_with($digits, '00');
+
+        return $international || strlen($digits) !== 9 || preg_match('/^[6-9]/', $digits) === 1;
     }
 }

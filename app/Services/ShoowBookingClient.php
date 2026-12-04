@@ -126,7 +126,7 @@ class ShoowBookingClient
                 return true;
             }
 
-            if ($response->status() === 422 && in_array($response->json('error'), ['party_too_large', 'too_soon', 'too_far'], true)) {
+            if ($response->status() === 422 && in_array($response->json('error'), ['party_too_large', 'too_soon', 'too_far', 'invalid_phone', 'invalid_email'], true)) {
                 $this->rejection = ['reason' => $response->json('error'), 'limits' => (array) $response->json('limits', [])];
 
                 return false;
