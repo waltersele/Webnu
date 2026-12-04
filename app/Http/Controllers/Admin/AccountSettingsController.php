@@ -109,6 +109,11 @@ class AccountSettingsController extends Controller
             abort(403, 'Las cuentas superadmin deben contactar con soporte para eliminarse.');
         }
 
+        // Un administrador que ha entrado como el usuario no puede borrar su cuenta.
+        if ($request->session()->has('impersonator_id')) {
+            abort(403, 'No se puede eliminar la cuenta mientras entras como el usuario.');
+        }
+
         $rules = [
             'confirm_email' => 'required|email',
         ];

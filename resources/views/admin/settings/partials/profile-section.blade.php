@@ -59,6 +59,12 @@
 </div>
 
 @endif
+@if (session()->has('impersonator_id'))
+{{-- Entrando como el usuario desde /panel: no se puede borrar su cuenta desde aquí. --}}
+<div class="alert alert-secondary mt-4 mb-0" id="eliminar-cuenta">
+    Estás viendo la cuenta como administrador. La eliminación de la cuenta solo la puede hacer el propio usuario.
+</div>
+@else
 <div class="card wn-settings-card border-danger mt-4" id="eliminar-cuenta">
     <div class="card-body p-4">
         <h2 class="wn-settings-section-title text-danger">Zona peligrosa</h2>
@@ -74,9 +80,11 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="confirm-email">Confirma tu email</label>
-                    <input type="email" class="form-control @error('confirm_email') is-invalid @enderror"
+                    {{-- type="text" para que el navegador no lo autorrellene con el email guardado. --}}
+                    <input type="text" inputmode="email" class="form-control @error('confirm_email') is-invalid @enderror"
                            id="confirm-email" name="confirm_email" value="{{ old('confirm_email') }}"
-                           placeholder="{{ $user->email }}" required autocomplete="off">
+                           placeholder="{{ $user->email }}" required autocomplete="off"
+                           autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore>
                     @error('confirm_email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -85,7 +93,8 @@
                     <div class="col-md-6">
                         <label class="form-label" for="delete-password">Contraseña actual</label>
                         <input type="password" class="form-control @error('password') is-invalid @enderror"
-                               id="delete-password" name="password" required autocomplete="current-password">
+                               id="delete-password" name="password" required autocomplete="new-password"
+                               data-lpignore="true" data-1p-ignore>
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -97,4 +106,4 @@
         </form>
     </div>
 </div>
-
+@endif

@@ -76,17 +76,13 @@
 
             <article class="wn-plan-card wn-plan-card--upgrade" aria-label="Plan {{ $upgrade['title'] ?? '' }}">
 
-                @if (!empty($upgrade['badge']))
-
-                    <span class="wn-plan-card__ribbon">{{ $upgrade['badge'] }}</span>
-
-                @endif
-
-
-
                 <div class="wn-plan-card__split">
 
-                    <div class="wn-plan-card__atelier" aria-hidden="true">
+                    <div class="wn-plan-card__atelier">
+
+                        @if (!empty($upgrade['badge']))
+                            <span class="wn-plan-card__ribbon">{{ $upgrade['badge'] }}</span>
+                        @endif
 
                         <p class="wn-plan-card__atelier-caps">{{ $upgrade['label_caps'] ?? 'Mejora tu carta' }}</p>
 
@@ -95,6 +91,7 @@
                         @if (!empty($upgrade['price_label']))
 
                             <p class="wn-plan-card__atelier-price">{{ $upgrade['price_label'] }}</p>
+                            <p class="wn-plan-card__atelier-tax">sin IVA</p>
 
                         @endif
 
@@ -108,7 +105,7 @@
 
                             @foreach ($upgrade['items'] ?? [] as $item)
 
-                                <li class="wn-plan-card__row is-included">
+                                <li class="wn-plan-card__row is-included{{ str_ends_with($item['label'] ?? '', ':') ? ' is-lead' : '' }}">
 
                                     <span class="wn-plan-card__mark" aria-hidden="true">
 
@@ -151,15 +148,21 @@
                                     @csrf
                                     <input type="hidden" name="plan" value="{{ $cta['checkout'] }}">
                                     <button type="submit" class="wn-plan-card__cta">
-                                        {{ $cta['label'] ?? 'Mejorar ahora' }} · mensual
+                                        {{ $cta['label'] ?? 'Mejorar ahora' }}
                                         <i class="ri-arrow-right-line" aria-hidden="true"></i>
                                     </button>
                                 </form>
+                                @php $yearlyLabel = !empty($cta['checkout_yearly']) ? config('billing.display.' . $cta['checkout_yearly']) : null; @endphp
                                 @if (!empty($cta['checkout_yearly']))
-                                    <form method="POST" action="{{ route('admin.billing.checkout') }}" class="m-0 mt-2">
+                                    <form method="POST" action="{{ route('admin.billing.checkout') }}" class="m-0">
                                         @csrf
                                         <input type="hidden" name="plan" value="{{ $cta['checkout_yearly'] }}">
-                                        <button type="submit" class="btn btn-link btn-sm p-0">Pagar anual{{ config('billing.display.' . $cta['checkout_yearly']) ? ' · ' . config('billing.display.' . $cta['checkout_yearly']) : '' }}</button>
+                                        <button type="submit" class="wn-plan-card__yearly">
+                                            O paga al año{{ $yearlyLabel ? ' · ' . str_replace(' · sin IVA', '', $yearlyLabel) : '' }}
+                                            @if (!empty($cta['yearly_saving']))
+                                                <span class="wn-plan-card__saving">{{ $cta['yearly_saving'] }}</span>
+                                            @endif
+                                        </button>
                                     </form>
                                 @endif
                             @elseif (!empty($cta['href']))
@@ -198,7 +201,7 @@
 
             <h2 class="wn-plan-miss__title" id="wn-plan-miss-title">{{ $bento['title'] ?? 'Funciones que estás perdiendo' }}</h2>
 
-            <p class="wn-plan-miss__lead">Toca una función para ver cómo encaja en tu plan.</p>
+            <p class="wn-plan-miss__lead">Toca una función para ver qué incluye.</p>
 
 
 
@@ -244,7 +247,7 @@
 
                                     <i class="ri-lock-unlock-line" aria-hidden="true"></i>
 
-                                    Ver en Pro
+                                    {{ $it['unlock'] ?? 'Ver planes' }}
 
                                 </span>
 
@@ -270,11 +273,6 @@
 
 
 
-    <p class="wn-plan-pricing-hint text-muted small mt-2 mb-0">
-
-        Ejemplos sin IVA: Plus solo <strong>19,90 €</strong> · Pro + 2 pantallas <strong>25,90 €</strong> · Plus + 2 pantallas <strong>27,90 €</strong>.
-
-    </p>
 
 </div>
 

@@ -114,12 +114,19 @@ return [
             'perks' => ['Listo para impresión', 'Misma carta que el QR'],
             'cta' => 'Desbloquear PDF con Pro',
         ],
+        'assistant' => [
+            'price_tier' => 'pro',
+            'title' => 'Asistente IA',
+            'body' => 'Conecta Webnu a ChatGPT, Claude o Gemini y pide los cambios con tus palabras: precios, platos o alérgenos. Nada se publica hasta que lo apruebas.',
+            'perks' => ['ChatGPT, Claude o Gemini', 'Tú apruebas cada cambio'],
+            'cta' => 'Activar el asistente con Pro',
+        ],
         'tvpik' => [
             'price_tier' => 'plus',
             'title' => 'TVPik — carta en pantallas',
-            'body' => 'Lleva tu carta Webnu a las TVs del local: menú y promos siempre actualizados.',
-            'perks' => ['1 pantalla en Plus', 'Más pantallas en Pro'],
-            'cta' => 'Activar TVPik con Plus',
+            'body' => 'Estamos preparando TVPik para llevar tu carta Webnu a las TVs del local.',
+            'perks' => ['Próximamente', 'Llegará primero al plan Plus'],
+            'cta' => 'Ver el plan Plus',
         ],
     ],
 

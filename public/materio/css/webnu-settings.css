@@ -190,8 +190,10 @@
   color: var(--wn-orange, #fd651e);
 }
 
-.wn-plan-pricing-hint {
-  line-height: 1.5;
+.wn-plan-card__atelier-tax {
+  margin: 0.1rem 0 0;
+  font-size: 0.6875rem;
+  color: var(--wn-text-muted, #64748b);
 }
 
 .wn-plan-card {
@@ -216,10 +218,8 @@
 }
 
 .wn-plan-card__ribbon {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  z-index: 2;
+  align-self: flex-start;
+  margin-bottom: 0.6rem;
   padding: 0.28rem 0.6rem;
   border-radius: 999px;
   font-size: 0.625rem;
@@ -273,7 +273,7 @@
 .wn-plan-card__atelier {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   padding: 1.1rem 1rem;
   background: #f6f2eb;
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
@@ -303,6 +303,7 @@
   padding: 0;
   display: grid;
   gap: 0.45rem;
+  align-content: start;
   flex: 1;
 }
 
@@ -368,6 +369,48 @@
   background: var(--wn-orange, #fd651e);
   box-shadow: 0 6px 16px rgba(253, 101, 30, 0.28);
   transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.wn-plan-card__yearly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: var(--wn-radius-input, 10px);
+  background: transparent;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--wn-text, #0f172a);
+  cursor: pointer;
+}
+
+.wn-plan-card__yearly:hover,
+.wn-plan-card__yearly:focus-visible {
+  border-color: rgba(253, 101, 30, 0.45);
+  color: var(--wn-orange-dark, #a73a00);
+}
+
+.wn-plan-card__saving {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #166534;
+  background: #dcfce7;
+}
+
+.wn-plan-card__row.is-lead {
+  font-weight: 700;
+}
+
+.wn-plan-card__row.is-lead .wn-plan-card__mark {
+  visibility: hidden;
 }
 
 .wn-plan-card__cta:hover,
@@ -437,9 +480,6 @@ button.wn-plan-miss__tile {
   transform: translateY(-2px);
 }
 
-.wn-plan-miss__tile.is-unlocked {
-  opacity: 0.55;
-}
 
 .wn-plan-miss__viewport {
   display: flex;
