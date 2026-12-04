@@ -335,4 +335,65 @@ class ShoowTableReservationTest extends TestCase
         $this->assertMatchesRegularExpression('/name="form_id" value="[0-9a-f-]{36}"/', $html);
         $this->assertMatchesRegularExpression('/name="party_size"[^>]*required/', $html);
     }
+
+    public function test_invalid_phone_is_refused_in_the_guest_language_and_keeps_the_form(): void
+    {
+        Mail::fake();
+        Http::fake();
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        foreach (['6123', '512345678', 'llámame', '+34 612 345 678 901 234'] as $phone) {
+            $this->post(route('table_reservation'), $this->form($company, ['phone' => $phone, 'locale' => 'en']))
+                ->assertSessionHas('table-reservation-failure', 'Check the phone number: enter the full number, for example +44 7911 123456.')
+                ->assertSessionHasInput('name', 'Pedro Sanz');
+        }
+
+        Http::assertNothingSent();
+        Mail::assertNothingSent();
+    }
+
+    public function test_common_phone_formats_are_accepted(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'pending'], 201)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        foreach (['612 345 678', '+34 612-345-678', '0034612345678', '+33 6 12 34 56 78', '(+44) 7911.123456'] as $phone) {
+            $this->post(route('table_reservation'), $this->form($company, ['phone' => $phone]))
+                ->assertSessionHas('table-reservation-ok');
+        }
+    }
+
+    public function test_email_is_checked_only_when_given(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'pending'], 201)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->post(route('table_reservation'), $this->form($company, ['email' => 'pedro@', 'locale' => 'es']))
+            ->assertSessionHas('table-reservation-failure', 'Revisa el email: no parece una dirección válida.');
+
+        $this->post(route('table_reservation'), $this->form($company, ['email' => null]))
+            ->assertSessionHas('table-reservation-ok');
+    }
+
+    public function test_shoow_phone_rejection_is_shown_and_not_sent_by_email(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['error' => 'invalid_phone'], 422)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->post(route('table_reservation'), $this->form($company, ['locale' => 'fr']))
+            ->assertSessionHas('table-reservation-failure', 'Vérifiez le téléphone : saisissez le numéro complet, par exemple +33 6 12 34 56 78.');
+
+        Mail::assertNothingSent();
+    }
 }

@@ -70,16 +70,17 @@
         </div>
     @endif
     <label>{{ $wnRes('phone') }}
-        <input type="tel" name="phone" autocomplete="tel" required>
+        {{-- Cifras y separadores habituales; el servidor comprueba de 9 a 15 cifras. --}}
+        <input type="tel" name="phone" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s\(\)\.\-]{9,25}" maxlength="25" value="{{ old('phone') }}" data-wn-res-invalid="{{ $wnRes('invalid_phone') }}">
     </label>
     <label>{{ $wnRes('name') }}
-        <input type="text" name="name" autocomplete="name" required>
+        <input type="text" name="name" autocomplete="name" required value="{{ old('name') }}">
     </label>
     <label>{{ $wnRes('email') }}
-        <input type="email" name="email" autocomplete="email">
+        <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" data-wn-res-invalid="{{ $wnRes('invalid_email') }}">
     </label>
     <label>{{ $wnRes('notes') }}
-        <textarea name="notes" maxlength="1000"></textarea>
+        <textarea name="notes" maxlength="1000">{{ old('notes') }}</textarea>
     </label>
     <button type="submit" class="wn-res-send" data-wn-res-send>{{ $wnRes('send') }}</button>
 </form>
@@ -88,6 +89,16 @@
 (function () {
     var form = document.getElementById('wn-res-form');
     if (!form) { return; }
+
+    // Teléfono y email (si lo rellena): el aviso del navegador en el idioma de la carta.
+    form.querySelectorAll('[data-wn-res-invalid]').forEach(function (input) {
+        input.addEventListener('invalid', function () {
+            if (input.validity.patternMismatch || input.validity.typeMismatch) {
+                input.setCustomValidity(input.getAttribute('data-wn-res-invalid'));
+            }
+        });
+        input.addEventListener('input', function () { input.setCustomValidity(''); });
+    });
 @if($wnResLive)
 
     // Horas libres desde SHOOW. Si no responde, se queda el campo de hora libre.
