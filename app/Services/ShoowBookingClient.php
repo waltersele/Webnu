@@ -108,7 +108,8 @@ class ShoowBookingClient
                     'source' => 'webnu',
                     // Idioma de la carta en la que pidió: SHOOW le escribe en ese idioma si lo tiene.
                     'locale' => filled($data['locale'] ?? null) ? substr((string) $data['locale'], 0, 5) : null,
-                    'marketing_opt_out' => ! empty($data['marketing_opt_out']) ? true : null,
+                    // Siempre true o false: la carta muestra la casilla, y así SHOOW sabe que se ofreció la baja.
+                    'marketing_opt_out' => ! empty($data['marketing_opt_out']),
                     'external_id' => 'webnu-'.(filled($data['form_id'] ?? null) ? $data['form_id'] : Str::uuid()),
                 ], fn ($value) => $value !== null && $value !== ''));
 

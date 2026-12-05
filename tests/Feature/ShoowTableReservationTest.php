@@ -73,7 +73,7 @@ class ShoowTableReservationTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_marketing_opt_out_is_sent_to_shoow_only_when_ticked(): void
+    public function test_marketing_opt_out_is_always_sent_to_shoow_as_true_or_false(): void
     {
         Mail::fake();
         Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'pending'], 201)]);
@@ -86,7 +86,7 @@ class ShoowTableReservationTest extends TestCase
 
         $sent = Http::recorded()->map(fn ($pair) => $pair[0]->data())->values();
         $this->assertTrue($sent[0]['marketing_opt_out']);
-        $this->assertArrayNotHasKey('marketing_opt_out', $sent[1]);
+        $this->assertFalse($sent[1]['marketing_opt_out']);
     }
 
     public function test_reservation_form_shows_the_marketing_box_in_the_guest_language(): void
