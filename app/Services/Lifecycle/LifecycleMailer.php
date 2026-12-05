@@ -279,7 +279,8 @@ class LifecycleMailer
             }
         }
 
-        if (! empty($flags['tvpik']) && ! $this->alreadySent($user, self::KEY_NUDGE_TVPIK)) {
+        // TVPik está «próximamente»: no se anuncia por correo hasta que funcione (config plans.tvpik_available).
+        if (config('plans.tvpik_available', false) && ! empty($flags['tvpik']) && ! $this->alreadySent($user, self::KEY_NUDGE_TVPIK)) {
             $connected = false;
             if (Schema::hasTable('tvpik_screens')) {
                 $connected = \DB::table('tvpik_screens')->where('user_id', $user->id)->exists();

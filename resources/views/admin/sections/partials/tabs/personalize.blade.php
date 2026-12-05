@@ -136,8 +136,8 @@
     <div class="row g-3">
         <div class="col-lg-6">
             <div class="wn-personalize-card h-100 d-flex flex-column">
-                <h6 class="mb-1"><i class="ti ti-device-tv text-primary me-1"></i> Pantallas TV (TVPik)</h6>
-                <p class="text-muted small mb-3">Publica tu carta en pantallas dentro del local.</p>
+                <h6 class="mb-1"><i class="ti ti-device-tv text-primary me-1"></i> Pantallas TV (TVPik)@unless($canTvpik) <span class="badge bg-label-warning ms-1">Próximamente</span>@endunless</h6>
+                <p class="text-muted small mb-3">{{ $canTvpik ? 'Publica tu carta en pantallas dentro del local.' : 'Estamos preparando TVPik: tu carta en las pantallas del local. Llegará primero al plan Plus.' }}</p>
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-auto">
                     <div>
                         @if($canTvpik && $tvpikLinksCount > 0)
@@ -145,7 +145,7 @@
                             <span class="text-muted small">vinculadas a esta carta</span>
                         @else
                             <strong class="d-block">Sin pantallas vinculadas</strong>
-                            <span class="text-muted small">Publica esta carta en TV</span>
+                            <span class="text-muted small">{{ $canTvpik ? 'Publica esta carta en TV' : 'Aún no disponible' }}</span>
                         @endif
                     </div>
                     <div class="d-flex gap-2">

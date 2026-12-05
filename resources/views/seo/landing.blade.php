@@ -99,7 +99,7 @@
             <div class="p-6 md:p-8 rounded-2xl border border-border-subtle">
                 <h3 class="font-headline text-headline-md">Plus</h3>
                 <p class="font-headline text-headline-xl mt-2">19,90 € <span class="text-body-md text-text-muted">/mes</span></p>
-                <p class="text-text-muted mt-2">Todo lo de Pro, idiomas y cartas sin límite y tu carta en una pantalla TV del local.</p>
+                <p class="text-text-muted mt-2">Todo lo de Pro, idiomas y cartas sin límite y, próximamente, tu carta en una pantalla TV del local.</p>
             </div>
         </div>
         <p class="text-label-sm text-text-muted mt-4">Precios sin IVA. Sin permanencia.</p>

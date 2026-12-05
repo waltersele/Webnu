@@ -6,8 +6,8 @@ return [
     'cover' => [
         'title' => 'Your digital menu, always up to date',
         'title_short' => 'Your digital menu',
-        'lead' => 'Manage menus, QR codes, TVPik screens and orders from a dashboard built for hospitality.',
-        'features' => ['QR codes ready to print', 'Your menu on in-venue screens with TVPik', 'Unlimited real-time changes'],
+        'lead' => 'Manage menus and QR codes from a dashboard built for hospitality.',
+        'features' => ['QR codes ready to print', 'The 14 allergens on every dish', 'Unlimited real-time changes'],
     ],
     'email' => 'Email',
     'email_placeholder' => 'you@restaurant.com',

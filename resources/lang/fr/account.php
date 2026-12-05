@@ -6,8 +6,8 @@ return [
     'cover' => [
         'title' => 'Votre carte digitale, toujours à jour',
         'title_short' => 'Votre carte digitale',
-        'lead' => 'Gérez cartes, QR codes, écrans TVPik et commandes depuis un espace pensé pour la restauration.',
-        'features' => ['QR codes prêts à imprimer', 'Votre carte sur les écrans de l’établissement avec TVPik', 'Modifications illimitées en temps réel'],
+        'lead' => 'Gérez cartes, menus et QR codes depuis un espace pensé pour la restauration.',
+        'features' => ['QR codes prêts à imprimer', 'Les 14 allergènes sur chaque plat', 'Modifications illimitées en temps réel'],
     ],
     'email' => 'E-mail',
     'email_placeholder' => 'vous@restaurant.fr',

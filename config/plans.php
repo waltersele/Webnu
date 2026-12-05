@@ -8,6 +8,9 @@ return [
     'trial_days' => (int) env('PLANS_TRIAL_DAYS', 14),
     'trial_tier' => 'pro',
 
+    // TVPik (carta en pantallas) está «próximamente». Mientras sea false, el panel lo muestra así y no se anuncia por correo.
+    'tvpik_available' => (bool) env('TVPIK_AVAILABLE', false),
+
     /*
     | Plantillas de carta QR incluidas en Free (el resto requiere Pro o superior).
     */
