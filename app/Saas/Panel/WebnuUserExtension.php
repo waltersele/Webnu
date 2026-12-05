@@ -114,6 +114,11 @@ class WebnuUserExtension extends ResourceExtension
                     ->state(fn (User $record): string => $record->getRoleNames()->implode(', ') ?: '—'),
                 TextEntry::make('webnu_onboarding')->label('Onboarding')
                     ->state(fn (User $record): string => $record->onboarding_completed_at ? 'Completado' : 'Paso ' . (int) $record->onboarding_step),
+                TextEntry::make('webnu_menus')->label('Cartas')->columnSpanFull()->html()
+                    ->state(fn (User $record): string => $record->companies()->orderBy('id')->get()
+                        ->map(fn ($c) => '<a href="' . e($c->publicUrl()) . '" target="_blank" rel="noopener" class="text-primary-600 underline">'
+                            . e($c->name) . ' · ' . e($c->publicPath()) . '</a>' . ($c->enabled ? '' : ' <span class="text-gray-500">(no publicada)</span>'))
+                        ->implode('<br>') ?: 'Sin cartas'),
             ]),
             Section::make('Webnu · plan y facturación')->columns(3)->columnSpanFull()->schema([
                 TextEntry::make('webnu_plan_summary')->label('Plan')
@@ -153,6 +158,14 @@ class WebnuUserExtension extends ResourceExtension
         };
 
         return [
+            // Abre la carta pública del usuario (la primera; el resto, en «Webnu · cuenta → Cartas»).
+            Action::make('webnuViewMenu')
+                ->label('Ver carta')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->visible(fn (User $record): bool => $record->companies()->exists())
+                ->url(fn (User $record): ?string => optional($record->companies()->orderBy('id')->first())->publicUrl(), shouldOpenInNewTab: true),
+
             Action::make('webnuEditPlan')
                 ->label('Plan')
                 ->icon('heroicon-o-adjustments-horizontal')
