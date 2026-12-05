@@ -219,6 +219,7 @@ return [
         'email' => 'Email',
         'party_size' => 'Guests',
         'notes' => 'Notes',
+        'marketing_opt_out' => 'Does not want emails with news or offers.',
     ],
 
     'reset' => [

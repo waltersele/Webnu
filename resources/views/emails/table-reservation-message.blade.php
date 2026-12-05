@@ -13,3 +13,6 @@
 @if(!empty($notes))
 <p><b>{{ __('mail.reservation.notes') }}:</b> {{ $notes }}</p>
 @endif
+@if(!empty($marketing_opt_out))
+<p>{{ __('mail.reservation.marketing_opt_out') }}</p>
+@endif
