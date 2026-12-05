@@ -58,7 +58,7 @@ class MenuSyncService
             ];
         }
 
-        $sections = $this->menuService->sectionsForCompany($company);
+        $sections = $this->menuService->hideVideosUnlessPlanAllows($this->menuService->sectionsForCompany($company), $company);
 
         if ($onlyEnabled) {
             $sections = $sections->filter(function ($section) {
@@ -232,7 +232,9 @@ class MenuSyncService
             $query->where('enabled', true);
         }
 
-        return $query->get()->map(function (Product $product) {
+        $videos = $this->menuService->companyCanShowVideos($company);
+
+        return $query->get()->map(function (Product $product) use ($videos) {
             return [
                 'id' => $product->id,
                 'name' => $product->name,
@@ -240,7 +242,7 @@ class MenuSyncService
                 'price_unit' => $product->price_unit,
                 'price_portion' => $product->price_portion,
                 'image_url' => $product->image ? $this->assetUrl($product->image) : null,
-                'video_url' => $product->video ? $this->assetUrl($product->video) : null,
+                'video_url' => $videos && $product->video ? $this->assetUrl($product->video) : null,
             ];
         })->values()->all();
     }
