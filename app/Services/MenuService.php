@@ -63,6 +63,29 @@ class MenuService
         return $this->enrichMenuPresentation($sections, $company);
     }
 
+    /**
+     * Carta pública: los vídeos son de Pro. Si el plan del dueño no los incluye (p. ej. al acabar la prueba),
+     * no se muestran, pero no se borran: vuelven a verse en cuanto mejora el plan.
+     */
+    public function hideVideosUnlessPlanAllows(Collection $sections, Company $company): Collection
+    {
+        if (str_starts_with((string) $company->slug, 'demo') || ! $company->user) {
+            return $sections;
+        }
+        if (app(\App\Services\UserPlanService::class)->canUseVideos($company->user)) {
+            return $sections;
+        }
+
+        foreach ($sections as $section) {
+            foreach ($section->products as $product) {
+                $product->setAttribute('video', null);
+                $product->setAttribute('display_video', null);
+            }
+        }
+
+        return $sections;
+    }
+
     protected function shouldUseSampleMenu(Collection $sections, Company $company): bool
     {
         if (! request()->boolean('studio_preview') && ! request()->boolean('sales_demo')) {
