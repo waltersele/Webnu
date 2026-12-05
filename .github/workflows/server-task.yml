@@ -3,6 +3,7 @@
 # - backup-img: copia public/img en storage/backups/img-<fecha>.tar.gz (antes de cambios de esquema).
 # - trim-logos-dry-run: lista qué logos se recortarían, sin tocar nada.
 # - trim-logos: recorta el borde liso de los logos (guarda antes el original en negocios/originales/).
+# - media-check: solo lectura. Si hay ffmpeg (compresión de vídeos) y los límites de subida de PHP.
 # - disk-usage: solo lectura. Cuota de la cuenta y qué ocupa espacio (home, webs, copias).
 # - prune-backups-dry-run: lista qué copias antiguas de storage/backups se borrarían, sin tocar nada.
 # - prune-backups: borra copias de imágenes antiguas (img-*.tar.gz) de storage/backups del destino.
@@ -21,7 +22,7 @@ on:
       task:
         description: Tarea
         type: choice
-        options: [backup-img, trim-logos-dry-run, trim-logos, disk-usage, prune-backups-dry-run, prune-backups]
+        options: [backup-img, trim-logos-dry-run, trim-logos, disk-usage, media-check, prune-backups-dry-run, prune-backups]
         required: true
 
 concurrency:
@@ -93,6 +94,26 @@ jobs:
           HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
         run: |
           ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" "cd $SITE && php artisan webnu:trim-logos"
+
+      - name: Vídeos y subidas (solo lectura)
+        if: ${{ inputs.task == 'media-check' }}
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_TARGET }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$HOST" 'cd '"$SITE"'
+            echo "== ffmpeg"
+            for B in ffmpeg /usr/bin/ffmpeg /usr/local/bin/ffmpeg ~/bin/ffmpeg; do
+              if command -v "$B" >/dev/null 2>&1; then echo "$B: $("$B" -version 2>/dev/null | head -1)"; fi
+            done
+            command -v ffmpeg >/dev/null 2>&1 || echo "ffmpeg no está en el PATH"
+            echo "PRODUCT_FFMPEG_* en .env: $(grep -c "^PRODUCT_FFMPEG" .env 2>/dev/null || echo 0) líneas"
+            echo "== PHP (línea de comandos)"
+            php -v | head -1
+            php -r "foreach ([\"upload_max_filesize\",\"post_max_size\",\"max_execution_time\",\"memory_limit\"] as \$k) echo \$k, \" = \", ini_get(\$k), PHP_EOL;"
+            echo "== Ajustes de PHP para la web"
+            for F in public/.user.ini .user.ini ~/public_html/.user.ini public/php.ini; do [ -f "$F" ] && { echo "-- $F"; grep -Ei "upload_max|post_max|max_execution|memory_limit" "$F"; }; done
+            grep -Ei "php_value|upload_max|post_max|LimitRequestBody" public/.htaccess 2>/dev/null || echo "public/.htaccess sin límites de PHP"
+            echo "== Servidor web"; (curl -sI https://webnu.es 2>/dev/null | grep -i "^server:" || true)'
 
       - name: Espacio en disco (solo lectura)
         if: ${{ inputs.task == 'disk-usage' }}

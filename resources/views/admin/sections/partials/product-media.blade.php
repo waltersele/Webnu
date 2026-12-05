@@ -113,7 +113,7 @@
                         <label class="webnu-file-drop webnu-file-drop--panel" for="{{ $idPrefix }}-video">
                             <span class="webnu-file-drop__icon" aria-hidden="true"><i class="ri-film-line"></i></span>
                             <span class="webnu-file-drop__title">Subir o grabar vídeo</span>
-                            <span class="webnu-file-drop__hint">Webnu lo comprime a H.264 ligero (sin audio) para móvil y Smart TV.</span>
+                            <span class="webnu-file-drop__hint">Hasta {{ $maxSeconds }} segundos. Lo preparamos en tu móvil para que cargue rápido (sin sonido).</span>
                         </label>
                     </div>
 

@@ -286,6 +286,10 @@
         maxVideoSeconds: {{ config('product_media.max_video_seconds', 30) }}
     };
 </script>
+<script>
+    window.WebnuVideoShrink = { maxSeconds: {{ (int) config('product_media.max_video_seconds', 20) }}, maxKb: {{ (int) config('product_media.max_video_kb', 15360) }} };
+</script>
+<script src="{{ asset('js/webnu-video-shrink.js') }}?v={{ @filemtime(public_path('js/webnu-video-shrink.js')) }}"></script>
 <script src="{{ asset('adminlte/js/product-media.js') }}"></script>
 <script src="{{ asset('materio/js/webnu-daily-highlights.js') }}"></script>
 
