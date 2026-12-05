@@ -18,6 +18,8 @@
     .wn-res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .wn-res-form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
     .wn-res-form input,.wn-res-form textarea{min-height:44px;padding:8px 12px;border:1px solid #bbb;border-radius:10px;font:inherit;font-size:16px;font-weight:400;color:#111;background:#fff;box-sizing:border-box;width:100%}
+    .wn-res-form label.wn-res-check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;cursor:pointer}
+    .wn-res-form label.wn-res-check input{width:20px;height:20px;min-height:0;margin:2px 0 0;padding:0;flex:none}
     .wn-res-form textarea{min-height:72px;resize:vertical}
     .wn-res-form [hidden]{display:none!important}
     .wn-res-times{display:flex;flex-wrap:wrap;gap:8px}
@@ -81,6 +83,10 @@
     </label>
     <label>{{ $wnRes('notes') }}
         <textarea name="notes" maxlength="1000">{{ old('notes') }}</textarea>
+    </label>
+    <label class="wn-res-check">
+        <input type="checkbox" name="marketing_opt_out" value="1" @checked(old('marketing_opt_out'))>
+        <span>{{ $wnRes('marketing_opt_out') }}</span>
     </label>
     <button type="submit" class="wn-res-send" data-wn-res-send>{{ $wnRes('send') }}</button>
 </form>

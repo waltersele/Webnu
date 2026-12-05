@@ -621,6 +621,8 @@ class PagesController extends Controller
             'party_size' => 'required|integer|min:1|max:500',
             'notes' => 'nullable|string|max:1000',
             'locale' => 'nullable|string|max:10',
+            // El comensal no quiere emails del restaurante con novedades u ofertas.
+            'marketing_opt_out' => 'nullable|boolean',
             // Uno por formulario: si el comensal pulsa dos veces o reintenta, SHOOW no duplica la reserva.
             'form_id' => 'nullable|uuid',
         ]);
@@ -677,7 +679,7 @@ class PagesController extends Controller
 
         try {
             // El aviso va al restaurante: en el idioma del dueño, no en el del comensal.
-            $this->withLocale($company->user?->preferredLocale() ?? 'es', fn () => Mail::send('emails.table-reservation-message', [...$data, 'email' => $data['email'] ?? '', 'hour' => $data['hour'] ?? '', 'party_size' => $data['party_size'] ?? null, 'notes' => $data['notes'] ?? null, 'company_email' => $company->email], function ($message) use ($data, $company) {
+            $this->withLocale($company->user?->preferredLocale() ?? 'es', fn () => Mail::send('emails.table-reservation-message', [...$data, 'email' => $data['email'] ?? '', 'hour' => $data['hour'] ?? '', 'party_size' => $data['party_size'] ?? null, 'notes' => $data['notes'] ?? null, 'marketing_opt_out' => ! empty($data['marketing_opt_out']), 'company_email' => $company->email], function ($message) use ($data, $company) {
                 $message->from(PlatformSetting::mailFromAddress(), PlatformSetting::mailFromName())
                     ->to($company->email)
                     ->subject(__('mail.subjects.table_reservation'));

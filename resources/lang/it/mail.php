@@ -219,6 +219,7 @@ return [
         'email' => 'Email',
         'party_size' => 'Persone',
         'notes' => 'Note',
+        'marketing_opt_out' => 'Non vuole ricevere email con novità o offerte.',
     ],
 
     'reset' => [

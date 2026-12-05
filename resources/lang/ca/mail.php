@@ -219,6 +219,7 @@ return [
         'email' => 'Correu electrònic',
         'party_size' => 'Persones',
         'notes' => 'Notes',
+        'marketing_opt_out' => 'No vol rebre correus amb novetats o ofertes.',
     ],
 
     'reset' => [

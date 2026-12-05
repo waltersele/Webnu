@@ -73,6 +73,32 @@ class ShoowTableReservationTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_marketing_opt_out_is_sent_to_shoow_only_when_ticked(): void
+    {
+        Mail::fake();
+        Http::fake(['shoow.app/*' => Http::response(['id' => 'x', 'status' => 'pending'], 201)]);
+        $company = $this->company();
+        $company->shoow_api_key = 'sk_test_1234567890abc';
+        $company->save();
+
+        $this->post(route('table_reservation'), $this->form($company, ['marketing_opt_out' => '1', 'form_id' => (string) \Illuminate\Support\Str::uuid()]));
+        $this->post(route('table_reservation'), $this->form($company, ['form_id' => (string) \Illuminate\Support\Str::uuid()]));
+
+        $sent = Http::recorded()->map(fn ($pair) => $pair[0]->data())->values();
+        $this->assertTrue($sent[0]['marketing_opt_out']);
+        $this->assertArrayNotHasKey('marketing_opt_out', $sent[1]);
+    }
+
+    public function test_reservation_form_shows_the_marketing_box_in_the_guest_language(): void
+    {
+        $company = $this->company(['default_locale' => 'fr']);
+
+        $this->get(route('public.company.reservation', ['companySlug' => $company->slug]))
+            ->assertOk()
+            ->assertSee('name="marketing_opt_out"', false)
+            ->assertSee('Je ne veux pas recevoir', false);
+    }
+
     public function test_shoow_failure_falls_back_to_the_email(): void
     {
         Http::fake(['shoow.app/*' => Http::response(['error' => 'x'], 500)]);
