@@ -46,6 +46,17 @@
     </div>
 @endif
 
+@if (($hiddenVideos ?? 0) > 0)
+    <div class="alert alert-warning d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3" data-wn-hidden-videos>
+        <span style="color:#4a3500">
+            <i class="ri ri-video-off-line me-1" aria-hidden="true"></i>
+            <strong>{{ $hiddenVideos === 1 ? 'Tienes 1 plato con vídeo' : 'Tienes ' . $hiddenVideos . ' platos con vídeo' }}</strong>
+            que tus clientes no ven: los vídeos son de Pro. Están guardados y vuelven a verse en cuanto mejoras tu plan.
+        </span>
+        <a href="{{ route('admin.settings', ['tab' => 'plan']) }}" class="btn btn-warning btn-sm text-nowrap" style="text-transform:none">Recuperar mis vídeos con Pro</a>
+    </div>
+@endif
+
 @if (! empty($firstDish))
     @include('admin.sections.partials.first-dish-nudge', ['firstDish' => $firstDish])
 @endif

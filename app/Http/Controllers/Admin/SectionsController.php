@@ -35,9 +35,22 @@ class SectionsController extends Controller
 
         return view('admin.sections.index', array_merge(
             compact('sections', 'allergens', 'company'),
+            ['hiddenVideos' => $this->hiddenVideosCount($company, $plans)],
             ['firstDish' => $this->firstDishNudge($company, $sections, $plans)],
             $studio
         ));
+    }
+
+    /** Platos con vídeo guardado que la carta pública no enseña porque el plan no incluye vídeos. */
+    protected function hiddenVideosCount(\App\Company $company, UserPlanService $plans): int
+    {
+        $user = auth()->user();
+        if (! $user || $plans->canUseVideos($user)) {
+            return 0;
+        }
+
+        return \App\Product::whereIn('section_id', $company->sections()->select('id'))
+            ->whereNotNull('video')->where('video', '!=', '')->count();
     }
 
     public const FIRST_DISH_COOKIE = 'wn_first_dish_closed';

@@ -217,7 +217,7 @@ class PagesController extends Controller
         if ($company->menu_type == 1) {
             $company = $menuService->applyStudioPreview($company, request());
             $menuLocale = $menuService->resolveMenuLocale($request, $company);
-            $sections = $menuService->sectionsForCompany($company, $menuLocale);
+            $sections = $menuService->hideVideosUnlessPlanAllows($menuService->sectionsForCompany($company, $menuLocale), $company);
             $viewName = $menuService->themeViewName($company);
             $menuLocaleService = app(\App\Services\MenuLocaleService::class);
             $dailyHighlights = $menuService->dailyHighlightsForCompany($company, $menuLocale);
