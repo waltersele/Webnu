@@ -69,10 +69,7 @@ class MenuService
      */
     public function hideVideosUnlessPlanAllows(Collection $sections, Company $company): Collection
     {
-        if (str_starts_with((string) $company->slug, 'demo') || ! $company->user) {
-            return $sections;
-        }
-        if (app(\App\Services\UserPlanService::class)->canUseVideos($company->user)) {
+        if ($this->companyCanShowVideos($company)) {
             return $sections;
         }
 
@@ -84,6 +81,25 @@ class MenuService
         }
 
         return $sections;
+    }
+
+    /** Carta pública, TV y sincronización: ¿puede enseñar vídeos esta carta? Las cartas demo, siempre. */
+    public function companyCanShowVideos(Company $company): bool
+    {
+        if ($this->isDemoCompany($company) || ! $company->user) {
+            return true;
+        }
+
+        return app(\App\Services\UserPlanService::class)->canUseVideos($company->user);
+    }
+
+    /** Solo las cartas demo de Webnu (no cualquier slug que empiece por «demo», p. ej. «demoledora-bar»). */
+    public function isDemoCompany(Company $company): bool
+    {
+        static $slugs = null;
+        $slugs ??= array_column(app(\App\Services\Demo\DemoCompanyDataProvider::class)->companies(), 'slug');
+
+        return in_array((string) $company->slug, $slugs, true);
     }
 
     protected function shouldUseSampleMenu(Collection $sections, Company $company): bool

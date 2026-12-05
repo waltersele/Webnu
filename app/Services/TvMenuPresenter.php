@@ -17,7 +17,7 @@ class TvMenuPresenter
         string $locale,
         ?string $orientation = null
     ): array {
-        $sections = $menuService->sectionsForCompany($company, $locale)
+        $sections = $menuService->hideVideosUnlessPlanAllows($menuService->sectionsForCompany($company, $locale), $company)
             ->filter(function ($section) {
                 return (bool) $section->enabled;
             });

@@ -87,12 +87,18 @@
             v.preload = 'metadata';
             v.muted = true;
             var url = URL.createObjectURL(file);
-            v.onloadedmetadata = function () {
-                var d = v.duration;
+            var done = false;
+            function finish(d) {
+                if (done) return;
+                done = true;
+                clearTimeout(t);
                 URL.revokeObjectURL(url);
-                resolve(isFinite(d) ? d : null);
-            };
-            v.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+                resolve(d);
+            }
+            // Algunos navegadores (iOS) no cargan metadatos de un vídeo fuera del documento: no esperamos para siempre.
+            var t = setTimeout(function () { finish(null); }, 8000);
+            v.onloadedmetadata = function () { finish(isFinite(v.duration) ? v.duration : null); };
+            v.onerror = function () { finish(null); };
             v.src = url;
         });
     }
@@ -130,6 +136,10 @@
             function fail(err) {
                 if (finished) return;
                 finished = true;
+                if (recorder && recorder.state !== 'inactive') {
+                    recorder.onstop = null;
+                    try { recorder.stop(); } catch (e) {}
+                }
                 cleanup();
                 reject(err);
             }
@@ -184,12 +194,27 @@
                 recorder.onerror = function (e) { fail(e.error || new Error('error al grabar')); };
 
                 video.onended = stop;
-                recorder.start(1000);
+                function begin() {
+                    if (finished) return;
+                    // Grabamos cuando ya hay imagen: así el vídeo no empieza con fotogramas negros.
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    recorder.start(1000);
+                    draw();
+                }
                 var p = video.play();
-                if (p && p.catch) p.catch(fail);
-                draw();
-                // Red de seguridad por si el vídeo se queda parado.
-                timer = setTimeout(stop, (limit + 15) * 1000);
+                if (p && p.then) {
+                    p.then(begin, fail);
+                } else {
+                    begin();
+                }
+                // Red de seguridad: si el vídeo se queda parado (app en segundo plano), no subimos uno cortado.
+                timer = setTimeout(function () {
+                    if ((video.currentTime || 0) < limit - 1) {
+                        fail(new Error('el vídeo se quedó parado'));
+                    } else {
+                        stop();
+                    }
+                }, (limit + 15) * 1000);
             };
             video.src = url;
         });
@@ -235,6 +260,9 @@
                 out = null;
             }
             hideProgress();
+
+            // Si mientras tanto se cerró el formulario o se eligió otro archivo, no tocamos nada.
+            if (!input.isConnected || !input.files || input.files[0] !== file) return;
 
             if (out && out.size > 0 && out.size < file.size) {
                 if (out.size > MAX_BYTES) { tooBig(input, out); return; }

@@ -78,4 +78,32 @@ class VideosOnlyWithProTest extends TestCase
             ->get(route('admin.sections.index'))->assertOk()
             ->assertDontSee('data-wn-hidden-videos', false);
     }
+
+    public function test_la_tv_y_la_sincronizacion_tampoco_ensenan_el_video_sin_pro(): void
+    {
+        [, $c] = $this->setUpCarta(false);
+
+        $this->get('/tv/' . $c->slug . '/video')->assertOk()->assertDontSee('croquetas-video.mp4', false);
+
+        $payload = app(\App\Services\MenuSyncService::class)->menuPayload($c->fresh());
+        $this->assertStringNotContainsString('croquetas-video.mp4', json_encode($payload));
+    }
+
+    public function test_la_tv_ensena_el_video_con_pro(): void
+    {
+        [, $c] = $this->setUpCarta(true);
+
+        $this->get('/tv/' . $c->slug . '/video')->assertOk()->assertSee('croquetas-video.mp4', false);
+        $payload = app(\App\Services\MenuSyncService::class)->menuPayload($c->fresh());
+        $this->assertStringContainsString('croquetas-video.mp4', json_encode($payload));
+    }
+
+    public function test_un_slug_que_empieza_por_demo_no_se_salta_el_limite(): void
+    {
+        [, $c] = $this->setUpCarta(false);
+        $c->update(['slug' => 'demoledora-bar']);
+
+        $this->get($c->fresh()->publicUrl())->assertOk()->assertDontSee('croquetas-video.mp4', false);
+        $this->assertTrue(app(\App\Services\MenuService::class)->isDemoCompany(new Company(['slug' => 'demo-fuego'])));
+    }
 }
