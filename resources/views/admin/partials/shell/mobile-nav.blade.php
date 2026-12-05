@@ -159,7 +159,7 @@
                 <i class="ti ti-device-tv"></i>
                 <span class="flex-grow-1">Pantallas</span>
                 @if(! $canUseTvpik)
-                    <span class="wn-shell-offcanvas-badge">Plus</span>
+                    <span class="wn-shell-offcanvas-badge">Pronto</span>
                 @endif
             </a>
 

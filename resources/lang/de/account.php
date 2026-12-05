@@ -6,8 +6,8 @@ return [
     'cover' => [
         'title' => 'Deine digitale Speisekarte, immer aktuell',
         'title_short' => 'Deine digitale Speisekarte',
-        'lead' => 'Verwalte Karten, QR-Codes, TVPik-Bildschirme und Bestellungen in einem Dashboard für die Gastronomie.',
-        'features' => ['Druckfertige QR-Codes', 'Deine Karte auf den Bildschirmen im Lokal mit TVPik', 'Unbegrenzte Änderungen in Echtzeit'],
+        'lead' => 'Verwalte Karten, Menüs und QR-Codes in einem Dashboard für die Gastronomie.',
+        'features' => ['Druckfertige QR-Codes', 'Die 14 Allergene bei jedem Gericht', 'Unbegrenzte Änderungen in Echtzeit'],
     ],
     'email' => 'E-Mail',
     'email_placeholder' => 'du@restaurant.de',

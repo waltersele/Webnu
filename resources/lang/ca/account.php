@@ -6,8 +6,8 @@ return [
     'cover' => [
         'title' => 'La teva carta digital, sempre actualitzada',
         'title_short' => 'La teva carta digital',
-        'lead' => 'Gestiona cartes, QR, pantalles TVPik i comandes des d’un tauler pensat per a l’hostaleria.',
-        'features' => ['Codis QR a punt per imprimir', 'La carta a les pantalles del local amb TVPik', 'Canvis il·limitats en temps real'],
+        'lead' => 'Gestiona cartes, menús i QR des d’un tauler pensat per a l’hostaleria.',
+        'features' => ['Codis QR a punt per imprimir', 'Els 14 al·lèrgens a cada plat', 'Canvis il·limitats en temps real'],
     ],
     'email' => 'Correu electrònic',
     'email_placeholder' => 'tu@restaurant.cat',

@@ -200,14 +200,14 @@
     @else
         <a href="{{ route('admin.tvpik.index') }}"
            class="wn-shell-nav is-locked"
-           aria-label="Pantallas (disponible con Plus)"
-           title="Disponible con el plan Plus">
+           aria-label="Pantallas (próximamente)"
+           title="Próximamente: llegará primero al plan Plus">
             <span class="wn-shell-nav__icon">
                 <i class="ti ti-device-tv"></i>
                 <span class="wn-shell-nav__lock" aria-hidden="true"><i class="ti ti-lock"></i></span>
             </span>
             <span class="wn-shell-nav__label">Pantallas</span>
-            <span class="wn-shell-nav__badge">Plus</span>
+            <span class="wn-shell-nav__badge">Pronto</span>
         </a>
     @endif
 

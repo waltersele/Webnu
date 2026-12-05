@@ -44,6 +44,9 @@
             <span class="webnu-bottomnav__lock" aria-hidden="true"><i class="ti ti-lock"></i></span>
         @endif
         <span>Pantallas</span>
+        @if(! $canUseTvpik)
+            <span class="visually-hidden">(próximamente)</span>
+        @endif
     </a>
     <button type="button"
             class="webnu-bottomnav__item {{ $moreActive ? 'is-active' : '' }}"

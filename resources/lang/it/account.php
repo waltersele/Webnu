@@ -6,8 +6,8 @@ return [
     'cover' => [
         'title' => 'Il tuo menu digitale, sempre aggiornato',
         'title_short' => 'Il tuo menu digitale',
-        'lead' => 'Gestisci menu, QR code, schermi TVPik e ordini da un pannello pensato per la ristorazione.',
-        'features' => ['QR code pronti da stampare', 'Il menu sugli schermi del locale con TVPik', 'Modifiche illimitate in tempo reale'],
+        'lead' => 'Gestisci menu e QR code da un pannello pensato per la ristorazione.',
+        'features' => ['QR code pronti da stampare', 'I 14 allergeni su ogni piatto', 'Modifiche illimitate in tempo reale'],
     ],
     'email' => 'Email',
     'email_placeholder' => 'tu@ristorante.it',

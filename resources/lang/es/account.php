@@ -6,8 +6,8 @@ return [
     'cover' => [
         'title' => 'Tu carta digital, siempre actualizada',
         'title_short' => 'Tu carta digital',
-        'lead' => 'Gestiona menús, QR, pantallas TVPik y pedidos desde un panel pensado para hostelería.',
-        'features' => ['Códigos QR listos para imprimir', 'Carta en pantallas del local con TVPik', 'Cambios ilimitados en tiempo real'],
+        'lead' => 'Gestiona cartas, menús y QR desde un panel pensado para hostelería.',
+        'features' => ['Códigos QR listos para imprimir', 'Los 14 alérgenos en cada plato', 'Cambios ilimitados en tiempo real'],
     ],
     'email' => 'Email',
     'email_placeholder' => 'tu@restaurante.com',

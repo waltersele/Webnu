@@ -21,13 +21,13 @@
                         <i class="ti ti-device-tv"></i>
                     </div>
                     <div class="flex-grow-1">
-                        <h5 class="mb-1">Pantallas TV</h5>
+                        <h5 class="mb-1">Pantallas TV <span class="badge bg-label-warning ms-1" data-wn-tvpik-soon>Próximamente</span></h5>
                         <p class="text-muted mb-0 small">
-                            Muestra tu carta en cualquier TV del local. <strong>Plus 19,90 €</strong> = carta + 1 pantalla incluida; en <strong>Pro</strong>, TV desde 2 pantallas (ej. 25,90 €/mes total).
+                            Estamos preparando TVPik: tu carta en la TV del local, que se actualizará sola cuando cambies la carta. Llegará primero al plan Plus.
                         </p>
                     </div>
-                    <a href="{{ route('admin.settings') }}#plan" class="btn btn-primary flex-shrink-0">
-                        <i class="ti ti-crown me-1"></i> Ver planes
+                    <a href="{{ url('/') }}#tvpik" class="btn btn-outline-primary flex-shrink-0">
+                        <i class="ti ti-bell me-1"></i> Avísame cuando esté
                     </a>
                 </div>
             </div>

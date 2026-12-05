@@ -132,18 +132,23 @@
                     <i class="ti ti-device-tv"></i>
                 </div>
                 <div class="wn-dash-tvpik__text">
-                    <strong>Muestra tu carta en la TV con TVPik</strong>
-                    <span>Configuras aquí; en TVPik eliges carta y plantilla para cada pantalla</span>
+                    @if($canTvpik)
+                        <strong>Muestra tu carta en la TV con TVPik</strong>
+                        <span>Configuras aquí; en TVPik eliges carta y plantilla para cada pantalla</span>
+                    @else
+                        <strong>Próximamente: tu carta en la TV del local</strong>
+                        <span>Estamos preparando TVPik. Llegará primero al plan Plus.</span>
+                    @endif
                 </div>
             </div>
-            <span class="wn-dash-tvpik__badge">TVPik</span>
+            <span class="wn-dash-tvpik__badge">{{ $canTvpik ? 'TVPik' : 'Pronto' }}</span>
             @if($canTvpik)
                 <a href="{{ route('admin.tvpik.index') }}" class="wn-dash-tvpik__btn">
                     <i class="ti ti-plug"></i> Conectar TV
                 </a>
             @else
-                <a href="{{ $billingUrl }}" class="wn-dash-tvpik__btn">
-                    <i class="ti ti-arrow-up-circle"></i> Plan Plus
+                <a href="{{ url('/') }}#tvpik" class="wn-dash-tvpik__btn">
+                    <i class="ti ti-bell"></i> Avísame
                 </a>
             @endif
         </div>
