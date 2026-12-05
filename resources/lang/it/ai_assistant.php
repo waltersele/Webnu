@@ -47,7 +47,7 @@ return [
         'step_labels' => ['Prezzi', 'Piatto nuovo', 'Sezione nuova'],
         'allergens' => 'Glutine · Uova · Latte',
         'steps' => [
-            ['ask' => 'Aumenta tutti i caffè di 50 centesimi.', 'reply' => 'Ho preparato 3 modifiche di prezzo in Caffetteria. Ti aspettano in Proposte.'],
+            ['ask' => 'Aumenta tutti i caffè di 50 centesimi.', 'reply' => 'Ho preparato 3 modifiche di prezzo in Caffetteria. Le applico?'],
             ['ask' => 'Aggiungi crocchette di prosciutto agli Antipasti, 8,50 €, con glutine, uova e latte.', 'reply' => 'Piatto nuovo pronto, con i suoi allergeni. Manca solo la tua approvazione.'],
             ['ask' => 'Crea una sezione dolci con cheesecake e crème caramel.', 'reply' => 'Sezione «Dolci della casa» con 2 piatti, pronta da approvare.'],
         ],
@@ -56,7 +56,7 @@ return [
     'story' => [
         'title' => 'Tu lo chiedi. L’IA lo prepara. Tu lo approvi.',
         'lead' => 'Ecco come appare ogni richiesta sul tuo menu.',
-        'caption' => 'Nulla viene pubblicato finché non premi Approva nel tuo pannello.',
+        'caption' => 'Nulla viene pubblicato finché non dici «sì», in chat o nel tuo pannello.',
     ],
 
     'how' => [
@@ -64,7 +64,7 @@ return [
         'items' => [
             ['t' => 'Collega la tua IA', 'd' => 'Incolli l’indirizzo di Webnu in Claude, ChatGPT o Gemini, accedi con il tuo account e autorizzi. Un paio di minuti, nulla da installare.'],
             ['t' => 'Chiedi con parole tue', 'd' => 'Scrivi o detta cosa vuoi cambiare. L’IA legge il tuo menu e prepara la modifica esatta: prezzi, piatti, allergeni, sezioni o un menu nuovo.'],
-            ['t' => 'Approva con un clic', 'd' => 'Ogni modifica ti aspetta in Proposte, nel tuo pannello. La approvi o la scarti. Il menu e il QR code si aggiornano subito.'],
+            ['t' => 'Di’ «sì» ed è fatto', 'd' => 'L’IA ti mostra la modifica e ti chiede conferma. Rispondi «sì» in chat e il menu e il QR code si aggiornano subito. Se preferisci, la trovi anche in Proposte, nel tuo pannello.'],
         ],
     ],
 
@@ -88,7 +88,7 @@ return [
     'trust' => [
         'title' => 'Il tuo menu, sempre sotto il tuo controllo',
         'items' => [
-            ['t' => 'Solo bozze', 'd' => 'L’IA non cambia nulla da sola: crea proposte che tu approvi o scarti.'],
+            ['t' => 'Niente senza il tuo sì', 'd' => 'L’IA non cambia nulla da sola: ti mostra ogni modifica e la applica solo quando dici sì.'],
             ['t' => 'Solo i tuoi menu', 'd' => 'Vede i menu del tuo account e nient’altro. Né la tua password né i tuoi dati di pagamento.'],
             ['t' => 'Scollega quando vuoi', 'd' => 'Togli l’accesso dalle impostazioni del tuo assistente, con un clic.'],
         ],
@@ -97,7 +97,7 @@ return [
     'faq' => [
         'title' => 'Domande frequenti',
         'items' => [
-            ['q' => 'L’IA può cambiare il mio menu senza che io lo sappia?', 'a' => 'No. L’IA crea solo bozze. Ogni modifica compare nel tuo pannello, in Proposte, e si applica solo quando premi Approva.'],
+            ['q' => 'L’IA può cambiare il mio menu senza che io lo sappia?', 'a' => 'No. L’IA ti mostra ogni modifica e la applica solo quando le dici sì in chat o la approvi in Proposte, nel tuo pannello.'],
             ['q' => 'Che piano mi serve?', 'a' => 'L’assistente è incluso nei piani Pro e Plus di Webnu. Ti serve anche un account dell’assistente che usi (Claude, ChatGPT o Gemini), con il suo piano.'],
             ['q' => 'Quali dati vede l’IA?', 'a' => 'Solo i menu del tuo account: sezioni, piatti, prezzi e allergeni. Non vede la tua password né i dati di pagamento, e puoi scollegarla quando vuoi dall’assistente stesso.'],
             ['q' => 'Funziona con Gemini?', 'a' => 'Per ora Google permette di collegare server personalizzati nell’app web di Gemini solo agli account personali negli Stati Uniti. Altrove puoi usare Claude o ChatGPT.'],

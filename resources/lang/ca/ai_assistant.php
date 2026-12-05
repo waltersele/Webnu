@@ -47,7 +47,7 @@ return [
         'step_labels' => ['Preus', 'Plat nou', 'Secció nova'],
         'allergens' => 'Gluten · Ou · Lactis',
         'steps' => [
-            ['ask' => 'Apuja 50 cèntims tots els cafès.', 'reply' => 'He preparat 3 canvis de preu a Cafès. T’esperen a Propostes.'],
+            ['ask' => 'Apuja 50 cèntims tots els cafès.', 'reply' => 'He preparat 3 canvis de preu a Cafès. Els aplico?'],
             ['ask' => 'Afegeix croquetes de pernil a Entrants, 8,50 €, amb gluten, ou i lactis.', 'reply' => 'Plat nou a punt, amb els seus al·lèrgens. Només falta el teu vistiplau.'],
             ['ask' => 'Crea una secció de postres amb pastís de formatge i flam.', 'reply' => 'Secció «Postres casolanes» amb 2 plats, a punt per aprovar.'],
         ],
@@ -56,7 +56,7 @@ return [
     'story' => [
         'title' => 'Tu ho dius. La IA ho prepara. Tu ho aproves.',
         'lead' => 'Així es veu cada petició a la teva carta.',
-        'caption' => 'No es publica res fins que prems Acceptar al teu tauler.',
+        'caption' => 'No es publica res fins que dius «sí», al xat o al teu tauler.',
     ],
 
     'how' => [
@@ -64,7 +64,7 @@ return [
         'items' => [
             ['t' => 'Connecta la teva IA', 'd' => 'Enganxes l’adreça de Webnu a Claude, ChatGPT o Gemini, entres amb el teu compte i autoritzes. Un parell de minuts, sense instal·lar res.'],
             ['t' => 'Demana amb les teves paraules', 'd' => 'Escriu o dicta què vols canviar. La IA llegeix la teva carta i prepara el canvi exacte: preus, plats, al·lèrgens, seccions o una carta nova.'],
-            ['t' => 'Aprova amb un clic', 'd' => 'Cada canvi t’espera a Propostes, al teu tauler. L’acceptes o el descartes. La carta i el QR s’actualitzen al moment.'],
+            ['t' => 'Digues «sí» i llestos', 'd' => 'La IA t’ensenya el canvi i et pregunta. Digues-li «sí» al xat i la carta i el QR s’actualitzen al moment. Si ho prefereixes, també el tens a Propostes, al teu tauler.'],
         ],
     ],
 
@@ -88,7 +88,7 @@ return [
     'trust' => [
         'title' => 'La teva carta, sempre sota el teu control',
         'items' => [
-            ['t' => 'Només esborranys', 'd' => 'La IA no canvia res pel seu compte: crea propostes que tu acceptes o descartes.'],
+            ['t' => 'Res sense el teu sí', 'd' => 'La IA no canvia res pel seu compte: t’ensenya cada canvi i només l’aplica quan dius que sí.'],
             ['t' => 'Només les teves cartes', 'd' => 'Veu les cartes del teu compte i res més. Ni la teva contrasenya ni les teves dades de pagament.'],
             ['t' => 'Desconnecta quan vulguis', 'd' => 'Treus l’accés des de la configuració del teu assistent, amb un clic.'],
         ],
@@ -97,7 +97,7 @@ return [
     'faq' => [
         'title' => 'Preguntes freqüents',
         'items' => [
-            ['q' => 'La IA pot canviar la meva carta sense que jo ho sàpiga?', 'a' => 'No. La IA només crea esborranys. Cada canvi apareix al teu tauler, a Propostes, i només s’aplica quan prems Acceptar.'],
+            ['q' => 'La IA pot canviar la meva carta sense que jo ho sàpiga?', 'a' => 'No. La IA t’ensenya cada canvi i només l’aplica quan li dius que sí al xat o l’acceptes a Propostes, al teu tauler.'],
             ['q' => 'Quin pla necessito?', 'a' => 'L’assistent està inclòs als plans Pro i Plus de Webnu. A més necessites un compte a l’assistent que facis servir (Claude, ChatGPT o Gemini), amb el seu propi pla.'],
             ['q' => 'Quines dades veu la IA?', 'a' => 'Només les cartes del teu compte: seccions, plats, preus i al·lèrgens. No veu la teva contrasenya ni les dades de pagament, i la pots desconnectar quan vulguis des del mateix assistent.'],
             ['q' => 'Funciona amb Gemini?', 'a' => 'De moment Google només permet connectar servidors propis a la web de Gemini als comptes personals dels Estats Units. Des d’aquí pots fer servir Claude o ChatGPT.'],

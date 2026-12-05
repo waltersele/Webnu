@@ -160,4 +160,19 @@ class AiAssistantPagesTest extends TestCase
         $this->actingAs($user)->withCookie(AiAssistantController::BANNER_COOKIE, '1')
             ->get(route('admin.dashboard'))->assertOk()->assertDontSee('data-wn-ai-banner', false);
     }
+
+    public function test_la_pagina_publica_explica_que_se_acepta_diciendo_si_en_el_chat(): void
+    {
+        foreach (AiAssistantController::LOCALE_PATHS as $locale => $path) {
+            $this->get(url($path))->assertOk()
+                ->assertSeeText(__('ai_assistant.how.items.2.t', [], $locale))
+                ->assertSeeText(__('ai_assistant.trust.items.0.t', [], $locale))
+                ->assertSeeText(__('ai_assistant.faq.items.0.a', [], $locale));
+        }
+
+        $this->get('/asistente-ia')->assertOk()
+            ->assertSeeText('Di «sí» y listo')
+            ->assertDontSeeText('Solo borradores')
+            ->assertDontSeeText('pulsas Aceptar');
+    }
 }

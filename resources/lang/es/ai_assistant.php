@@ -47,7 +47,7 @@ return [
         'step_labels' => ['Precios', 'Plato nuevo', 'Sección nueva'],
         'allergens' => 'Gluten · Huevo · Lácteos',
         'steps' => [
-            ['ask' => 'Sube 50 céntimos todos los cafés.', 'reply' => 'He preparado 3 cambios de precio en Cafés. Te esperan en Propuestas.'],
+            ['ask' => 'Sube 50 céntimos todos los cafés.', 'reply' => 'He preparado 3 cambios de precio en Cafés. ¿Los aplico?'],
             ['ask' => 'Añade croquetas de jamón a Entrantes, 8,50 €, con gluten, huevo y lácteos.', 'reply' => 'Plato nuevo listo, con sus alérgenos. Falta tu visto bueno.'],
             ['ask' => 'Crea una sección de postres con tarta de queso y flan.', 'reply' => 'Sección «Postres caseros» con 2 platos, lista para aprobar.'],
         ],
@@ -56,7 +56,7 @@ return [
     'story' => [
         'title' => 'Tú lo dices. La IA lo prepara. Tú lo apruebas.',
         'lead' => 'Así se ve cada petición en tu carta. Baja despacio.',
-        'caption' => 'Nada se publica hasta que pulsas Aceptar en tu panel.',
+        'caption' => 'Nada se publica hasta que dices «sí», en el chat o en tu panel.',
     ],
 
     'how' => [
@@ -64,7 +64,7 @@ return [
         'items' => [
             ['t' => 'Conecta tu IA', 'd' => 'Pegas la dirección de Webnu en Claude, ChatGPT o Gemini, entras con tu cuenta y autorizas. Un par de minutos, sin instalar nada.'],
             ['t' => 'Pide en tus palabras', 'd' => 'Escribe o dicta lo que quieres cambiar. La IA lee tu carta y prepara el cambio exacto: precios, platos, alérgenos, secciones o una carta nueva.'],
-            ['t' => 'Aprueba con un clic', 'd' => 'Cada cambio te espera en Propuestas, en tu panel. Lo aceptas o lo descartas. Tu carta y tu QR se actualizan al momento.'],
+            ['t' => 'Di «sí» y listo', 'd' => 'La IA te enseña el cambio y te pregunta. Dile «sí» en el chat y tu carta y tu QR se actualizan al momento. Si lo prefieres, también lo tienes en Propuestas, en tu panel.'],
         ],
     ],
 
@@ -88,7 +88,7 @@ return [
     'trust' => [
         'title' => 'Tu carta, siempre bajo tu control',
         'items' => [
-            ['t' => 'Solo borradores', 'd' => 'La IA no cambia nada por su cuenta: crea propuestas que tú aceptas o descartas.'],
+            ['t' => 'Nada sin tu sí', 'd' => 'La IA no cambia nada por su cuenta: te enseña cada cambio y solo lo aplica cuando tú dices que sí.'],
             ['t' => 'Solo tus cartas', 'd' => 'Ve las cartas de tu cuenta y nada más. Ni tu contraseña ni tus datos de pago.'],
             ['t' => 'Desconecta cuando quieras', 'd' => 'Quitas el acceso desde los ajustes de tu asistente, en un clic.'],
         ],
@@ -97,7 +97,7 @@ return [
     'faq' => [
         'title' => 'Preguntas frecuentes',
         'items' => [
-            ['q' => '¿La IA puede cambiar mi carta sin que yo lo sepa?', 'a' => 'No. La IA solo crea borradores. Cada cambio aparece en tu panel, en Propuestas, y solo se aplica cuando tú pulsas Aceptar.'],
+            ['q' => '¿La IA puede cambiar mi carta sin que yo lo sepa?', 'a' => 'No. La IA te enseña cada cambio y solo lo aplica cuando tú le dices que sí en el chat o lo aceptas en Propuestas, en tu panel.'],
             ['q' => '¿Qué plan necesito?', 'a' => 'El asistente está incluido en los planes Pro y Plus de Webnu. Además necesitas una cuenta en el asistente que uses (Claude, ChatGPT o Gemini), con su propio plan.'],
             ['q' => '¿Qué datos ve la IA?', 'a' => 'Solo las cartas de tu cuenta: secciones, platos, precios y alérgenos. No ve tu contraseña ni tus datos de pago, y puedes desconectarla cuando quieras desde el propio asistente.'],
             ['q' => '¿Funciona con Gemini?', 'a' => 'Google solo permite por ahora conectar servidores propios en la web de Gemini para cuentas personales en Estados Unidos. Desde España puedes usar Claude o ChatGPT.'],
