@@ -132,7 +132,7 @@ return [
             'body' => 'Turn on extra languages and your customers will automatically see the menu in their language.',
         ],
         'videos' => [
-            'subject' => 'Dishes with video sell more',
+            'subject' => 'Show your dishes on video',
             'body' => 'Add a video or reel to your star dishes: customers see the dish before they order it.',
         ],
         'tvpik' => [

@@ -258,7 +258,7 @@ return [
         'dish2_price' => '12,50 €',
         'dish2_desc' => 'Burrata fresca, tomàquet cherry confitat i pesto d’alfàbrega.',
         'benefit1_title' => 'Plats que es venen sols',
-        'benefit1_desc' => 'El vídeo va al costat del nom i del preu: el client veu el plat en moviment, demana amb més confiança i apuja el tiquet mitjà davant d’una foto estàtica.',
+        'benefit1_desc' => 'El vídeo va al costat del nom i del preu: el client veu el plat en moviment i sap què demanarà.',
         'benefit2_title' => 'Estil visual a la teva mida',
         'benefit2_desc' => 'Carta de restaurant moderna o carta de copes molt visual — com a :cocktails. Tu tries l’estil que encaixa amb el teu negoci.',
         'benefit3_title' => 'Càrrega optimitzada',

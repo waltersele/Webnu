@@ -132,7 +132,7 @@ return [
             'body' => 'Aktiviere zusätzliche Sprachen und deine Gäste sehen die Speisekarte automatisch in ihrer Sprache.',
         ],
         'videos' => [
-            'subject' => 'Gerichte mit Video verkaufen sich besser',
+            'subject' => 'Zeig deine Gerichte im Video',
             'body' => 'Füge deinen Top-Gerichten ein Video oder Reel hinzu: Der Gast sieht das Gericht, bevor er es bestellt.',
         ],
         'tvpik' => [

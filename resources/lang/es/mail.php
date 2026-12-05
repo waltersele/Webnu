@@ -132,7 +132,7 @@ return [
             'body' => 'Activa idiomas extra y tus clientes verán la carta automáticamente en su idioma.',
         ],
         'videos' => [
-            'subject' => 'Platos con vídeo venden más',
+            'subject' => 'Enseña tus platos en vídeo',
             'body' => 'Añade un vídeo o reel a tus platos estrella: el cliente ve el plato antes de pedirlo.',
         ],
         'tvpik' => [

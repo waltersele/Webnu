@@ -253,7 +253,7 @@ return [
         'dish2_price' => '€12.50',
         'dish2_desc' => 'Fresh burrata, confit cherry tomato and basil pesto.',
         'benefit1_title' => 'Dishes that sell themselves',
-        'benefit1_desc' => 'Video sits next to the name and price: guests see the dish in motion, order with more confidence and spend more than with a static photo.',
+        'benefit1_desc' => 'Video sits next to the name and price: guests see the dish in motion and know what they are ordering.',
         'benefit2_title' => 'Visual style your way',
         'benefit2_desc' => 'Modern restaurant menu or highly visual drinks list — like :cocktails. You choose the look that fits your business.',
         'benefit3_title' => 'Optimised loading',

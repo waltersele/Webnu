@@ -258,7 +258,7 @@ return [
         'dish2_price' => '12,50 €',
         'dish2_desc' => 'Frische Burrata, confierte Cherrytomaten und Basilikumpesto.',
         'benefit1_title' => 'Gerichte, die sich selbst verkaufen',
-        'benefit1_desc' => 'Video neben Name und Preis: Gäste sehen Bewegung, bestellen sicherer und geben mehr aus als bei einem Foto.',
+        'benefit1_desc' => 'Video neben Name und Preis: Gäste sehen Bewegung und wissen, was sie bestellen.',
         'benefit2_title' => 'Dein visueller Stil',
         'benefit2_desc' => 'Moderne Restaurantkarte oder sehr visuelle Getränkekarte — wie :cocktails. Du wählst den passenden Look.',
         'benefit3_title' => 'Optimiertes Laden',

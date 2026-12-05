@@ -3,7 +3,6 @@
     $idPrefix = $mode === 'add' ? 'product-add' : 'product-modify';
     $maxSeconds = config('product_media.max_video_seconds', 20);
     $maxMb = round(config('product_media.max_video_kb', 15360) / 1024);
-    $tvHeight = config('product_media.tv_max_height', 720);
     $canVideos = $planFeatures['videos'] ?? true;
     $showVideoUpgrade = ! $canVideos && ($upgradeTriggers['show_video_trigger'] ?? true);
 @endphp
@@ -93,7 +92,7 @@
                             </span>
                             <div>
                                 <span class="webnu-media-panel__eyebrow">Vídeo del plato</span>
-                                <span class="webnu-media-panel__meta">Máx. {{ $maxSeconds }}s · {{ $maxMb }} MB · hasta {{ $tvHeight }}p en TV</span>
+                                <span class="webnu-media-panel__meta">Máx. {{ $maxSeconds }}s · {{ $maxMb }} MB</span>
                             </div>
                         </div>
                         <span class="webnu-media-status" data-video-status hidden>

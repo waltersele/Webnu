@@ -132,7 +132,7 @@ return [
             'body' => 'Attiva lingue aggiuntive e i tuoi clienti vedranno automaticamente il menu nella loro lingua.',
         ],
         'videos' => [
-            'subject' => 'I piatti con video vendono di più',
+            'subject' => 'Mostra i tuoi piatti in video',
             'body' => 'Aggiungi un video o un reel ai tuoi piatti forti: il cliente vede il piatto prima di ordinarlo.',
         ],
         'tvpik' => [

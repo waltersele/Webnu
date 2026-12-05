@@ -258,7 +258,7 @@ return [
         'dish2_price' => '12,50 €',
         'dish2_desc' => 'Burrata fresca, pomodorini confit e pesto al basilico.',
         'benefit1_title' => 'Piatti che si vendono da soli',
-        'benefit1_desc' => 'Il video sta accanto al nome e al prezzo: il cliente vede il piatto in movimento, ordina con più sicurezza e lo scontrino medio sale rispetto a una foto statica.',
+        'benefit1_desc' => 'Il video sta accanto al nome e al prezzo: il cliente vede il piatto in movimento e sa cosa sta ordinando.',
         'benefit2_title' => 'Stile visivo su misura',
         'benefit2_desc' => 'Menu da ristorante moderno o carta dei drink molto visiva — come :cocktails. Scegli tu il look adatto al tuo locale.',
         'benefit3_title' => 'Caricamento ottimizzato',
