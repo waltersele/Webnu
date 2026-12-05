@@ -108,17 +108,17 @@ return [
             'title' => 'Prova in scadenza',
             'heading_tomorrow' => 'La tua prova termina domani',
             'heading_days' => 'La tua prova termina tra :days giorni',
-            'body' => 'Con Pro/Plus mantieni lingue, scansione IA, modifiche illimitate e il QR sempre aggiornato. Attiva il piano prima che scada la prova — senza perdere il tuo menu.',
+            'body' => 'Alla fine della prova il tuo menu resta online e puoi modificarlo gratis. Con Pro mantieni i video dei tuoi piatti, le lingue extra, il menu in PDF, tutti i modelli, l\'assistente IA e un menu senza il marchio Webnu.',
         ],
         'trial_expired' => [
             'title' => 'Prova terminata',
             'heading' => 'La tua prova di Webnu è terminata',
-            'body' => 'Il tuo account è passato al piano gratuito. Riattiva Pro per recuperare le funzioni avanzate e continuare ad aggiornare il menu senza limiti.',
+            'body' => 'Il tuo account è passato al piano gratuito: il tuo menu resta online e puoi continuare a modificarlo. I video dei tuoi piatti sono stati nascosti, non eliminati. Riattiva Pro per recuperarli insieme alle lingue extra, al menu in PDF, a tutti i modelli e all\'assistente IA.',
         ],
         'win_back' => [
             'title' => 'Ci manchi',
             'heading' => 'Rimettiamo in moto il tuo menu?',
-            'body' => 'Sono passati alcuni giorni dalla fine della tua prova. Riattiva Pro e recupera lingue, IA e aggiornamenti illimitati con un clic.',
+            'body' => 'Sono passati alcuni giorni dalla fine della tua prova. Riattiva Pro e i tuoi video tornano visibili, insieme alle lingue extra, a tutti i modelli e all\'assistente IA.',
         ],
     ],
 

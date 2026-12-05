@@ -108,17 +108,17 @@ return [
             'title' => 'Fin de l’essai',
             'heading_tomorrow' => 'Votre essai se termine demain',
             'heading_days' => 'Votre essai se termine dans :days jours',
-            'body' => 'Avec Pro/Plus, vous conservez les langues, le scan IA, les modifications illimitées et un QR toujours à jour. Activez l’offre avant la fin de l’essai — sans perdre votre carte.',
+            'body' => 'À la fin de l\'essai, votre carte reste en ligne et vous pouvez la modifier gratuitement. Avec Pro, vous gardez les vidéos de vos plats, les langues supplémentaires, la carte en PDF, tous les modèles, l\'assistant IA et une carte sans la marque Webnu.',
         ],
         'trial_expired' => [
             'title' => 'Essai terminé',
             'heading' => 'Votre essai Webnu est terminé',
-            'body' => 'Votre compte est passé à l’offre gratuite. Réactivez Pro pour retrouver les fonctions avancées et continuer à mettre à jour votre carte sans limites.',
+            'body' => 'Votre compte est passé au plan gratuit : votre carte reste en ligne et vous pouvez continuer à la modifier. Les vidéos de vos plats ont été masquées, pas supprimées. Réactivez Pro pour les retrouver, avec les langues supplémentaires, la carte en PDF, tous les modèles et l\'assistant IA.',
         ],
         'win_back' => [
             'title' => 'Vous nous manquez',
             'heading' => 'On remet votre carte en route ?',
-            'body' => 'Quelques jours se sont écoulés depuis la fin de votre essai. Réactivez Pro et retrouvez les langues, l’IA et les mises à jour illimitées en un clic.',
+            'body' => 'Quelques jours ont passé depuis la fin de votre essai. Réactivez Pro et vos vidéos réapparaissent, avec les langues supplémentaires, tous les modèles et l\'assistant IA.',
         ],
     ],
 

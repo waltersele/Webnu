@@ -108,17 +108,17 @@ return [
             'title' => 'Trial ending',
             'heading_tomorrow' => 'Your trial ends tomorrow',
             'heading_days' => 'Your trial ends in :days days',
-            'body' => 'With Pro/Plus you keep languages, AI scanning, unlimited changes and an always up-to-date QR. Activate your plan before the trial expires — without losing your menu.',
+            'body' => 'When your trial ends your menu stays live and you can keep editing it for free. With Pro you keep your dish videos, extra languages, the PDF menu, every template, the AI assistant and a menu without Webnu branding.',
         ],
         'trial_expired' => [
             'title' => 'Trial ended',
             'heading' => 'Your Webnu trial has ended',
-            'body' => 'Your account has moved to the free plan. Reactivate Pro to get the advanced features back and keep updating your menu without limits.',
+            'body' => 'Your account has moved to the free plan: your menu is still live and you can keep editing it. Your dish videos have been hidden, not deleted. Reactivate Pro to bring them back, along with extra languages, the PDF menu, every template and the AI assistant.',
         ],
         'win_back' => [
             'title' => 'We miss you',
             'heading' => 'Shall we get your menu up and running again?',
-            'body' => 'It’s been a few days since your trial ended. Reactivate Pro and get languages, AI and unlimited updates back in one click.',
+            'body' => 'It has been a few days since your trial ended. Reactivate Pro and your videos are back, along with extra languages, every template and the AI assistant.',
         ],
     ],
 

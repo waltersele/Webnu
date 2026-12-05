@@ -108,17 +108,17 @@ return [
             'title' => 'Prova a punt d’acabar',
             'heading_tomorrow' => 'La teva prova acaba demà',
             'heading_days' => 'La teva prova acaba d’aquí a :days dies',
-            'body' => 'Amb Pro/Plus mantens idiomes, escaneig IA, canvis il·limitats i el QR sempre actualitzat. Activa el pla abans que caduqui la prova — sense perdre la teva carta.',
+            'body' => 'Quan acabi la prova, la teva carta continua publicada i la pots editar gratis. Amb Pro mantens els vídeos dels teus plats, els idiomes extra, la carta en PDF, totes les plantilles, l\'assistent IA i la carta sense la marca Webnu.',
         ],
         'trial_expired' => [
             'title' => 'Prova acabada',
             'heading' => 'La teva prova de Webnu ha acabat',
-            'body' => 'El teu compte ha passat al pla gratuït. Reactiva Pro per recuperar les funcions avançades i continuar actualitzant la carta sense límits.',
+            'body' => 'El teu compte ha passat al pla gratuït: la teva carta continua publicada i la pots seguir editant. Els vídeos dels teus plats s\'han amagat, no esborrat. Reactiva Pro per recuperar-los juntament amb els idiomes extra, la carta en PDF, totes les plantilles i l\'assistent IA.',
         ],
         'win_back' => [
             'title' => 'Et trobem a faltar',
             'heading' => 'Tornem a posar en marxa la teva carta?',
-            'body' => 'Han passat uns dies des que va acabar la teva prova. Reactiva Pro i recuperes idiomes, IA i actualitzacions il·limitades amb un clic.',
+            'body' => 'Han passat uns dies des que va acabar la teva prova. Reactiva Pro i els teus vídeos tornen a veure\'s, juntament amb els idiomes extra, totes les plantilles i l\'assistent IA.',
         ],
     ],
 

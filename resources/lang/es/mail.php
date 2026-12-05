@@ -108,17 +108,17 @@ return [
             'title' => 'Prueba terminando',
             'heading_tomorrow' => 'Tu prueba termina mañana',
             'heading_days' => 'Tu prueba termina en :days días',
-            'body' => 'Con Pro/Plus mantienes idiomas, escaneo IA, cambios ilimitados y el QR siempre actualizado. Activa el plan antes de que expire la prueba — sin perder tu carta.',
+            'body' => 'Al terminar la prueba tu carta sigue publicada y puedes editarla gratis. Con Pro mantienes los vídeos de tus platos, los idiomas extra, la carta en PDF, todas las plantillas, el asistente IA y la carta sin la marca Webnu.',
         ],
         'trial_expired' => [
             'title' => 'Prueba terminada',
             'heading' => 'Tu prueba de Webnu ha terminado',
-            'body' => 'Tu cuenta ha pasado al plan gratuito. Reactiva Pro para recuperar funciones avanzadas y seguir actualizando la carta sin límites.',
+            'body' => 'Tu cuenta ha pasado al plan gratuito: tu carta sigue publicada y puedes seguir editándola. Los vídeos de tus platos se han ocultado, no borrado. Reactiva Pro para recuperarlos junto con los idiomas extra, la carta en PDF, todas las plantillas y el asistente IA.',
         ],
         'win_back' => [
             'title' => 'Te echamos de menos',
             'heading' => '¿Volvemos a poner tu carta en marcha?',
-            'body' => 'Han pasado unos días desde que terminó tu prueba. Reactiva Pro y recuperas idiomas, IA y actualizaciones ilimitadas en un clic.',
+            'body' => 'Han pasado unos días desde que terminó tu prueba. Reactiva Pro y vuelven a verse tus vídeos, junto con los idiomas extra, todas las plantillas y el asistente IA.',
         ],
     ],
 

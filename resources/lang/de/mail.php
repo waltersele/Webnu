@@ -108,17 +108,17 @@ return [
             'title' => 'Testphase endet',
             'heading_tomorrow' => 'Deine Testphase endet morgen',
             'heading_days' => 'Deine Testphase endet in :days Tagen',
-            'body' => 'Mit Pro/Plus behältst du Sprachen, KI-Scan, unbegrenzte Änderungen und einen immer aktuellen QR. Aktiviere den Tarif, bevor die Testphase abläuft — ohne deine Speisekarte zu verlieren.',
+            'body' => 'Nach der Testphase bleibt deine Karte online und du kannst sie kostenlos bearbeiten. Mit Pro behältst du die Videos deiner Gerichte, die zusätzlichen Sprachen, die PDF-Karte, alle Vorlagen, den KI-Assistenten und eine Karte ohne Webnu-Branding.',
         ],
         'trial_expired' => [
             'title' => 'Testphase beendet',
             'heading' => 'Deine Webnu-Testphase ist beendet',
-            'body' => 'Dein Konto wurde auf den kostenlosen Tarif umgestellt. Reaktiviere Pro, um die erweiterten Funktionen zurückzubekommen und deine Speisekarte weiter ohne Limits zu aktualisieren.',
+            'body' => 'Dein Konto ist jetzt im kostenlosen Plan: Deine Karte bleibt online und du kannst sie weiter bearbeiten. Die Videos deiner Gerichte wurden ausgeblendet, nicht gelöscht. Aktiviere Pro wieder, um sie zurückzubekommen – zusammen mit den zusätzlichen Sprachen, der PDF-Karte, allen Vorlagen und dem KI-Assistenten.',
         ],
         'win_back' => [
             'title' => 'Wir vermissen dich',
             'heading' => 'Bringen wir deine Speisekarte wieder in Schwung?',
-            'body' => 'Seit dem Ende deiner Testphase sind ein paar Tage vergangen. Reaktiviere Pro und hol dir Sprachen, KI und unbegrenzte Aktualisierungen mit einem Klick zurück.',
+            'body' => 'Deine Testphase ist seit ein paar Tagen vorbei. Aktiviere Pro wieder und deine Videos sind zurück – zusammen mit den zusätzlichen Sprachen, allen Vorlagen und dem KI-Assistenten.',
         ],
     ],
 
