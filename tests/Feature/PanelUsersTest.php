@@ -165,4 +165,23 @@ class PanelUsersTest extends TestCase
             ->assertCanSeeTableRecords([$suspendida])
             ->assertCanNotSeeTableRecords([$activa]);
     }
+
+    public function test_la_ficha_enlaza_a_la_carta_publica(): void
+    {
+        $client = $this->client();
+        $company = $client->companies()->first();
+        $this->actingAs($this->admin);
+
+        Livewire::test(ViewClient::class, ['record' => $client->getKey()])
+            ->assertActionVisible('webnuViewMenu')
+            ->assertActionHasUrl('webnuViewMenu', $company->publicUrl())
+            ->assertActionShouldOpenUrlInNewTab('webnuViewMenu')
+            ->assertSee($company->publicUrl(), false)
+            ->assertSee('Bar Test');
+
+        $sinCarta = User::factory()->create(['email' => 'nada@test.com']);
+        Livewire::test(ViewClient::class, ['record' => $sinCarta->getKey()])
+            ->assertActionHidden('webnuViewMenu')
+            ->assertSee('Sin cartas');
+    }
 }
