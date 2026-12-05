@@ -9,21 +9,13 @@
     $measurementCssPath = public_path('css/measurement-consent.css');
     $measurementJsVersion = is_file($measurementJsPath) ? filemtime($measurementJsPath) : time();
     $measurementCssVersion = is_file($measurementCssPath) ? filemtime($measurementCssPath) : time();
-    $measurementLabels = [
-        'title' => 'Cookies y medición',
-        'description' => 'Usamos cookies necesarias y de analítica para el funcionamiento y la mejora de Webnu. Las cookies de marketing son opcionales y puedes rechazarlas.',
-        'exemptNote' => 'La medición de audiencia agregada (sin cookies ni identificadores) funciona siempre de forma anónima. Más detalles en la política de privacidad.',
-        'necessary' => 'Necesarias',
-        'analytics' => 'Analítica (obligatoria)',
-        'marketing' => 'Marketing (opcional)',
-        'accept' => 'Aceptar',
-        'acceptAll' => 'Aceptar todas',
-        'save' => 'Guardar selección',
-        'reject' => 'Rechazar opcionales',
-        'privacyLink' => 'Política de privacidad',
+    $cookieLabels = __('cookies');
+    if (! is_array($cookieLabels)) {
+        $cookieLabels = trans('cookies', [], 'es');
+    }
+    $measurementLabels = array_merge(is_array($cookieLabels) ? $cookieLabels : [], [
         'privacyUrl' => route('legal.privacy'),
-        'manage' => 'Gestionar cookies',
-    ];
+    ]);
 @endphp
 @if ($siteVerification)
     <meta name="google-site-verification" content="{{ $siteVerification }}">

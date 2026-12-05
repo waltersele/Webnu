@@ -148,4 +148,22 @@ class MeasurementSettingsTest extends TestCase
         $this->assertSame('https://plausible.io', $service->plausibleUpstreamUrl());
         $this->assertSame('G-TEST12345', $service->gtagMeasurementId());
     }
+
+    public function test_el_banner_de_cookies_sale_en_el_idioma_de_la_pagina(): void
+    {
+        config(['measurement.enabled' => true, 'measurement.gtag_measurement_id' => 'G-TEST', 'measurement.gtm_container_id' => null]);
+
+        $expected = ['/' => 'Cookies y medición', '/en' => 'Cookies and measurement', '/fr' => 'Cookies et mesure', '/de' => 'Cookies und Messung', '/it' => 'Cookie e misurazione', '/ca' => 'Galetes i mesurament'];
+        foreach ($expected as $url => $title) {
+            $html = $this->get($url)->assertOk()->getContent();
+            preg_match('#id="webnu-measurement-labels">(.*?)</script>#s', $html, $m);
+            $labels = json_decode($m[1] ?? 'null', true);
+            $this->assertIsArray($labels, $url);
+            $this->assertStringStartsWith($title, $labels['title'], $url);
+            $this->assertNotEmpty($labels['privacyUrl']);
+            if ($url !== '/') {
+                $this->assertStringNotContainsString('Rechazar', $labels['reject'], $url);
+            }
+        }
+    }
 }
