@@ -13,7 +13,7 @@ class ProposeProductCreateTool extends ProposeTool
 
     public function description(): string
     {
-        return 'Webnu: propone añadir un plato a una sección. Crea un borrador que la persona acepta en el chat (webnu_proposals_review) o en el panel; no cambia la carta.';
+        return 'Webnu: propone añadir un plato a una sección. Crea un borrador que la persona acepta en el panel o, si lo tiene activado, en el chat (webnu_proposals_review); no cambia la carta.';
     }
 
     public function inputSchema(): array

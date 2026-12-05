@@ -36,6 +36,7 @@ class SectionsController extends Controller
         return view('admin.sections.index', array_merge(
             compact('sections', 'allergens', 'company'),
             ['hiddenVideos' => $this->hiddenVideosCount($company, $plans)],
+            ['firstDish' => $this->firstDishNudge($company, $sections, $plans)],
             $studio
         ));
     }
@@ -50,6 +51,44 @@ class SectionsController extends Controller
 
         return \App\Product::whereIn('section_id', $company->sections()->select('id'))
             ->whereNotNull('video')->where('video', '!=', '')->count();
+    }
+
+    public const FIRST_DISH_COOKIE = 'wn_first_dish_closed';
+
+    /**
+     * Tras el onboarding: invitar a subir el primer plato con foto o vídeo.
+     * Desaparece en cuanto algún plato tiene foto o vídeo, o si la persona lo cierra.
+     */
+    protected function firstDishNudge(\App\Company $company, $sections, UserPlanService $plans): ?array
+    {
+        $user = auth()->user();
+        if (! $user || ! $user->hasCompletedOnboarding() || (int) $company->menu_type === 2 || request()->cookie(self::FIRST_DISH_COOKIE)) {
+            return null;
+        }
+
+        $products = \App\Product::whereIn('section_id', $company->sections()->select('id'));
+        $hasMedia = (clone $products)->where(function ($q) {
+            $q->where(fn ($w) => $w->whereNotNull('image')->where('image', '!=', ''))
+                ->orWhere(fn ($w) => $w->whereNotNull('video')->where('video', '!=', ''));
+        })->exists();
+        if ($hasMedia) {
+            return null;
+        }
+
+        $presentation = $plans->planPresentation($user);
+
+        return [
+            'section' => $sections->first(),
+            'product' => (clone $products)->orderBy('section_id')->orderBy('order')->first(),
+            'can_videos' => $plans->canUseVideos($user),
+            'trial_active' => ! empty($presentation['trial_active']),
+            'trial_days' => $presentation['trial_days_remaining'] ?? null,
+        ];
+    }
+
+    public function dismissFirstDish(): \Illuminate\Http\RedirectResponse
+    {
+        return back()->withCookie(cookie(self::FIRST_DISH_COOKIE, '1', 60 * 24 * 365));
     }
 
     public function create()

@@ -318,6 +318,22 @@
                         <a href="{{ route('admin.qrgenerator', $company) }}" target="_blank" class="wn-onb-link">Descargar QR en PDF</a>
                     </div>
                 </div>
+                @if(!empty($planPresentation['trial_active']) || !empty($proFeatures))
+                    <div class="wn-onb-pro mt-4" data-wn-onb-pro>
+                        <p class="wn-onb-pro__title">
+                            @if(!empty($planPresentation['trial_active']))
+                                Durante tu prueba de Pro ({{ $planPresentation['trial_days_remaining'] }} {{ $planPresentation['trial_days_remaining'] === 1 ? 'día' : 'días' }}) también tienes:
+                            @else
+                                Tu plan también incluye:
+                            @endif
+                        </p>
+                        <ul class="wn-onb-pro__list">
+                            <li><i class="ri-video-line" aria-hidden="true"></i> <span><strong>Vídeo en tus platos.</strong> Al publicar te ayudamos a subir tu primer plato con foto o vídeo.</span></li>
+                            <li><i class="ri-chat-smile-3-line" aria-hidden="true"></i> <span><strong>Asistente IA.</strong> Cambia precios y platos hablando con ChatGPT, Claude o Gemini.</span></li>
+                            <li><i class="ri-translate-2" aria-hidden="true"></i> <span><strong>Carta en otros idiomas</strong>, traducida con IA.</span></li>
+                        </ul>
+                    </div>
+                @endif
                 <div class="wn-onb-pwa mt-4">
                     @include('admin.partials.pwa-install-onboarding')
                 </div>

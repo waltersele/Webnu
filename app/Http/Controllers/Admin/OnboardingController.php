@@ -90,6 +90,7 @@ class OnboardingController extends Controller
             'suggestedBaseLocale' => $locales->detectSupportedLocaleFromRequest($request),
             'enabledExtra' => is_array($company->enabled_locales) ? $company->enabled_locales : [],
             'canTranslate' => $plans->canUseTranslation($user),
+            'proFeatures' => $plans->canUseVideos($user) && \App\Mcp\AssistantAccess::userHasPaidPlan($user),
             'maxExtraLocales' => $plans->maxTranslationLocales($user),
             'maxPublicLocales' => $plans->maxTranslationLocales($user) !== null
                 ? $plans->maxTranslationLocales($user) + 1
@@ -255,7 +256,7 @@ class OnboardingController extends Controller
 
                 return redirect()
                     ->route('admin.sections.index')
-                    ->with('flash', '¡Tu carta está publicada! Ya puedes añadir platos y compartir el QR.');
+                    ->with('flash', '¡Tu carta está publicada! Ahora añade tu primer plato con foto o vídeo.');
         }
 
         $user->onboarding_step = max((int) $user->onboarding_step, $step);
