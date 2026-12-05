@@ -182,4 +182,61 @@ class McpProposalsReviewTest extends TestCase
             ->put(route('admin.ai-assistant.mode'), ['mode' => 'chat'])->assertSessionHas('error');
         $this->assertFalse($this->owner->fresh()->ai_apply_from_chat);
     }
+
+    private function superAdmin(): User
+    {
+        config(['platform.super_admin_emails' => ['jefe@test.com']]);
+
+        return $this->passTwoFactor(User::factory()->create(['email' => 'jefe@test.com', 'trial_ends_at' => now()->addDays(10), 'onboarding_completed_at' => now(), 'ai_apply_from_chat' => true]));
+    }
+
+    public function test_un_superadmin_no_aplica_desde_el_chat_si_el_dueno_eligio_solo_propuestas(): void
+    {
+        $id = $this->propose('9');
+        $this->owner->forceFill(['ai_apply_from_chat' => false])->save();
+        $admin = $this->superAdmin();
+        $this->assertTrue($this->principal($admin)->seesAllAccounts());
+
+        $out = (new ReviewProposalsTool())->call(['proposal_ids' => [$id], 'action' => 'apply'], $this->principal($admin));
+
+        $this->assertSame(McpProposal::PENDING, $out['results'][0]['status']);
+        $this->assertStringContainsString('solo propuestas', $out['results'][0]['message']);
+        $this->assertSame('8,00', $this->product->fresh()->price_unit);
+        $this->assertSame(McpProposal::PENDING, McpProposal::find($id)->status);
+
+        // Con el ajuste del dueño activado, sí.
+        $this->owner->forceFill(['ai_apply_from_chat' => true])->save();
+        $out = (new ReviewProposalsTool())->call(['proposal_ids' => [$id], 'action' => 'apply'], $this->principal($admin));
+        $this->assertSame(McpProposal::APPLIED, $out['results'][0]['status']);
+    }
+
+    public function test_aceptar_todas_de_un_superadmin_no_toca_cartas_de_clientes(): void
+    {
+        $this->propose('9');
+        (new \App\Mcp\ProposeSectionTool())->call(['company_id' => $this->company->id, 'action' => 'create', 'name' => 'Postres'], $this->principal());
+        $admin = $this->superAdmin();
+
+        $html = $this->actingAs($admin)->get(route('admin.proposals.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('Aceptar todas', $html);
+
+        $this->actingAs($admin)->post(route('admin.proposals.approve-all'))->assertSessionHas('error', 'No hay propuestas pendientes.');
+        $this->assertSame(2, McpProposal::pending()->count());
+        $this->assertSame('8,00', $this->product->fresh()->price_unit);
+    }
+
+    public function test_aprobar_dos_veces_la_misma_propuesta_no_crea_duplicados(): void
+    {
+        $out = (new \App\Mcp\ProposeSectionTool())->call(['company_id' => $this->company->id, 'action' => 'create', 'name' => 'Postres'], $this->principal());
+        $service = app(\App\Services\Mcp\ProposalService::class);
+
+        // Dos peticiones que cargaron la propuesta cuando aún estaba pendiente (doble clic, panel y chat a la vez).
+        $first = McpProposal::find($out['proposal_id']);
+        $second = McpProposal::find($out['proposal_id']);
+
+        $this->assertTrue($service->approve($first, $this->owner));
+        $this->assertFalse($service->approve($second, $this->owner));
+
+        $this->assertSame(1, Section::where('company_id', $this->company->id)->where('name', 'Postres')->count());
+        $this->assertSame(McpProposal::APPLIED, McpProposal::find($out['proposal_id'])->status);
+    }
 }

@@ -172,38 +172,59 @@ class ProposalService
         ]);
     }
 
-    /** Aplica la propuesta. Devuelve true si se aplicó; false si la carta cambió o no se pudo. */
+    /**
+     * Aplica la propuesta. Devuelve true si se aplicó; false si la carta cambió, no se pudo
+     * o alguien la revisó a la vez (doble clic, panel y chat al mismo tiempo).
+     */
     public function approve(McpProposal $proposal, User $reviewer): bool
     {
         $this->assertPending($proposal);
         $company = $proposal->company;
 
         try {
-            DB::transaction(function () use ($proposal, $company) {
-                match ($proposal->type) {
-                    'product_update' => $this->applyProductUpdate($company, $proposal),
-                    'product_create' => $this->applyProductCreate($company, $proposal),
-                    'price_changes' => $this->applyPriceChanges($company, $proposal),
-                    'section' => $this->applySection($company, $proposal),
-                    'menu_create' => $this->applyMenuCreate($company, $proposal),
+            $applied = DB::transaction(function () use ($proposal, $company, $reviewer) {
+                // Bloquea la fila: una segunda petición espera y ve que ya no está pendiente.
+                $locked = McpProposal::query()->whereKey($proposal->id)->lockForUpdate()->first();
+                if (! $locked || $locked->status !== McpProposal::PENDING) {
+                    return false;
+                }
+
+                match ($locked->type) {
+                    'product_update' => $this->applyProductUpdate($company, $locked),
+                    'product_create' => $this->applyProductCreate($company, $locked),
+                    'price_changes' => $this->applyPriceChanges($company, $locked),
+                    'section' => $this->applySection($company, $locked),
+                    'menu_create' => $this->applyMenuCreate($company, $locked),
                     default => throw new \InvalidArgumentException('Tipo de propuesta desconocido.'),
                 };
+
+                $locked->update(['status' => McpProposal::APPLIED, 'reviewed_by' => $reviewer->id, 'reviewed_at' => now(), 'result' => 'Aplicada.']);
+
+                return true;
             });
         } catch (\InvalidArgumentException|\Illuminate\Validation\ValidationException $e) {
             $message = $e instanceof \Illuminate\Validation\ValidationException ? collect($e->errors())->flatten()->first() : $e->getMessage();
-            $proposal->update(['status' => McpProposal::FAILED, 'reviewed_by' => $reviewer->id, 'reviewed_at' => now(), 'result' => $message]);
+            $this->markFailed($proposal, $reviewer, $message);
 
             return false;
         } catch (\Throwable $e) {
             Log::error('mcp-proposals: error al aplicar', ['id' => $proposal->id, 'error' => $e->getMessage()]);
-            $proposal->update(['status' => McpProposal::FAILED, 'reviewed_by' => $reviewer->id, 'reviewed_at' => now(), 'result' => 'Error al aplicar. No se ha cambiado nada.']);
+            $this->markFailed($proposal, $reviewer, 'Error al aplicar. No se ha cambiado nada.');
 
             return false;
         }
 
-        $proposal->update(['status' => McpProposal::APPLIED, 'reviewed_by' => $reviewer->id, 'reviewed_at' => now(), 'result' => 'Aplicada.']);
+        $proposal->refresh();
 
-        return true;
+        return $applied;
+    }
+
+    /** Solo marca como fallida si sigue pendiente: nunca pisa una que otra petición ya aplicó. */
+    private function markFailed(McpProposal $proposal, User $reviewer, ?string $message): void
+    {
+        McpProposal::query()->whereKey($proposal->id)->where('status', McpProposal::PENDING)
+            ->update(['status' => McpProposal::FAILED, 'reviewed_by' => $reviewer->id, 'reviewed_at' => now(), 'result' => $message]);
+        $proposal->refresh();
     }
 
     // ---- Aplicar ----
