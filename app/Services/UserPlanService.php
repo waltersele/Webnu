@@ -431,7 +431,7 @@ class UserPlanService
 
         $max = $this->maxCompanies($user);
         throw ValidationException::withMessages([
-            'name' => "Tu plan permite hasta {$max} " . ($max === 1 ? 'carta' : 'cartas') . '. Mejora a Pro (' . $this->proPriceLabel() . ') o Plus (' . $this->plusPriceLabel() . ') para añadir más.',
+            'name' => "Tu plan permite hasta {$max} " . ($max === 1 ? 'carta' : 'cartas') . '. ' . $this->upgradeForMoreLabel($user),
         ]);
     }
 
@@ -467,8 +467,16 @@ class UserPlanService
 
         $max = $this->maxMenus($user);
         throw ValidationException::withMessages([
-            'name' => "Tu plan permite hasta {$max} " . ($max === 1 ? 'menú' : 'menús') . '. Mejora a Pro (' . $this->proPriceLabel() . ') o Plus (' . $this->plusPriceLabel() . ') para añadir más.',
+            'name' => "Tu plan permite hasta {$max} " . ($max === 1 ? 'menú' : 'menús') . '. ' . $this->upgradeForMoreLabel($user),
         ]);
+    }
+
+    /** «Mejora a…» según el plan actual: a quien ya tiene Pro solo se le ofrece Plus. */
+    protected function upgradeForMoreLabel(User $user): string
+    {
+        return $this->planKey($user) === 'pro'
+            ? 'Mejora a Plus (' . $this->plusPriceLabel() . ') para añadir más.'
+            : 'Mejora a Pro (' . $this->proPriceLabel() . ') o Plus (' . $this->plusPriceLabel() . ') para añadir más.';
     }
 
     public function assertCanAddProduct(User $user, Company $company): void
