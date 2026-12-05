@@ -281,6 +281,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::post('companies/changecompany', 'CompaniesController@changecompany')->name('admin.companies.changecompany');
 
     Route::get('sections', 'SectionsController@index')->name('admin.sections.index');
+    Route::post('sections/primer-plato/cerrar', 'SectionsController@dismissFirstDish')->name('admin.sections.first-dish.dismiss');
     Route::get('sections/create', 'SectionsController@create')->name('admin.sections.create');
     Route::post('sections', 'SectionsController@store')->name('admin.sections.store');
     Route::put('sections', 'SectionsController@update')->name('admin.sections.update');

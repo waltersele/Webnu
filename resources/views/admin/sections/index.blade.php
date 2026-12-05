@@ -46,6 +46,10 @@
     </div>
 @endif
 
+@if (! empty($firstDish))
+    @include('admin.sections.partials.first-dish-nudge', ['firstDish' => $firstDish])
+@endif
+
 <div class="wn-mi-carta" data-mi-carta>
     <nav class="wn-tab-bar" role="tablist" aria-label="Secciones de Mi Carta">
         <button type="button"
