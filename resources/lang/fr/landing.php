@@ -258,7 +258,7 @@ return [
         'dish2_price' => '12,50 €',
         'dish2_desc' => 'Burrata fraîche, tomates cerises confites et pesto de basilic.',
         'benefit1_title' => 'Des plats qui se vendent seuls',
-        'benefit1_desc' => 'La vidéo à côté du nom et du prix : le client voit le plat en mouvement, commande avec plus d\'assurance et dépense plus qu\'avec une photo statique.',
+        'benefit1_desc' => 'La vidéo à côté du nom et du prix : le client voit le plat en mouvement et sait ce qu\'il commande.',
         'benefit2_title' => 'Un style visuel à votre image',
         'benefit2_desc' => 'Carte de restaurant moderne ou carte de boissons très visuelle — comme :cocktails. Vous choisissez le look adapté à votre établissement.',
         'benefit3_title' => 'Chargement optimisé',

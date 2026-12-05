@@ -253,7 +253,7 @@ return [
         'dish2_price' => '12,50 €',
         'dish2_desc' => 'Burrata fresca, tomate cherry confitado y pesto de albahaca.',
         'benefit1_title' => 'Platos que se venden solos',
-        'benefit1_desc' => 'El vídeo va junto al nombre y el precio: el cliente ve el plato en movimiento, pide con más confianza y sube el ticket medio frente a una foto estática.',
+        'benefit1_desc' => 'El vídeo va junto al nombre y el precio: el cliente ve el plato en movimiento y sabe lo que va a pedir.',
         'benefit2_title' => 'Estilo visual a tu medida',
         'benefit2_desc' => 'Carta de restaurante moderna o carta de copas muy visual — como en :cocktails. Tú eliges el look que encaja con tu negocio.',
         'benefit3_title' => 'Carga optimizada',

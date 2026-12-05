@@ -56,19 +56,15 @@ return [
         'video' => [
             'price_tier' => 'pro',
             'title' => 'Vídeos en platos',
-            'stat' => '+42%',
-            'stat_caption' => 'más pedidos que con foto sola',
-            'body' => 'El movimiento vende: tus clientes ven el plato real en la carta QR y en pantalla.',
-            'perks' => ['Carta digital y Smart TV', 'Compresión automática lista para servir'],
+            'body' => 'Tus clientes ven el plato real, en movimiento, junto al nombre y el precio en la carta QR.',
+            'perks' => ['Grábalo con el móvil al subir el plato', 'Lo preparamos en tu móvil para que cargue rápido'],
             'cta' => 'Desbloquear vídeos con Pro',
         ],
         'videos' => [
             'price_tier' => 'pro',
             'title' => 'Vídeos en platos',
-            'stat' => '+42%',
-            'stat_caption' => 'más pedidos que con foto sola',
-            'body' => 'El movimiento vende: tus clientes ven el plato real en la carta QR y en pantalla.',
-            'perks' => ['Carta digital y Smart TV', 'Compresión automática lista para servir'],
+            'body' => 'Tus clientes ven el plato real, en movimiento, junto al nombre y el precio en la carta QR.',
+            'perks' => ['Grábalo con el móvil al subir el plato', 'Lo preparamos en tu móvil para que cargue rápido'],
             'cta' => 'Desbloquear vídeos con Pro',
         ],
         'translation' => [

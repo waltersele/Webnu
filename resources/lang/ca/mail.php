@@ -132,7 +132,7 @@ return [
             'body' => 'Activa idiomes addicionals i els teus clients veuran la carta automàticament en el seu idioma.',
         ],
         'videos' => [
-            'subject' => 'Els plats amb vídeo venen més',
+            'subject' => 'Ensenya els teus plats en vídeo',
             'body' => 'Afegeix un vídeo o reel als teus plats estrella: el client veu el plat abans de demanar-lo.',
         ],
         'tvpik' => [
