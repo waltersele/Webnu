@@ -13,11 +13,14 @@ class ProposalsController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $pending = McpProposal::visibleTo($user)->pending()->with('company:id,name')->latest('id')->get();
+        $pending = McpProposal::visibleTo($user)->pending()->with('company:id,name,user_id')->latest('id')->get();
         $reviewed = McpProposal::visibleTo($user)->where('status', '!=', McpProposal::PENDING)
             ->with('company:id,name')->latest('reviewed_at')->limit(20)->get();
 
-        return view('admin.proposals.index', compact('pending', 'reviewed'));
+        // «Aceptar todas» solo toca las cartas de esta persona (un superadmin ve las de todos).
+        $ownPending = $pending->filter(fn ($p) => (int) optional($p->company)->user_id === (int) $user->id)->count();
+
+        return view('admin.proposals.index', compact('pending', 'reviewed', 'ownPending'));
     }
 
     public function approve(Request $request, McpProposal $proposal, ProposalService $service)
@@ -32,17 +35,19 @@ class ProposalsController extends Controller
             : back()->with('error', 'No se ha aplicado: ' . $proposal->fresh()->result);
     }
 
-    /** Aplica de una vez todas las pendientes que ve esta persona (las más antiguas primero). */
+    /** Aplica de una vez las pendientes de las cartas de esta persona (las más antiguas primero). Nunca las de otras cuentas. */
     public function approveAll(Request $request, ProposalService $service)
     {
-        $pending = McpProposal::visibleTo($request->user())->pending()->oldest('id')->limit(50)->get();
+        $pending = McpProposal::query()
+            ->whereIn('company_id', \App\Company::where('user_id', $request->user()->id)->select('id'))
+            ->pending()->oldest('id')->limit(50)->get();
         if ($pending->isEmpty()) {
             return back()->with('error', 'No hay propuestas pendientes.');
         }
 
         $failed = [];
         foreach ($pending as $proposal) {
-            if (! $service->approve($proposal, $request->user())) {
+            if (! $service->approve($proposal, $request->user()) && $proposal->fresh()->status !== McpProposal::APPLIED) {
                 $failed[] = $proposal->title . ': ' . $proposal->fresh()->result;
             }
         }

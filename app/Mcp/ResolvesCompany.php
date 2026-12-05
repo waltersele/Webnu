@@ -39,6 +39,7 @@ trait ResolvesCompany
     /** El cliente decide en Webnu → Asistente IA si se aplica diciendo «sí» en el chat. */
     protected function canApplyFromChat(McpPrincipal $principal): bool
     {
-        return $principal->user instanceof \App\User && (bool) $principal->user->ai_apply_from_chat;
+        // Quien ve todas las cuentas no decide por los clientes: se mira en cada propuesta (ReviewProposalsTool).
+        return $principal->user instanceof \App\User && ! $principal->seesAllAccounts() && (bool) $principal->user->ai_apply_from_chat;
     }
 }

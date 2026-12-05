@@ -81,10 +81,10 @@ class ReviewProposalsTool implements McpTool
             throw new \InvalidArgumentException('action debe ser apply o discard.');
         }
 
-        if ($action === 'apply' && ! $reviewer->ai_apply_from_chat) {
+        if ($action === 'apply' && ! $principal->seesAllAccounts() && ! $reviewer->ai_apply_from_chat) {
             throw new \InvalidArgumentException(
                 'Esta cuenta tiene elegido «solo propuestas»: los cambios se aceptan en el panel de Webnu, no desde el chat. '
-                . 'Dale este enlace para revisarlos: ' . url('/admin/propuestas') . ' '
+                . 'Dale este enlace para revisarlos: ' . url($principal->superAdmin ? '/panel/propuestas' : '/admin/propuestas') . ' '
                 . '(si quiere aceptar desde el chat, lo activa en Webnu → Asistente IA).'
             );
         }
@@ -110,6 +110,14 @@ class ReviewProposalsTool implements McpTool
                 continue;
             }
 
+            // Manda lo que eligió el dueño de la carta, no quien revisa (un superadmin ve todas las cuentas).
+            if ($action === 'apply' && ! (bool) optional(optional($proposal->company)->user)->ai_apply_from_chat) {
+                $results[] = ['proposal_id' => $id, 'status' => McpProposal::PENDING,
+                    'message' => 'El dueño de esta carta tiene «solo propuestas»: se acepta en el panel de Webnu, no desde el chat.'];
+
+                continue;
+            }
+
             if ($action === 'discard') {
                 $service->reject($proposal, $reviewer, 'Descartada desde el chat');
                 $results[] = ['proposal_id' => $id, 'status' => McpProposal::REJECTED, 'message' => 'Descartada. La carta no ha cambiado.'];
@@ -122,7 +130,7 @@ class ReviewProposalsTool implements McpTool
             $results[] = [
                 'proposal_id' => $id,
                 'status' => $fresh->status,
-                'message' => $ok ? 'Aplicada en la carta.' : 'No se ha aplicado: ' . $fresh->result,
+                'message' => ($ok || $fresh->status === McpProposal::APPLIED) ? 'Aplicada en la carta.' : 'No se ha aplicado: ' . $fresh->result,
             ];
         }
 

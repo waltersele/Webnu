@@ -14,10 +14,10 @@
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
-    @if ($pending->count() > 1)
+    @if (($ownPending ?? 0) > 1)
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <span class="text-muted small">{{ $pending->count() }} cambios pendientes</span>
-            <form method="POST" action="{{ route('admin.proposals.approve-all') }}">
+            <span class="text-muted small">{{ $ownPending }} cambios pendientes</span>
+            <form method="POST" action="{{ route('admin.proposals.approve-all') }}" onsubmit="this.querySelector('button').disabled = true">
                 @csrf
                 <button type="submit" class="btn btn-primary"><i class="ti ti-checks me-1"></i> Aceptar todas</button>
             </form>
