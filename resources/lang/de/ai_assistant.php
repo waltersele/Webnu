@@ -47,7 +47,7 @@ return [
         'step_labels' => ['Preise', 'Neues Gericht', 'Neue Rubrik'],
         'allergens' => 'Gluten · Ei · Milch',
         'steps' => [
-            ['ask' => 'Erhöhe alle Kaffees um 50 Cent.', 'reply' => 'Ich habe 3 Preisänderungen bei Kaffee vorbereitet. Soll ich sie übernehmen?'],
+            ['ask' => 'Erhöhe alle Kaffees um 50 Cent.', 'reply' => 'Ich habe 3 Preisänderungen bei Kaffee vorbereitet. Gibst du sie frei?'],
             ['ask' => 'Füge Schinkenkroketten zu den Vorspeisen hinzu, 8,50 €, mit Gluten, Ei und Milch.', 'reply' => 'Neues Gericht fertig, inklusive Allergene. Es fehlt nur deine Freigabe.'],
             ['ask' => 'Lege eine Dessert-Rubrik mit Käsekuchen und Flan an.', 'reply' => 'Rubrik „Hausgemachte Desserts“ mit 2 Gerichten, bereit zur Freigabe.'],
         ],
@@ -56,7 +56,7 @@ return [
     'story' => [
         'title' => 'Du sagst es. Die KI bereitet es vor. Du gibst es frei.',
         'lead' => 'So sieht jede Anfrage auf deiner Karte aus.',
-        'caption' => 'Nichts wird veröffentlicht, bevor du „ja“ sagst – im Chat oder in deinem Dashboard.',
+        'caption' => 'Nichts wird veröffentlicht, bevor du es freigibst: in deinem Dashboard oder, wenn du es einschaltest, mit einem „Ja“ im Chat.',
     ],
 
     'how' => [
@@ -64,7 +64,7 @@ return [
         'items' => [
             ['t' => 'Verbinde deine KI', 'd' => 'Füge die Webnu-Adresse in Claude, ChatGPT oder Gemini ein, melde dich mit deinem Konto an und erlaube den Zugriff. Zwei Minuten, nichts zu installieren.'],
             ['t' => 'Frag in deinen Worten', 'd' => 'Schreib oder diktiere, was du ändern willst. Die KI liest deine Karte und bereitet die genaue Änderung vor: Preise, Gerichte, Allergene, Rubriken oder eine neue Karte.'],
-            ['t' => '„Ja“ sagen, fertig', 'd' => 'Die KI zeigt dir die Änderung und fragt nach. Sag im Chat „ja“, und Karte und QR-Code sind sofort aktuell. Wenn du willst, findest du sie auch unter Vorschläge in deinem Dashboard.'],
+            ['t' => 'Du gibst frei', 'd' => 'Jede Änderung wartet in deinem Dashboard unter Vorschläge. Wenn du willst, schalte die Freigabe im Chat ein – dann reicht ein „Ja“. Karte und QR-Code sind sofort aktuell.'],
         ],
     ],
 
@@ -88,7 +88,7 @@ return [
     'trust' => [
         'title' => 'Deine Karte, immer unter deiner Kontrolle',
         'items' => [
-            ['t' => 'Nichts ohne dein Ja', 'd' => 'Die KI ändert nichts von selbst: Sie zeigt dir jede Änderung und übernimmt sie erst, wenn du ja sagst.'],
+            ['t' => 'Nichts ohne dein Ja', 'd' => 'Die KI ändert nichts von selbst. Du entscheidest: jede Änderung im Dashboard freigeben oder im Chat „ja“ sagen.'],
             ['t' => 'Nur deine Karten', 'd' => 'Sie sieht die Karten deines Kontos und sonst nichts. Weder dein Passwort noch deine Zahlungsdaten.'],
             ['t' => 'Jederzeit trennen', 'd' => 'Du entziehst den Zugriff mit einem Klick in den Einstellungen deines Assistenten.'],
         ],
@@ -97,7 +97,7 @@ return [
     'faq' => [
         'title' => 'Häufige Fragen',
         'items' => [
-            ['q' => 'Kann die KI meine Karte ändern, ohne dass ich es merke?', 'a' => 'Nein. Die KI zeigt dir jede Änderung und übernimmt sie erst, wenn du im Chat ja sagst oder sie unter Vorschläge in deinem Dashboard freigibst.'],
+            ['q' => 'Kann die KI meine Karte ändern, ohne dass ich es merke?', 'a' => 'Nein. Standardmäßig erstellt die KI nur Vorschläge, die du in deinem Dashboard freigibst. Wenn du die Freigabe im Chat einschaltest, zeigt sie dir jede Änderung und übernimmt sie erst, wenn du ja sagst.'],
             ['q' => 'Welchen Tarif brauche ich?', 'a' => 'Der Assistent ist in den Webnu-Tarifen Pro und Plus enthalten. Außerdem brauchst du ein Konto bei deinem Assistenten (Claude, ChatGPT oder Gemini) mit dessen eigenem Tarif.'],
             ['q' => 'Welche Daten sieht die KI?', 'a' => 'Nur die Karten deines Kontos: Rubriken, Gerichte, Preise und Allergene. Sie sieht weder dein Passwort noch deine Zahlungsdaten, und du kannst sie jederzeit im Assistenten trennen.'],
             ['q' => 'Funktioniert es mit Gemini?', 'a' => 'Google erlaubt eigene Server in der Gemini-Web-App derzeit nur für private Konten in den USA. Anderswo nutzt du Claude oder ChatGPT.'],

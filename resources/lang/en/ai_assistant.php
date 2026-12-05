@@ -47,7 +47,7 @@ return [
         'step_labels' => ['Prices', 'New dish', 'New section'],
         'allergens' => 'Gluten · Egg · Milk',
         'steps' => [
-            ['ask' => 'Raise every coffee by 50 cents.', 'reply' => 'I have prepared 3 price changes in Coffee. Shall I apply them?'],
+            ['ask' => 'Raise every coffee by 50 cents.', 'reply' => 'I have prepared 3 price changes in Coffee. Do you approve them?'],
             ['ask' => 'Add ham croquettes to Starters, €8.50, with gluten, egg and milk.', 'reply' => 'New dish ready, allergens included. It just needs your approval.'],
             ['ask' => 'Create a dessert section with cheesecake and flan.', 'reply' => '“Homemade desserts” section with 2 dishes, ready to approve.'],
         ],
@@ -56,7 +56,7 @@ return [
     'story' => [
         'title' => 'You say it. The AI prepares it. You approve it.',
         'lead' => 'This is how each request looks on your menu. Scroll slowly.',
-        'caption' => 'Nothing goes live until you say “yes”, in the chat or in your dashboard.',
+        'caption' => 'Nothing goes live until you approve it: in your dashboard or, if you turn it on, by saying “yes” in the chat.',
     ],
 
     'how' => [
@@ -64,7 +64,7 @@ return [
         'items' => [
             ['t' => 'Connect your AI', 'd' => 'Paste the Webnu address into Claude, ChatGPT or Gemini, sign in with your account and authorize. A couple of minutes, nothing to install.'],
             ['t' => 'Ask in your own words', 'd' => 'Type or dictate what you want to change. The AI reads your menu and prepares the exact change: prices, dishes, allergens, sections or a new menu.'],
-            ['t' => 'Say “yes” and you’re done', 'd' => 'The AI shows you the change and asks. Say “yes” in the chat and your menu and QR code update instantly. If you prefer, it’s also waiting in Proposals, in your dashboard.'],
+            ['t' => 'You approve it', 'd' => 'Every change waits for you in Proposals, in your dashboard. If you prefer, turn on approving from the chat and just say “yes”. Your menu and QR code update instantly.'],
         ],
     ],
 
@@ -88,7 +88,7 @@ return [
     'trust' => [
         'title' => 'Your menu, always under your control',
         'items' => [
-            ['t' => 'Nothing without your yes', 'd' => 'The AI never changes anything on its own: it shows you every change and only applies it when you say yes.'],
+            ['t' => 'Nothing without your yes', 'd' => 'The AI never changes anything on its own. You choose: approve each change in your dashboard or say “yes” in the chat.'],
             ['t' => 'Only your menus', 'd' => 'It sees your account’s menus and nothing else. Not your password, not your payment details.'],
             ['t' => 'Disconnect anytime', 'd' => 'Remove access from your assistant’s settings in one click.'],
         ],
@@ -97,7 +97,7 @@ return [
     'faq' => [
         'title' => 'Frequently asked questions',
         'items' => [
-            ['q' => 'Can the AI change my menu without me knowing?', 'a' => 'No. The AI shows you every change and only applies it when you say yes in the chat or approve it in Proposals, in your dashboard.'],
+            ['q' => 'Can the AI change my menu without me knowing?', 'a' => 'No. By default, the AI only creates proposals that you approve in your dashboard. If you turn on approving from the chat, it shows you every change and only applies it when you say yes.'],
             ['q' => 'Which plan do I need?', 'a' => 'The assistant is included in Webnu’s Pro and Plus plans. You also need an account with the assistant you use (Claude, ChatGPT or Gemini), on its own plan.'],
             ['q' => 'What data does the AI see?', 'a' => 'Only your account’s menus: sections, dishes, prices and allergens. It does not see your password or payment details, and you can disconnect it anytime from the assistant itself.'],
             ['q' => 'Does it work with Gemini?', 'a' => 'For now Google only lets personal accounts in the United States connect custom servers on the Gemini web app. Elsewhere, use Claude or ChatGPT.'],

@@ -69,6 +69,7 @@ class User extends Authenticatable implements HasSaasAccount, SaasBillable, Fila
         'tvpik_connected_at' => 'datetime',
         'suspended_at' => 'datetime',
         'suspension_snapshot' => 'array',
+        'ai_apply_from_chat' => 'boolean',
     ];
 
     public function setTvpikApiTokenAttribute(?string $value): void

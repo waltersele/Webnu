@@ -13,7 +13,7 @@ class ProposeMenuCreateTool extends ProposeTool
 
     public function description(): string
     {
-        return 'Webnu: propone un menú de precio cerrado (menú del día, degustación…) con sus apartados y platos. Crea un borrador que la persona acepta en el chat (webnu_proposals_review) o en el panel.';
+        return 'Webnu: propone un menú de precio cerrado (menú del día, degustación…) con sus apartados y platos. Crea un borrador que la persona acepta en el panel o, si lo tiene activado, en el chat (webnu_proposals_review).';
     }
 
     public function inputSchema(): array

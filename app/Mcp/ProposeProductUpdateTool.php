@@ -13,7 +13,7 @@ class ProposeProductUpdateTool extends ProposeTool
 
     public function description(): string
     {
-        return 'Webnu: propone cambiar un plato (nombre, descripción, precio, precio de ración, visible, alérgenos). Crea un borrador que la persona acepta en el chat (webnu_proposals_review) o en el panel; no cambia la carta. Usa webnu_menu_detail para los ids.';
+        return 'Webnu: propone cambiar un plato (nombre, descripción, precio, precio de ración, visible, alérgenos). Crea un borrador que la persona acepta en el panel o, si lo tiene activado, en el chat (webnu_proposals_review); no cambia la carta. Usa webnu_menu_detail para los ids.';
     }
 
     public function inputSchema(): array

@@ -171,7 +171,7 @@ class AiAssistantPagesTest extends TestCase
         }
 
         $this->get('/asistente-ia')->assertOk()
-            ->assertSeeText('Di «sí» y listo')
+            ->assertSeeText('Tú lo apruebas')->assertSeeText('activas aceptar desde el chat')
             ->assertDontSeeText('Solo borradores')
             ->assertDontSeeText('pulsas Aceptar');
     }

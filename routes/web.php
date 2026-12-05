@@ -321,6 +321,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => ['aut
     Route::post('propuestas/{proposal}/aceptar', 'ProposalsController@approve')->name('admin.proposals.approve');
     Route::post('propuestas/{proposal}/descartar', 'ProposalsController@reject')->name('admin.proposals.reject');
     Route::get('asistente-ia', [\App\Http\Controllers\AiAssistantController::class, 'admin'])->name('admin.ai-assistant');
+    Route::put('asistente-ia/modo', [\App\Http\Controllers\AiAssistantController::class, 'updateMode'])->name('admin.ai-assistant.mode');
     Route::post('asistente-ia/aviso', [\App\Http\Controllers\AiAssistantController::class, 'dismissBanner'])->name('admin.ai-assistant.dismiss');
     Route::get('menus', 'MenusController@index')->name('admin.menus.index');
     Route::post('menus', 'MenusController@store')->name('admin.menus.store');
