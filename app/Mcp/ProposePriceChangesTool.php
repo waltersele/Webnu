@@ -13,7 +13,7 @@ class ProposePriceChangesTool extends ProposeTool
 
     public function description(): string
     {
-        return 'Webnu: propone cambiar varios precios a la vez (p. ej. subir la carta un 5 %). Calcula tú los precios nuevos; crea un único borrador que la persona acepta en el chat (webnu_proposals_review) o en el panel.';
+        return 'Webnu: propone cambiar varios precios a la vez (p. ej. subir la carta un 5 %). Calcula tú los precios nuevos; crea un único borrador que la persona acepta en el panel o, si lo tiene activado, en el chat (webnu_proposals_review).';
     }
 
     public function inputSchema(): array

@@ -25,10 +25,20 @@ trait ResolvesCompany
             'status' => 'pending',
             'title' => $proposal->title,
             'changes' => array_map(fn ($r) => ['what' => $r[0], 'before' => $r[1], 'after' => $r[2]], $proposal->changes()),
-            'note' => 'Es un borrador: la carta NO ha cambiado todavía. Enseña el cambio a la persona y pregúntale si lo aplica. '
-                . 'Si dice que sí, llama a webnu_proposals_review con action=apply y este proposal_id. '
-                . 'También puede aceptarlo en el panel de Webnu (Propuestas).',
+            'note' => $this->canApplyFromChat($principal)
+                ? 'Es un borrador: la carta NO ha cambiado todavía. Enseña el cambio a la persona y pregúntale si lo aplica. '
+                    . 'Si dice que sí, llama a webnu_proposals_review con action=apply y este proposal_id. '
+                    . 'También puede aceptarlo en el panel de Webnu (Propuestas).'
+                : 'Es un borrador: la carta NO ha cambiado. Esta cuenta tiene elegido «solo propuestas»: tú no puedes aplicarlo. '
+                    . 'Enséñale el cambio y dile que lo acepte en el panel de Webnu, con el enlace review_url.',
+            'apply_from_chat' => $this->canApplyFromChat($principal),
             'review_url' => url($principal->superAdmin ? '/panel/propuestas' : '/admin/propuestas'),
         ];
+    }
+
+    /** El cliente decide en Webnu → Asistente IA si se aplica diciendo «sí» en el chat. */
+    protected function canApplyFromChat(McpPrincipal $principal): bool
+    {
+        return $principal->user instanceof \App\User && (bool) $principal->user->ai_apply_from_chat;
     }
 }

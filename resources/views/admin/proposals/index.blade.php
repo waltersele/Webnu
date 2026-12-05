@@ -1,7 +1,9 @@
 @extends('admin.layout')
 
 @section('page_title', 'Propuestas')
-@section('page_subtitle', 'Cambios que te propone el asistente para tu carta. No se aplica nada hasta que lo aceptas, aquí o diciéndole «sí» en el chat.')
+@section('page_subtitle', auth()->user()?->ai_apply_from_chat
+    ? 'Cambios que te propone el asistente para tu carta. No se aplica nada hasta que lo aceptas, aquí o diciéndole «sí» en el chat.'
+    : 'Cambios que te propone el asistente para tu carta. No se aplica nada hasta que lo aceptas aquí.')
 
 @section('content')
 <div class="wn-proposals-page">
@@ -51,7 +53,8 @@
     @empty
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body text-muted">
-                No tienes propuestas pendientes. Cuando le pidas cambios al asistente (ChatGPT, Claude o Gemini), los aceptas diciéndole «sí» en el chat o aquí.
+                No tienes propuestas pendientes. Cuando le pidas cambios al asistente (ChatGPT, Claude o Gemini), te esperarán aquí{{ auth()->user()?->ai_apply_from_chat ? ' (o los aceptas diciéndole «sí» en el chat)' : '' }}.
+                <a href="{{ route('admin.ai-assistant') }}#modo">Cómo aceptas los cambios</a>
             </div>
         </div>
     @endforelse

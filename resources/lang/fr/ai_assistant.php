@@ -47,7 +47,7 @@ return [
         'step_labels' => ['Prix', 'Nouveau plat', 'Nouvelle rubrique'],
         'allergens' => 'Gluten · Œuf · Lait',
         'steps' => [
-            ['ask' => 'Augmente tous les cafés de 50 centimes.', 'reply' => 'J’ai préparé 3 changements de prix dans Cafés. Ils vous attendent dans Propositions.'],
+            ['ask' => 'Augmente tous les cafés de 50 centimes.', 'reply' => 'J’ai préparé 3 changements de prix dans Cafés. Vous les validez ?'],
             ['ask' => 'Ajoute des croquettes de jambon aux Entrées, 8,50 €, avec gluten, œuf et lait.', 'reply' => 'Nouveau plat prêt, allergènes compris. Il ne manque que votre validation.'],
             ['ask' => 'Crée une rubrique desserts avec cheesecake et flan.', 'reply' => 'Rubrique « Desserts maison » avec 2 plats, prête à valider.'],
         ],
@@ -56,7 +56,7 @@ return [
     'story' => [
         'title' => 'Vous le dites. L’IA le prépare. Vous validez.',
         'lead' => 'Voici comment chaque demande apparaît sur votre carte.',
-        'caption' => 'Rien n’est publié tant que vous n’avez pas cliqué sur Valider dans votre espace.',
+        'caption' => 'Rien n’est publié tant que vous ne l’avez pas validé : dans votre espace ou, si vous l’activez, en disant « oui » dans le chat.',
     ],
 
     'how' => [
@@ -64,7 +64,7 @@ return [
         'items' => [
             ['t' => 'Connectez votre IA', 'd' => 'Collez l’adresse de Webnu dans Claude, ChatGPT ou Gemini, connectez-vous à votre compte et autorisez. Deux minutes, rien à installer.'],
             ['t' => 'Demandez avec vos mots', 'd' => 'Écrivez ou dictez ce que vous voulez changer. L’IA lit votre carte et prépare le changement exact : prix, plats, allergènes, rubriques ou une nouvelle carte.'],
-            ['t' => 'Validez d’un clic', 'd' => 'Chaque changement vous attend dans Propositions, dans votre espace. Vous le validez ou l’écartez. Votre carte et votre QR code se mettent à jour aussitôt.'],
+            ['t' => 'Vous validez', 'd' => 'Chaque changement vous attend dans Propositions, dans votre espace. Si vous préférez, activez la validation depuis le chat : il suffit de dire « oui ». Votre carte et votre QR code se mettent à jour aussitôt.'],
         ],
     ],
 
@@ -88,7 +88,7 @@ return [
     'trust' => [
         'title' => 'Votre carte, toujours sous votre contrôle',
         'items' => [
-            ['t' => 'Uniquement des brouillons', 'd' => 'L’IA ne change rien d’elle-même : elle crée des propositions que vous validez ou écartez.'],
+            ['t' => 'Rien sans votre oui', 'd' => 'L’IA ne change rien d’elle-même. Vous choisissez : valider chaque changement dans votre espace ou dire « oui » dans le chat.'],
             ['t' => 'Uniquement vos cartes', 'd' => 'Elle voit les cartes de votre compte et rien d’autre. Ni votre mot de passe ni vos données de paiement.'],
             ['t' => 'Déconnexion à tout moment', 'd' => 'Vous retirez l’accès depuis les réglages de votre assistant, en un clic.'],
         ],
@@ -97,7 +97,7 @@ return [
     'faq' => [
         'title' => 'Questions fréquentes',
         'items' => [
-            ['q' => 'L’IA peut-elle modifier ma carte sans que je le sache ?', 'a' => 'Non. L’IA crée uniquement des brouillons. Chaque changement apparaît dans votre espace, dans Propositions, et ne s’applique que lorsque vous cliquez sur Valider.'],
+            ['q' => 'L’IA peut-elle modifier ma carte sans que je le sache ?', 'a' => 'Non. Par défaut, l’IA crée uniquement des propositions que vous validez dans votre espace. Si vous activez la validation depuis le chat, elle vous montre chaque changement et ne l’applique que si vous dites oui.'],
             ['q' => 'Quelle offre me faut-il ?', 'a' => 'L’assistant est inclus dans les offres Pro et Plus de Webnu. Il vous faut aussi un compte chez l’assistant que vous utilisez (Claude, ChatGPT ou Gemini), avec sa propre offre.'],
             ['q' => 'Quelles données l’IA voit-elle ?', 'a' => 'Uniquement les cartes de votre compte : rubriques, plats, prix et allergènes. Elle ne voit ni votre mot de passe ni vos données de paiement, et vous pouvez la déconnecter à tout moment depuis l’assistant.'],
             ['q' => 'Est-ce que ça marche avec Gemini ?', 'a' => 'Pour l’instant, Google ne permet de connecter des serveurs personnalisés dans l’app web Gemini qu’aux comptes personnels des États-Unis. Ailleurs, utilisez Claude ou ChatGPT.'],

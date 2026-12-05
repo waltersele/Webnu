@@ -64,7 +64,25 @@ class AiAssistantController extends Controller
         return view('admin.asistente-ia', [
             'mcpUrl' => self::mcpUrl(),
             'hasPaidPlan' => AssistantAccess::userHasPaidPlan($request->user()),
+            'applyFromChat' => (bool) $request->user()->ai_apply_from_chat,
         ]);
+    }
+
+    /** Cómo se aceptan los cambios: solo en el panel (por defecto) o también diciendo «sí» en el chat. */
+    public function updateMode(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['mode' => ['required', 'in:proposals,chat']]);
+
+        if (session()->has('impersonator_id')) {
+            return back()->with('error', 'Estás viendo la cuenta como administrador: este ajuste solo lo cambia el propio usuario.');
+        }
+
+        $user = $request->user();
+        $user->forceFill(['ai_apply_from_chat' => $data['mode'] === 'chat'])->save();
+
+        return back()->with('success', $data['mode'] === 'chat'
+            ? 'Hecho. Tu asistente podrá aplicar los cambios cuando le digas «sí» en el chat.'
+            : 'Hecho. Los cambios del asistente te esperarán en Propuestas hasta que los aceptes.');
     }
 
     public const BANNER_COOKIE = 'wn_ai_banner_closed';
